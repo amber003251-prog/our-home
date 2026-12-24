@@ -52,8 +52,9 @@ const eye=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting
 const hydrate=()=>document.querySelectorAll('img[data-p]:not([src])').forEach(i=>eye.observe(i));
 const img=(k,small,alt='')=>okPid(k)?`<img data-p="${k}${small?'-s':''}" ${ready[k+(small?'-s':'')]?`src="${ready[k+(small?'-s':'')]}"`:''} alt="${h(alt)}">`:'';
 const toJpg=(i,max,q)=>new Promise((ok,no)=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const g=c.getContext('2d');g.fillStyle='#fff9f5';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);c.toBlob(b=>b?b.arrayBuffer().then(ok,no):no(Error()),'image/jpeg',q)});
-const addPhoto=async f=>{const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();const k=uid();await put('p',k,await toJpg(i,1600,.82));await put('p',k+'-s',await toJpg(i,360,.75));return k}finally{URL.revokeObjectURL(u)}};
-const queue=ks=>ls.set(PEND,[...(ls.get(PEND)||[]),...ks.flatMap(k=>[k,k+'-s'])]);
+const addPhoto=async(f,max=1600,q=.78)=>{const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();const k=uid();await put('p',k,await toJpg(i,max,q));await put('p',k+'-s',await toJpg(i,360,.75));return k}finally{URL.revokeObjectURL(u)}};
+// 平时的照片先传，成批的老照片排在后面
+const queue=(ks,last)=>{const n=ks.flatMap(k=>[k,k+'-s']),o=ls.get(PEND)||[];ls.set(PEND,last?[...o,...n]:[...n,...o])};
 
 // ---------- 同步：私密仓库 our-home-data，data/ 下按月分文件，photos/ 下按年放照片 ----------
 const REPO=location.hostname.split('.')[0]+'/our-home-data';
@@ -74,12 +75,14 @@ const LM='正二三四五六七八九十冬腊',LD=['初一','初二','初三','
 const lunar=d=>{try{let m,n;if(d>='2027-02-06'&&d<='2027-03-07'){m=0;n=Math.round((pd(d)-pd('2027-02-06'))/864e5)+1}else{const x=Object.fromEntries(new Intl.DateTimeFormat('zh-CN-u-ca-chinese',{month:'long',day:'numeric'}).formatToParts(pd(d)).map(p=>[p.type,p.value]));if(x.month.startsWith('闰'))return{t:x.month+LD[x.day-1],k:''};m=LM.indexOf(x.month.replace('十一月','冬').replace('十二月','腊')[0]);n=+x.day}if(m<0||!LD[n-1])return{t:'',k:''};return{t:LM[m]+'月'+LD[n-1],k:m+1+'-'+n}}catch(e){return{t:'',k:''}}};
 const fest=d=>[lunar(plus(d,1)).k==='1-1'?'除夕':'',LFEST[lunar(d).k],FEST[d.slice(5)]].filter(Boolean);
 const state=()=>({off:'还没有开始同步，内容只在这台手机里。',ok:'已同步。两台手机会自动更新。',busy:'正在同步…',err:'连不上，内容先存在这台手机里，连上后会自动补上。'})[st];
-const label=()=>({off:'开始同步',ok:'已同步',busy:'同步中',err:'没连上'})[st];
-const show=(s,w='')=>{st=s;why=w;const b=$('sync');if(b){b.className='sync '+s;b.lastChild.textContent=label()}const y=$('why');if(y)y.textContent=w||state()};
+const label=()=>({off:'开始同步',ok:'已同步',busy:(n=>n>2?`还在传 ${Math.ceil(n/2)} 张`:'同步中')((ls.get(PEND)||[]).length),err:'没连上'})[st];
+const show=(s,w='')=>{st=s;why=w;const b=$('sync');if(b){b.className='sync '+s+((ls.get(PEND)||[]).length>2?' up':'');b.lastChild.textContent=label()}const y=$('why');if(y)y.textContent=w||state()};
 class Stop extends Error{}
 const bad=r=>new Stop(r.status===401?'钥匙失效了，需要重新做一把。':r.status===404||r.status===403?(r.headers.get('x-ratelimit-remaining')==='0'?'同步太频繁，过一会儿会自动再试。':'这把钥匙打不开存数据的仓库，或者没有写入权限。'):'GitHub 暂时出错了（'+r.status+'），会自动再试。');
+// 一下子传太多，GitHub 会让歇一会儿，这不是钥匙坏了
+const badPut=async r=>{const w=+r.headers.get('retry-after')||0,t=[403,429].includes(r.status)?await r.text().catch(()=>''):'';if(w||r.status===429||/rate limit|abuse/i.test(t)){const e=new Stop('一次传得有点多，歇一会儿会自动接着传。');e.ms=Math.min(3600,w||90)*1000;return e}return bad(r)};
 const wait=ms=>new Promise(f=>setTimeout(f,ms));
-const sync=async()=>{if(!C)return;if(busy){again=true;return}busy=true;again=false;clearTimeout(timer);if(st!=='ok')show('busy');
+let slow=0;const sync=async()=>{if(!C)return;if(busy){again=true;return}busy=true;again=false;clearTimeout(timer);if(st!=='ok'||(ls.get(PEND)||[]).length>2)show('busy');
 try{for(let n=0;;n++){if(n>6)throw new Stop('两边同时在改，过一会儿会自动再试。');if(n)await wait(300+Math.random()*900);
 // 1. 拿目录，只下载变过的文件
 const r=await api('contents/data',{etag});let got=false;
@@ -93,15 +96,15 @@ for(const s in shas)if(!seen.has(s)){delete shas[s];for(const k in M)if(shard(k)
 etag=r.headers.get('etag')}
 const add=seed();if(got||add){S=unflat();undo=null;$('toast').hidden=true;redraw()}
 // 2. 先传照片，再传文字，这样对方看到文字时照片已经在了
-let clash=false;for(const k of ls.get(PEND)||[]){const b=await get('p',k);if(b){const p=await api('contents/'+photoPath(k),{body:{message:'照片',content:b64(new Uint8Array(b))}});if(p.status===409){clash=true;break}if(!p.ok&&p.status!==422)throw bad(p)}ls.set(PEND,(ls.get(PEND)||[]).filter(x=>x!==k))}
+let clash=false,rest=false,sent=0;for(const k of ls.get(PEND)||[]){if(sent>=8){rest=true;break}const b=await get('p',k);if(b){if(sent++&&(ls.get(PEND)||[]).length>6)await wait(700);const p=await api('contents/'+photoPath(k),{body:{message:'照片',content:b64(new Uint8Array(b))}});if(p.status===409){clash=true;break}if(!p.ok&&p.status!==422)throw await badPut(p)}ls.set(PEND,(ls.get(PEND)||[]).filter(x=>x!==k));if((ls.get(PEND)||[]).length>1)show('busy')}
 if(clash)continue;
 for(const s of new Set([...D].map(shard))){const part={};for(const k in M)if(shard(k)===s&&!forget(k,M[k]))part[k]=M[k];
 const p=await api('contents/data/'+s+'.json',{body:{message:'同步',content:b64(new TextEncoder().encode(JSON.stringify({v:1,M:part}))),...(shas[s]?{sha:shas[s]}:{})}});
-if(p.status===409||p.status===422){clash=true;break}if(!p.ok)throw bad(p);
+if(p.status===409||p.status===422){clash=true;break}if(!p.ok)throw await badPut(p);
 shas[s]=(await p.json()).content.sha;etag=undefined;for(const k of[...D])if(shard(k)===s&&(!M[k]||M[k]===part[k]||!part[k]))D.delete(k)}
-await keep();if(clash){etag=undefined;continue}if(!D.size&&!(ls.get(PEND)||[]).length)break}
-show('ok')}catch(e){show('err',e instanceof Stop?e.message:'')}
-busy=false;timer=setTimeout(()=>document.hidden||sync(),again?500:st==='ok'?15000:30000)};
+await keep();if(clash){etag=undefined;continue}if(rest){again=true;break}if(!D.size&&!(ls.get(PEND)||[]).length)break}
+slow=0;show((ls.get(PEND)||[]).length?'busy':'ok')}catch(e){slow=e.ms||0;show('err',e instanceof Stop?e.message:'')}
+busy=false;timer=setTimeout(()=>document.hidden||sync(),slow||(again?500:st==='ok'?15000:30000))};
 const soon=()=>{if(C&&!busy){clearTimeout(timer);timer=setTimeout(sync,2500)}else again=true};
 // 钥匙放在网址 # 后面：不会发给网站服务器；“添加到主屏幕”时会一起带过去
 const link=w=>location.origin+location.pathname+'#k='+C.k+'&w='+w;
