@@ -5,7 +5,7 @@ const ROOT=['今天','回忆','我们家'];
 const TITLE={eat:'吃饭',cal:'日历',spend:'花销',care:'家里的清单',days:'我们的日子',things:'东西在哪',wishes:'一起做的事',notes:'悄悄话'};
 const TAB={eat:['菜谱','点餐','吃过的'],cat:['每天','余粮','健康','相册'],care:['要买的','家务','到期'],days:['纪念日','日记','体重']};
 const MOOD={开心:'很开心',幸福:'觉得很幸福',平静:'心里很平静',累了:'有点累',难过:'有点难过',生气:'有点生气'},CATMOOD={开心:'很开心',粘人:'特别粘人',平静:'很安静',犯困:'一直犯困',生气:'在生气',不舒服:'好像不太舒服'},WX=['晴','多云','阴','雨','雪','大风'];
-let root=0,view='home',path=[],sub={eat:0,cat:0,care:0,days:0},find='',cat='全部',undo=null,tt,open=null,more=60,day=today(),month=day.slice(0,7),tip=ls.get('our-home-tip'),slot=null,roll=0,pad={},scale=0,tapped=null,fresh=null;
+let root=0,view='home',path=[],sub={eat:0,cat:0,care:0,days:0},find='',cat='全部',undo=null,tt,open=null,more=60,day=today(),month=day.slice(0,7),tip=ls.get('our-home-tip'),slot=null,roll=0,pad={},scale=0,tapped=null,fresh=null,drop=false;
 const other=()=>me==='a'?'b':'a',one=(c,id)=>S[c].find(x=>x.id===id);
 const setOne=(c,id,o)=>{const x=one(c,id);if(x)Object.assign(x,o);else S[c].push({id,...o})};
 const toast=(m,u)=>{const t=$('toast');undo=u;t.innerHTML=`<span>${h(m)}</span>${u?'<button data-a="undo">撤销</button>':''}`;t.style.paddingRight=u?'':'16px';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4500)};
@@ -63,8 +63,8 @@ const dishOf=d=>{const L=S.recipes.filter(r=>r.cat!=='甜点'&&!S.orders.some(o=
 // 展开：从点的地方长出来，关上收回原处；走到一半反悔，就从那一刻往回走。
 const EASE='cubic-bezier(.22,.9,.24,1)',calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,DUR=()=>calm()?1:420;
 const selOf=b=>['a','v','s','c','id'].filter(k=>b.dataset[k]!==undefined).map(k=>`[data-${k}="${CSS.escape(b.dataset[k])}"]`).join('');
-const scope=()=>view==='home'?$('p'+root):$('room');
-const spot=o=>{if(!o)return null;const e=o.el.isConnected?o.el:[...document.querySelectorAll('#pages .page:not(.l):not(.r) '+o.sel+',#room '+o.sel+',#dock '+o.sel)][0],r=e?.getBoundingClientRect();return r&&r.width?{e,r}:null};
+const scope=()=>view!=='home'?$('room'):drop?$('drop'):$('p'+root);
+const spot=o=>{if(!o)return null;const e=o.el.isConnected?o.el:[...document.querySelectorAll('#pages .page:not(.l):not(.r) '+o.sel+',#room '+o.sel+',#drop '+o.sel+',#dock '+o.sel)][0],r=e?.getBoundingClientRect();return r&&r.width?{e,r}:null};
 const OPEN='inset(0px 0px 0px 0px round 28px)';
 const path0=(p,s,wide)=>{const w=p.offsetWidth,H=p.offsetHeight,x=p.offsetLeft,y=p.offsetTop;if(wide&&s){const k=s.r.width/w;return[{transform:`translate(${s.r.left-x}px,${s.r.top-y}px) scale(${k})`,clipPath:`inset(0px 0px ${Math.max(0,H-s.r.height/k)}px 0px round ${22/k}px)`},{transform:'translate(0px,0px) scale(1)',clipPath:OPEN}]}
 const r=s?.r||{left:x+w/2-30,right:x+w/2+30,top:y+H-40,bottom:y+H},c=(v,m)=>Math.max(-1200,Math.min(v,m)),f=`inset(${c(r.top-y,H-10)}px ${c(x+w-r.right,w-10)}px ${c(y+H-r.bottom,H-10)}px ${c(r.left-x,w-10)}px round 20px)`;return[{clipPath:f,opacity:0},{opacity:1,offset:.22},{clipPath:OPEN,opacity:1}]};
@@ -152,8 +152,10 @@ const go_=(v,s,t,small,c='line')=>`<button class="${c}" data-a="go" data-v="${v}
 // 往年的今天：日记、照片、一起做过的事
 const past=()=>{const t=today(),o=[];for(const c of['diary','catphoto','orders','wishes'])for(const x of S[c]){const d=x.d||x.on||'';if(d<t&&d.slice(5)===t.slice(5)&&(c!=='orders'||x.done))o.push([c,d,x])}return o.sort((a,b)=>!!pics(b[2])[0]-!!pics(a[2])[0]||(a[1]<b[1]?1:-1))};
 // ---------- 三个主页 ----------
+const CHEV='<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5l4 4 4-4"/></svg>';
+const toHol=d=>{const k=Object.keys(HOL).sort().find(x=>x>d&&HOL[x]!==HOL[d]);return k?`离${HOL[k]}放假还有 ${Math.round((pd(k)-pd(d))/864e5)} 天`:''};
 const ROOTS=[
-()=>{const t=today(),s=since(),W=whisper(),L=talk(t);return`<div class="bar1"><button class="date" data-a="go" data-v="cal">${md(t)} 星期${wk(t)[1]}</button>${pill()}</div><h1>${hello()}</h1><button class="sub" data-a="${s?'since':'add'}" data-c="days">${s?`${MET.test(s.name)?'在一起':h(s.name)}第 ${1-diff(s.date)} 天`:'记下你们相识的日子，这里会一天天数着'}</button>${W.length?`<div class="wh">${W.slice(0,3).map(([w,v,p])=>`<button data-a="go" data-v="${v}" ${p===''?'':`data-s="${p}"`}>${h(w)}</button>`).join('')}${W.length>3?`<button data-a="todo">另外还有${cnn(W.length-3)}件事</button>`:''}</div>`:''}${L.includes('data-k')?L:'<p class="none first">今天还没有消息，谁先说一声？</p><div class="talk"></div>'}`},
+()=>{const t=today(),s=since(),W=whisper(),L=talk(t);return`<div class="bar1"><button class="date" data-a="drop" aria-expanded="${drop}">${md(t)} 星期${wk(t)[1]}${CHEV}</button>${pill()}</div><h1>${hello()}</h1><button class="sub" data-a="${s?'since':'add'}" data-c="days">${s?`${MET.test(s.name)?'在一起':h(s.name)}第 ${1-diff(s.date)} 天`:'记下你们相识的日子，这里会一天天数着'}</button>${W.length?`<div class="wh">${W.slice(0,3).map(([w,v,p])=>`<button data-a="go" data-v="${v}" ${p===''?'':`data-s="${p}"`}>${h(w)}</button>`).join('')}${W.length>3?`<button data-a="todo">另外还有${cnn(W.length-3)}件事</button>`:''}</div>`:''}${L.includes('data-k')?L:'<p class="none first">今天还没有消息，谁先说一声？</p><div class="talk"></div>'}`},
 ()=>{const t=today(),s=since(),pic=okPid(S.set.h)&&S.set.h,O=past(),n=1-(s?diff(s.date):0),nx=S.days.map(d=>[d,diff(nextOf(d))]).filter(x=>x[1]>=0).sort((a,b)=>a[1]-b[1])[0],cp=[...S.catphoto].sort((a,b)=>a.d<b.d?1:-1)[0],w=kg('c').at(-1),ty=x=>pd(t).getFullYear()-pd(x).getFullYear();
 return`<h1>攒下来的日子</h1>${pic?`<button class="pic cover" data-a="homepic"><span class="frame">${framed(pic)}</span><span><b>${s?`${MET.test(s.name)?'在一起':h(s.name)}第 ${n} 天`:'我们的照片'}</b><small>${s?'从 '+full(s.date)+'开始':'点一下可以换一张'}</small></span></button>`:s?`<button class="days" data-a="since"><small>${MET.test(s.name)?'在一起':h(s.name)}</small><b>${n}</b><small>天，从 ${full(s.date)}开始</small></button>`:''}
 ${O.slice(0,2).map(([c,d,x])=>`<button class="pic" data-a="look" data-v="${d}">${pics(x)[0]?`<span class="ph">${img(pics(x)[0],0)}</span>`:''}<span><b>${ago(ty(d))}的今天</b><small>${h((c==='orders'?`${x.meal}吃了${x.name}`:c==='wishes'?'一起做到了：'+x.name:x.text||x.note||N.p+'的照片').slice(0,60))}</small></span></button>`).join('')}
@@ -176,7 +178,7 @@ ${ph.map(x=>`<button class="hero" data-k="catphoto/${h(x.id)}" data-a="see" ${D_
 ${ul(L.map(x=>li('catlog',x,`<span class="dim">${h(x.t)}</span>`,h(x.note||''),`<button class="mini" data-a="del" ${D_({c:'catlog',id:x.id})}>去掉</button>`,(CATDO[x.kind]||x.kind)+(x.n>1?`，${cnn(x.n)}${x.kind==='罐罐'?'个':'次'}`:''))))}
 ${st_.length?`<h2 class="s">还够吃多久</h2>${st_.map(x=>{const n=lasts(x);return`<div class="br"><span>${h(x.name)}</span><div><i class="${n<=7?'low':''}" style="width:${Math.max(4,Math.min(100,n/30*100))}%"></i></div><small>${n?`${n} 天`:'该买了'}</small></div>`}).join('')}`:''}`},
 cal(){const t=today(),d=day,f=pd(month+'-01'),T=talk(d),nm_=[...new Set([HOL[d],MAKEUP.includes(d)?'调休上班':'',...fest(d)].filter(Boolean))];
-return`${calGrid()}${f.getFullYear()===2027?'':'<p class="dim">法定节假日目前只有 2027 年的，其他年份按周末算。</p>'}<h2 class="s" id="page">${md(d)} ${wk(d)}</h2><p class="dim">${[lunar(d).t&&'农历'+lunar(d).t,...nm_].filter(Boolean).map(h).join('，')}</p>
+return`${calGrid()}${f.getFullYear()===2027?'':'<p class="dim">法定节假日目前只有 2027 年的，其他年份按周末算。</p>'}<h2 class="s" id="page">${md(d)} ${wk(d)}</h2><p class="dim">${[lunar(d).t&&'农历'+lunar(d).t,...nm_,toHol(d)].filter(Boolean).map(h).join('，')}</p>
 ${dates(d).map(e=>`<p class="said">${h(e.name)}${isYear(e)&&pd(d).getFullYear()>pd(e.date).getFullYear()?`，第 ${pd(d).getFullYear()-pd(e.date).getFullYear()} 年`:''}</p>`).join('')}
 <div class="works">${['a','b'].map(w=>`<div><span>${h(N[w])}</span><div class="toggle">${['上班','休'].map(v=>btn('work',v==='休'?'休息':v,`${D_({w,v:v==='休'?'休':'班'})} aria-pressed="${rest(d,w)===(v==='休')}"`,'')).join('')}</div></div>`).join('')}</div>
 ${T.includes('data-k')?T:`<p class="none">${d>t?'这天还没到，可以先排个班，或者点个菜。':'这天没有留下什么，想起来了可以补上。'}</p><div class="talk"></div>`}
@@ -198,13 +200,17 @@ const tips=()=>/MicroMessenger/i.test(navigator.userAgent)?'<div class="tip"><sp
 const paint=(e,t)=>{if(e._t===t)return false;e._t=t;e.innerHTML=t;return true};
 const ARROW='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg>',CROSS='<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg>';
 const roomHtml=()=>`<div class="body"><header><button class="back" data-a="back" aria-label="返回">${ARROW}</button><h1>${h(view==='cat'?N.p:TITLE[view])}</h1></header>${view==='cat'&&catFacts()?`<p class="sub">${h(catFacts())}</p>`:''}${TAB[view]?`<div class="tabs">${TAB[view].map((t,i)=>btn('tab',t,`data-v="${i}" aria-pressed="${sub[view]===i}"`,'')).join('')}</div>`:''}<main>${P[view]()}</main></div>`;
-const render=from=>{const box=scope(),n=box.querySelectorAll('[data-k]').length;flow(box,()=>{ROOTS.forEach((f,i)=>paint($('p'+i),f()));if(view!=='home')paint($('room'),roomHtml());paint($('dock'),sayBar()+tapBar());hydrate();if(from&&view==='home'&&root===0&&(fresh||box.querySelectorAll('[data-k]').length>n)){const e=fresh&&$('p0').querySelector(`[data-k="${CSS.escape(fresh.key)}"]`);if(e)e.scrollIntoView({block:'nearest'});else $('p0').scrollTop=1e6}},from);if(!document.querySelector('.tipbox')._t)paint(document.querySelector('.tipbox'),tips()||' ')};
+const render=from=>{const box=scope(),n=box.querySelectorAll('[data-k]').length;flow(box,()=>{ROOTS.forEach((f,i)=>paint($('p'+i),f()));if(view!=='home')paint($('room'),roomHtml());if(drop)paint($('drop'),dropHtml());paint($('dock'),sayBar()+tapBar());hydrate();if(from&&view==='home'&&root===0&&(fresh||box.querySelectorAll('[data-k]').length>n)){const e=fresh&&$('p0').querySelector(`[data-k="${CSS.escape(fresh.key)}"]`);if(e)e.scrollIntoView({block:'nearest'});else $('p0').scrollTop=1e6}},from);if(!document.querySelector('.tipbox')._t)paint(document.querySelector('.tipbox'),tips()||' ')};
 const redraw=()=>{const a=document.activeElement?.id,q=$('q2')?.value,b=scope(),y=b.scrollTop,p=$('find')?.selectionStart;render();if(q&&$('q2')&&$('q2').value!==q)$('q2').value=q;if(a==='q2'||a==='find'){const e=$(a);if(e&&e!==document.activeElement){e.focus();if(a==='find')e.setSelectionRange(p,p)}}b.scrollTop=y};
 const setRoot=n=>{root=n;for(let i=0;i<3;i++){const c=$('p'+i);c.classList.toggle('l',i<n);c.classList.toggle('r',i>n);c.inert=i!==n}document.querySelectorAll('nav button').forEach((b,i)=>i===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('app').classList.toggle('away',n>0);hydrate()};
-let RM,DL;
+let RM,DL,DR;
+// 下拉的日历：点日期，或者在“今天”顶上往下拉
+const dropHtml=()=>`<div class="body">${P.cal()}</div><button class="grab" data-a="drop" aria-label="收起日历"><i></i></button>`;
+const openDrop=org=>{fresh=null;drop=true;fresh0();$('drop').hidden=false;$('drop')._t='';render();$('drop').scrollTop=0;$('p0').inert=true;DR.show(org)};
+const shutDrop=()=>{if(!drop)return;drop=false;fresh0();$('p0').inert=root!==0;render();DR.hide(()=>{$('drop').hidden=true;$('drop').innerHTML='';$('drop')._t=''})};
 const fresh0=()=>{day=today();month=day.slice(0,7);slot=null;more=60;find='';cat='全部'};
 const fade=()=>$('room').querySelector('.body').animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:DUR(),easing:EASE});
-const enter=(v,s,keepDay)=>{const org=$('dlg').open&&!DL.closing?DL.org:tapped;if($('dlg').open)close();const was=view!=='home'&&!RM.closing;if(!keepDay)fresh0();if(was)path.push([view,sub[view]]);else path=[];view=v;if(s!==undefined)sub[v]=+s;roll=0;$('room').hidden=false;$('room')._t='';render();$('room').scrollTop=0;$('app').classList.add('in');if(was)fade();else RM.show(org);if(v==='notes')readNotes()};
+const enter=(v,s,keepDay)=>{const org=$('dlg').open&&!DL.closing?DL.org:drop?DR.org:tapped;if($('dlg').open)close();const was=view!=='home'&&!RM.closing;if(drop)shutDrop();if(!keepDay)fresh0();if(was)path.push([view,sub[view]]);else path=[];view=v;if(s!==undefined)sub[v]=+s;roll=0;$('room').hidden=false;$('room')._t='';render();$('room').scrollTop=0;$('app').classList.add('in');if(was)fade();else RM.show(org);if(v==='notes')readNotes()};
 const leave_=()=>{const b=path.pop();if(b){fresh0();[view,sub[b[0]]]=b;render();$('room').scrollTop=0;return fade()}view='home';fresh0();$('app').classList.remove('in');RM.hide(()=>{$('room').hidden=true;$('room').innerHTML='';$('room')._t=''});render()};
 // ---------- 填写表单 ----------
 // [字段, 名称, 选项, 类型, 可不填]
@@ -231,7 +237,7 @@ const sheet=(col,id,pre={})=>{const[t,fs]=F[col],x=id&&S[col]?one(col,id):null,g
 open={col,id,pre,ph:[...pics(v)]};if(col==='orders'&&!pre.done&&!x&&view==='cal')v.d=day;
 dlg(`<form id="sf"><h2 id="dt">${x?'改一改'+(t.length<4?'这条'+t:t):ADD[col]}</h2>${fs.map(([k,l,opt,ty,free])=>{const a=`id="f-${k}" ${free?'':'required'}`,val=v[k]??'';if(ty==='photos')return`<div><label for="f-${k}">${l}${free?'（可不填）':''}</label><div class="edit" id="phs" style="margin:6px 0">${phs()}</div><input type="file" accept="image/*" ${col==='catphoto'?'':'multiple'} id="f-${k}"></div>`;
 return`<label>${l}${free?'（可不填）':''}${opt?`<select ${a}>${opt.split('|').map(o=>`<option value="${o}" ${o===val?'selected':''}>${h(lab(o))}</option>`).join('')}</select>`:ty==='area'?`<textarea ${a}>${h(val)}</textarea>`:`<input ${a} type="${ty==='num'?'number':ty||'text'}" ${ty==='number'?'inputmode="numeric" min="1" step="1" max="99999"':ty==='num'?'inputmode="decimal" min="0" step="any" max="99999999"':''} value="${h(val)}" autocomplete="off">`}</label>`}).join('')}<p id="serr" class="hot" role="alert"></p><button class="btn">${x?'改好了':'记下'}</button>${x?btn('del','不要这条了',`type="button" ${D_({c:col,id})}`,'link'):''}</form>`)};
-const close=()=>{open=null;if($('dlg').open)DL.hide(()=>{$('dlg').close();$('dlg').innerHTML='';if(view==='home')day=today();slot=null})};
+const close=()=>{open=null;if($('dlg').open)DL.hide(()=>{$('dlg').close();$('dlg').innerHTML='';if(view==='home'&&!drop)day=today();slot=null})};
 $('dlg').addEventListener('cancel',e=>{e.preventDefault();close()});
 document.addEventListener('change',async e=>{if(e.target.id!=='f-photos'||!open)return;const o=open,fs=[...e.target.files],one1=o.col==='catphoto',E=$('serr');E.textContent='正在处理照片…';let badn=0;o.wait=(o.wait||0)+1;
 for(const f of fs.slice(0,9)){try{const k=await addPhoto(f);if(one1)o.ph=[k];else o.ph.push(k)}catch(_){badn++}}o.wait--;if(open!==o)return;e.target.value='';E.textContent=badn?`有 ${badn} 张照片打不开，换一张试试。`:'';$('phs').innerHTML=phs();hydrate()});
@@ -271,7 +277,8 @@ const paySave=(x)=>S.spend.unshift({id:uid(),done:false,by:me,t:clock(),amt:x.am
 const A={
 fine(){fresh=null;render()},
 refile(b){const f=fresh,k=b.dataset.v,x=f&&turn(k,f.raw);if(!x)return;for(const[key,v]of f.ch){M[key]=[stamp(key),v];D.add(key)}S=unflat();undo=null;say(f.raw,{L:[x],k},b.closest('.it').getBoundingClientRect())},
-root(b){setRoot(+b.dataset.v)},back(){leave_()},
+drop(){drop?shutDrop():openDrop({el:document.querySelector('#p0 .date'),sel:'.date',r:null})},
+root(b){if(drop)shutDrop();setRoot(+b.dataset.v)},back(){leave_()},
 tap(b){const k=b.dataset.v;if(!$('dlg').open||DL.closing){pad={s:'',who:me,meal:mealNow()};scale=kg('c').at(-1)?.kg||0;scale=+(+scale).toFixed(1)}dlg(`<div class="pad quick" data-q="${k}">${QUICK[k]()}</div>`)},
 log(b){const v=b.dataset.v;act2('记下啦',()=>S.catlog.unshift({id:uid(),d:day,t:clock(),kind:v,by:me,note:''}))},
 catmood(b){const v=b.dataset.v;act2('记下啦',()=>setOne('catmood',day,{v:one('catmood',day)?.v===v?'':v,by:me,t:clock()}))},
@@ -307,7 +314,7 @@ more(){more+=120;render()},
 daystep(b){day=plus(day,+b.dataset.v);render()},
 tab(b){sub[view]=+b.dataset.v;find='';cat='全部';render();$('room').scrollTop=0;$('room').querySelector('main').animate([{opacity:0},{opacity:1}],{duration:DUR(),easing:EASE})},chip(b){cat=b.dataset.v;render()},
 go(b){enter(b.dataset.v,b.dataset.s)},
-mon(b){month=months(month+'-01',+b.dataset.v).slice(0,7);if(view==='cal')day=today().startsWith(month)?today():month+'-01';render()},
+mon(b){month=months(month+'-01',+b.dataset.v).slice(0,7);if(view==='cal'||drop)day=today().startsWith(month)?today():month+'-01';render()},
 day(b){day=b.dataset.v;slot=null;month=day.slice(0,7);render();lookAt()},
 add(b){const{c,who,done}=b.dataset;sheet(c,null,{...(who?{who}:{}),...(done?{done:true}:{})})},edit(b){sheet(b.dataset.c,b.dataset.id)},noop(){},
 coin(b){sheet('coin',b.dataset.id)},refill(b){sheet('refill',b.dataset.id)},close,
@@ -345,11 +352,18 @@ async mine(){try{await navigator.clipboard.writeText(link(me));toast('复制好�
 leave(){C=null;ls.del(CFG);clearTimeout(timer);shas={};etag=undefined;try{history.replaceState(null,'',location.pathname)}catch(e){}show('off');close();toast('停止同步了，已有内容还在这台手机里')},
 tip(){tip=1;ls.set('our-home-tip',1);render()}};
 let zipFile;
-document.addEventListener('click',e=>{if(e.target===$('dlg')){const r=$('dlg').getBoundingClientRect();return open||e.clientY>r.top?undefined:close()}const b=e.target.closest('[data-a]');if(!b)return;const inD=$('dlg').contains(b);tapped={el:b,sel:selOf(b),r:b.getBoundingClientRect()};if(inD&&DL.closing)return;A[b.dataset.a](b)});
+document.addEventListener('click',e=>{if(e.target===$('shade2'))return shutDrop();if(e.target===$('dlg')){const r=$('dlg').getBoundingClientRect();return open||e.clientY>r.top?undefined:close()}const b=e.target.closest('[data-a]');if(!b)return;const inD=$('dlg').contains(b);tapped={el:b,sel:selOf(b),r:b.getBoundingClientRect()};if(inD&&DL.closing)return;A[b.dataset.a](b)});
 document.addEventListener('input',e=>{if(e.target.id==='find'&&!e.isComposing){find=e.target.value;redraw()}});
 document.addEventListener('compositionend',e=>{if(e.target.id==='find'){find=e.target.value;redraw()}});
-let seen=today();document.addEventListener('visibilitychange',()=>{if(document.hidden){if(D.size)sync();return}if(seen!==today()){seen=today();day=seen;month=seen.slice(0,7);slot=null;redraw()}sync()});addEventListener('online',()=>sync());
+let seen=today();document.addEventListener('visibilitychange',()=>{if(document.hidden){if(D.size)sync();return}if(seen!==today()){seen=today();day=seen;month=seen.slice(0,7);slot=null;if(drop)shutDrop();redraw()}sync()});addEventListener('online',()=>sync());
 
+// 在“今天”顶上往下拉，日历跟着手指出来；松手太早就收回去。日历底下的小横条往上推也能收
+let pull=null;const pullMove=e=>{if(!pull)return;const t=e.touches[0],d=t.clientY-pull.y;if(pull.up){if(e.cancelable)e.preventDefault();if(d<-24){pull=null;shutDrop()}return}
+if(!pull.on&&(d<0||Math.abs(t.clientX-pull.x)>Math.abs(d))){if(Math.abs(d)+Math.abs(t.clientX-pull.x)>6)pull=null;return}if(e.cancelable)e.preventDefault();pull.d=d;
+if(!pull.on&&d>14){pull.on=true;A.drop();DR.A.forEach(a=>a.pause())}if(pull.on)DR.A.forEach(a=>a.currentTime=Math.min(.98,Math.max(0,d-14)/320)*DUR())};
+const pullEnd=e=>{const p=pull;pull=null;for(const[t,f]of[['touchmove',pullMove],['touchend',pullEnd],['touchcancel',pullEnd]])e.currentTarget.removeEventListener(t,f);if(!p?.on)return;if(p.d>80&&e.type==='touchend')DR.A.forEach(a=>a.play());else shutDrop()};
+// 展开时页面会重画，所以监听要跟着手指按住的那个元素
+document.addEventListener('touchstart',e=>{const t=e.touches[0],g=e.target.closest('.grab');pull=e.touches.length>1?null:g?{y:t.clientY,x:t.clientX,up:1}:!drop&&view==='home'&&root===0&&!$('dlg').open&&!typing()&&e.target.closest('#p0')&&$('p0').scrollTop<=0?{y:t.clientY,x:t.clientX}:null;if(pull){e.target.addEventListener('touchmove',pullMove,{passive:false});e.target.addEventListener('touchend',pullEnd);e.target.addEventListener('touchcancel',pullEnd)}},{passive:true});
 // 键盘弹出时，面板和输入框都贴在键盘上面，不会被挡住
 const typing=()=>document.activeElement?.id==='q';
 const typed=()=>$('say').classList.toggle('has',!!$('q').value.trim());
@@ -364,7 +378,7 @@ fit();
 // ---------- 启动 ----------
 (async()=>{try{const b=await get('s','book');if(b){M=b.M||{};D=new Set(b.D);shas=b.shas||{}}}catch(e){toast('这个浏览器不让保存内容，请用 Safari 的普通模式打开')}
 const inv=fromLink(location.href);if(!inv&&!C&&seed())keep();S=unflat();document.body.classList.add('on');if(inv&&(!C||C.k!==inv[0]))connect(...inv);else{if(C)try{history.replaceState(null,'',link(C.w))}catch(e){}sync()}
-RM=layer($('room'));DL=layer($('dlg'),$('shade'));setRoot(0);render();try{navigator.storage?.persist?.()}catch(e){}
+RM=layer($('room'));DL=layer($('dlg'),$('shade'));DR=layer($('drop'),$('shade2'));setRoot(0);render();try{navigator.storage?.persist?.()}catch(e){}
 // 有新版时，等软件切到后台、内容都同步好了再换，不打断正在做的事
 if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let fresh=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{fresh=had});
 const reg=await navigator.serviceWorker.register('sw.js').catch(()=>null);document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg?.update().catch(()=>{});else if(fresh&&!open&&!busy&&!D.size)location.reload()})}})();

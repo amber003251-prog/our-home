@@ -22,11 +22,14 @@ ul{list-style:none;margin:0;padding:0}
 nav{flex:none;display:grid;grid-template-columns:repeat(3,1fr);padding:0 20px}nav button{height:54px;text-align:center;color:var(--mute);font-size:15px;transition:color var(--t)}nav [aria-current]{color:var(--ink);font-weight:600}
 #room{position:absolute;inset:0;z-index:4;padding:8px 20px 40px;transform-origin:0 0}
 #shade{position:absolute;inset:0;z-index:5;background:var(--shade)}@media(min-width:561px){#shade{position:fixed}}
+#shade2{position:absolute;inset:0;z-index:3;background:var(--shade)}
+#drop{position:absolute;left:10px;right:10px;top:8px;max-height:calc(100% - 28px);z-index:4;background:var(--card);border-radius:28px;padding:16px 16px 0;overflow-y:auto;overscroll-behavior:contain}#drop li,#drop .entry{background:none}
+.grab{position:sticky;bottom:0;display:grid;place-items:center;width:100%;height:36px;margin-top:10px;background:linear-gradient(#0000,var(--card) 50%);touch-action:none}.grab i{width:44px;height:5px;border-radius:3px;background:var(--mute);opacity:.5}
 #room header{display:flex;align-items:center;gap:4px;margin:0 0 6px -10px}.back{width:44px;height:48px;display:grid;place-items:center;flex:none}#room h1{font-size:28px}#room .sub{margin:-4px 0 14px}
 .ghost{position:absolute;left:0;top:0;margin:0!important;border-color:transparent!important;border-radius:0!important;transform-origin:0 0;pointer-events:none;background-color:var(--bg)}
 .tip:not(:empty){display:flex;gap:10px;align-items:center;justify-content:space-between;margin:8px 14px 0;padding:6px 8px 6px 16px;border-radius:18px;background:var(--soft);font-size:15px}.tip button{flex:none;min-height:44px;padding:0 10px;color:var(--acc);font-weight:600}.tip span{padding:7px 0}
 /* 今天 */
-.bar1{display:flex;justify-content:space-between;align-items:center;min-height:44px}.date{min-height:44px;color:var(--mute);font-size:15px}
+.bar1{display:flex;justify-content:space-between;align-items:center;min-height:44px}.date{display:flex;align-items:center;gap:5px;min-height:44px;color:var(--mute);font-size:15px}
 .sync{min-height:44px;display:flex;align-items:center;gap:7px;color:var(--mute);font-size:14px}.sync i{width:8px;height:8px;border-radius:50%;background:var(--mute)}.sync.ok i,.sync.busy i{background:#4c9b72}.sync.err i{background:var(--warn)}.sync.ok span,.sync.busy span{display:none}.sync.ok,.sync.busy{min-width:44px;justify-content:flex-end}
 .sub{display:block;color:var(--mute);font-size:16px;min-height:32px}
 .wh{margin-top:12px;border-left:2px solid var(--line);padding-left:14px}.wh button{display:block;width:100%;min-height:40px;font-size:16px}
