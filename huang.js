@@ -9,7 +9,7 @@ const jqSay=(a,d)=>{if(a.jq)return'今天'.replace('今天',d===today()?'今天'
 const words=L=>L.length?L.map(w=>`<span>${w}</span>`).join(''):'<span>没有特别的</span>';
 // 宜、忌两边各几个字；整页时全部列出来
 const yiji=(a,all)=>`<div class="yj"><div class="yi"><i>宜</i><p>${words(all?a.yi:few(a.yi,4))}</p></div><div class="ji"><i>忌</i><p>${words(all?a.ji:few(a.ji,4))}</p></div></div>`;
-const almaTop=(d,a,T)=>`<div class="ht"><${T}>${+d.slice(8)}</${T}><div><b>${a.lun}</b><span>${d.slice(0,4)}年${+d.slice(5,7)}月 星期${wk(d)[1]}</span><span>${a.zoo}年 · ${jqSay(a,d)}</span></div></div>`;
+const almaTop=(d,a,T)=>`<div class="ht"><${T}>${+d.slice(8)}</${T}><div><b>${a.lun}</b><span>${d.slice(0,4)}年${+d.slice(5,7)}月 星期${wk(d)[1]}</span><span>${a.zoo}年 · ${jqSay(a,d)}</span></div>${d===today()?decoNow():''}</div>`;
 const almaCard=()=>{const d=today(),a=almanac(d);return`<button class="alma" data-a="almanac" aria-label="今天的黄历">${almaTop(d,a,'h1')}<div class="gz">${a.gz}</div>${yiji(a)}</button>`};
 // 首页的日子：在一起多少天，再加最近的两个
 const daysCard=()=>{const s=since(),t=today(),L=allDays().map(d=>[d,nextOf(d)]).filter(([d,n])=>n>=t&&(isYear(d)||d.date>=t)).sort((a,b)=>a[1]<b[1]?-1:1).slice(0,s?2:3);if(!s&&!L.length)return'';

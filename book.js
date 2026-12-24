@@ -81,7 +81,7 @@ const impSet=(d,dp)=>{for(const x of IMP.L)if(SEL.has(x.k)){x.d=d;x.dp=dp;x.got=
 Object.assign(A,{
 another(){turnN++;render();document.querySelector('.mem').animate([{opacity:.3},{opacity:1}],{duration:DUR(),easing:EASE})},
 shoot(b){const i=$('shot');i.dataset.id=b.dataset.id||'';i.value='';i.click()},reshoot(){const i=$('shot');i.dataset.id=SH?.id||'';i.value='';i.click()},
-like(b){const k=likeKey(b.dataset.id,me);if(S.set[k])delete S.set[k];else S.set[k]=today();save();render();document.querySelectorAll(`.hrt[data-id="${CSS.escape(b.dataset.id)}"]`).forEach(e=>{const on=!!S.set[k];e.classList.toggle('on',on);e.setAttribute('aria-pressed',on);if(on)e.animate([{transform:'scale(.7)'},{transform:'scale(1.25)',offset:.5},{transform:'none'}],{duration:DUR(),easing:EASE})})},
+like(b){const k=likeKey(b.dataset.id,me);if(S.set[k])delete S.set[k];else S.set[k]=today();save();render();document.querySelectorAll(`.hrt[data-id="${CSS.escape(b.dataset.id)}"]`).forEach(e=>{const on=!!S.set[k];e.classList.toggle('on',on);e.setAttribute('aria-pressed',on);if(on)hearts(e);if(on)e.animate([{transform:'scale(.7)'},{transform:'scale(1.25)',offset:.5},{transform:'none'}],{duration:DUR(),easing:EASE})})},
 peek(b){const{c,id}=b.dataset,x=one(c,id);if(!x)return;open=null;dlg(`<div class="pad"><h2 id="dt">${h(nm(x.by))}，${md(x.d)} ${clockOf(x)}</h2><p class="full">${h(x.text||x.note||'')}</p>${btn('sheetany','修改',D_({c,id}),'btn alt')}</div>`)},
 imp(){enter('imp')},impick(){const i=$('impf');i.value='';i.click()},
 impcat(b){IMP.cat=b.dataset.v==='1';impKeep();render()},
@@ -129,4 +129,4 @@ Object.assign(A,{tlcat(b){tlCat=!!b.dataset.v;tlYear='';more=60;render()},mopen(
 async mimg(b){const m=MP;b.disabled=true;b.textContent='正在拼…';try{const{b:f,miss}=await mDraw(m);zipFile=new File([f],`我们家-${mTitle(m)}.jpg`,{type:'image/jpeg'});if(view==='mpage'&&MP===m){open=null;const u=URL.createObjectURL(f);dlg(`<div class="view"><div class="big1"><img src="${u}" alt="${mTitle(m)}的一页"></div>${miss?`<p class="hot">有 ${miss} 张照片还没传过来，过一会儿再存更完整。</p>`:''}<div class="row">${btn('savezip','存到手机','','btn')}</div></div>`)}}catch(e){toast('没拼成，再试一次')}if(b.isConnected){b.disabled=false;b.textContent='存成一张图'}}});
 document.addEventListener('change',e=>{if(e.target.id==='tly'){tlYear=e.target.value;more=60;render()}});
 impLoad();
-boot();
+boot().then(()=>setTimeout(party,600));
