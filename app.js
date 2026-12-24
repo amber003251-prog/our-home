@@ -68,6 +68,13 @@ const LINE={photo:'<rect x="3.500" y="5" width="17" height="14" rx="3"/><circle 
 const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round">${LINE[n]}</svg>`;
 const BOWL='<svg class="dishpic" viewBox="0 0 80 50" aria-hidden="true"><ellipse cx="40" cy="42" rx="34" ry="6" fill="#e9c98a" opacity=".5"/><path d="M8 22h64c0 16-14 22-32 22S8 38 8 22z" fill="#f08f78"/><ellipse cx="40" cy="22" rx="32" ry="8" fill="#ffe9d2"/><circle cx="30" cy="20" r="6" fill="#e8503f"/><circle cx="44" cy="18" r="6.500" fill="#ffc94f"/><circle cx="54" cy="22" r="5" fill="#e8503f"/><path d="M36 24q4-3 7 0" stroke="#6fae64" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
 const MENU=[['我们俩','g3',[['days',0,'纪念日','heart','r'],['notes','','悄悄话','mail','o'],['wishes','','一起做','star','y'],['days',1,'日记','book','p'],['spend','','花销','money','g'],['days',2,'体重','scale','b']]],['家里的事','g2',[['care',0,'购物','cart','o'],['care',1,'家务','broom','g'],['care',2,'到期提醒','clock','r'],['things','','东西在哪','box','b']]]];
+// 首页的黄昏：渐变天空、几颗星、偶尔划过的流星，和系着天数的红绳
+const SKY=`<div class="sky" aria-hidden="true">${[[9,13],[21,5],[34,17],[47,3],[68,14],[79,6],[90,19],[14,31],[86,34]].map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;animation-delay:-${i*.7}s"></i>`).join('')}<u></u><u></u></div>`;
+const THREAD='<svg class="thread" viewBox="0 0 360 90" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g fill="none" stroke="#d14a45" stroke-width="2.500" stroke-linecap="round"><path d="M38 2C20 30 34 66 78 78 130 90 196 74 262 80"/><path d="M322 2C342 34 326 62 288 74"/><path d="M275 78C258 58 246 66 252 76 256 83 268 82 275 78 292 60 304 66 299 76 295 83 283 82 275 78zM273 80l-9 9M277 80l9 9"/></g><circle cx="275" cy="78" r="3.500" fill="#d14a45"/></svg>';
+// 首页图片露出哪一块：左右、上下（百分比）和放大倍数
+const cropOf=t=>{const[a,b,z]=String(t||'').split(' ').map(Number),k=(v,lo,hi,d)=>Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d;return[k(a,0,100,50),k(b,0,100,30),k(z,1,4,1)]};
+const cropCss=([x,y,z])=>`object-position:${x}% ${y}%;transform-origin:${x}% ${y}%;transform:scale(${z})`;
+const framed=k=>img(k,0,'首页图片').replace('<img','<img draggable="false" style="'+cropCss(cropOf(S.set.hp))+'"');
 const blank=()=>'<svg class="face" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17.500" fill="none" stroke="#c9a9a2" stroke-width="2.500" stroke-dasharray="5 5"/><path d="M20 13v14M13 20h14" stroke="#b98f87" stroke-width="2.500" stroke-linecap="round"/></svg>';
 const petals=()=>`<div class="petals" aria-hidden="true">${[8,22,37,51,66,79,92].map((x,i)=>`<i style="left:${x}%;animation-delay:-${i*1.3}s"></i>`).join('')}</div>`;
 // 月历：首页下拉和“日历”页共用。格子里是公历、农历或节日、休和班，红点是纪念日
@@ -85,9 +92,9 @@ const dateBar=()=>`<button class="date" data-a="drop" aria-expanded="${drop}">${
 // ---------- 页面 ----------
 const P={
 home(){const t=today(),nw=S.notes.filter(n=>n.by!==me&&!n.read).length,mk=dates(t),od=S.orders.filter(o=>o.d===t),s=since(),pe=logs(t,'撒尿').length,ph=S.catphoto.find(x=>x.d===t),m=[me,other()].map(w=>last(t,w,'v')),pic=okPid(S.set.h)&&S.set.h;
-return`<div class="home"><div class="bar1">${dateBar()}${pill()}</div>${nw?`<button class="letter" data-a="go" data-v="notes">${ic('mail')}<b>${h(N[other()])}给你留了 ${nw} 张纸条</b></button>`:''}
-${mk.length?petals():''}<div class="hero2"><button data-a="poke2" aria-label="${pic?'换首页图片':'摸摸'+h(N.p)}">${pic?img(pic,0,'首页图片'):(say?`<span>${h(say)}</span>`:'')+catPic(asleep(),N.p)}</button><button class="swap" data-a="homepic" aria-label="换首页图片">${ic('photo')}</button></div>
-${mk.length?`<p class="cheer">${h(cheer(mk[0]))}</p>`:''}${s?`<button class="count1" data-a="since">${MET.test(s.name)?'在一起':h(s.name)}第 <b>${1-diff(s.date)}</b> 天</button>`:`<button class="count1 no" data-a="add" data-c="days">记下你们相识的日子，这里会数天数</button>`}
+return`<div class="home"><div class="dusk">${SKY}<div class="bar1">${dateBar()}${pill()}</div>${nw?`<button class="letter" data-a="go" data-v="notes">${ic('mail')}<b>${h(N[other()])}给你留了 ${nw} 张纸条</b></button>`:''}
+${mk.length?petals():''}<div class="hero2 ${pic?'framed':''}"><button data-a="poke2" aria-label="摸摸${h(N.p)}">${pic?`<span class="frame">${framed(pic)}</span>`:''}<span class="puss">${say?`<em>${h(say)}</em>`:''}${catPic(asleep(),N.p)}</span></button><button class="swap" data-a="homepic" aria-label="换首页图片">${ic('photo')}</button></div>
+${mk.length?`<p class="cheer">${h(cheer(mk[0]))}</p>`:''}${s?`<button class="count1" data-a="since">${MET.test(s.name)?'在一起':h(s.name)}第 <b>${1-diff(s.date)}</b> 天</button>`:`<button class="count1 no" data-a="add" data-c="days">记下你们相识的日子，这里会数天数</button>`}${s?THREAD:''}</div>
 <h2>今天</h2><div class="three"><button data-a="moodbox"><b>心情</b><span class="pair">${m.map(x=>x?face(x):blank()).join('')}</span><small>${h(N[me])} · ${h(N[other()])}</small></button>
 <button data-a="foodbox"><b>吃什么</b>${BOWL}<small>${od.length?h(od[0].name)+(od.length>1?` 等 ${od.length} 样`:''):'想好了吗？'}</small></button>
 <button data-a="go" data-v="cat" data-s="0"><b>${h(N.p)}</b>${ph?`<span class="round">${img(pics(ph)[0],1,N.p)}</span>`:catMini()}<small>${pe?`尿尿 ${pe} 次`:'去看看我'}</small></button></div></div>${drop?calDrop():''}`},
@@ -163,7 +170,15 @@ const close=()=>{open=null;if($('dlg').open)$('dlg').close()};
 $('dlg').addEventListener('close',()=>{open=null;slot=null;$('dlg').innerHTML=''});
 document.addEventListener('change',async e=>{if(e.target.id!=='f-photos'||!open)return;const o=open,fs=[...e.target.files],one1=o.col==='catphoto',E=$('serr');E.textContent='正在处理照片…';let badn=0;o.wait=(o.wait||0)+1;
 for(const f of fs.slice(0,9)){try{const k=await addPhoto(f);if(one1)o.ph=[k];else o.ph.push(k)}catch(_){badn++}}o.wait--;if(open!==o)return;e.target.value='';E.textContent=badn?`有 ${badn} 张照片打不开，换一张试试。`:'';$('phs').innerHTML=phs();hydrate()});
-document.addEventListener('change',async e=>{const f=e.target.id==='hp'&&e.target.files[0];if(!f)return;const E=$('hpe');E.textContent='正在处理图片…';try{const k=await addPhoto(f);queue([k]);close();act('首页图片换好了',()=>S.set.h=k)}catch(_){E.textContent='这张图打不开，换一张试试。'}});
+// 选好图以后拖动、放大，决定首页露出哪一块
+let crop=null;const cropDlg=(k,v)=>{crop={k,v};const b=document.querySelector('.hero2')?.getBoundingClientRect(),r=b&&b.height>80?b.width/b.height:1;dlg(`<div class="pad"><h2 id="dt">拖一拖，放到喜欢的位置</h2><div id="cropbox" tabindex="0" role="group" aria-label="拖动图片，也可以用方向键" style="aspect-ratio:${r.toFixed(3)}">${img(k,0,'要放的图片')}</div><label>放大<input type="range" id="cz" min="1" max="4" step=".05" value="${v[2]}"></label><div class="row">${btn('homepic','重新选','','btn alt')}${btn('cropok','就这样','','btn')}</div></div>`);cropShow()};
+const cropShow=()=>{const i=document.querySelector('#cropbox img');if(i&&crop)i.style.cssText=cropCss(crop.v)};
+const cropMove=(dx,dy)=>{const b=$('cropbox'),i=b?.querySelector('img');if(!crop||!i?.naturalWidth)return;const w=b.clientWidth,H=b.clientHeight,k=Math.max(w/i.naturalWidth,H/i.naturalHeight)*crop.v[2],f=(v,d,o)=>o<1?v:Math.min(100,Math.max(0,v-d/o*100));crop.v[0]=f(crop.v[0],dx,i.naturalWidth*k-w);crop.v[1]=f(crop.v[1],dy,i.naturalHeight*k-H);cropShow()};
+let grab=null;document.addEventListener('pointerdown',e=>{const b=e.target.closest('#cropbox');if(b){grab=[e.clientX,e.clientY];b.setPointerCapture(e.pointerId)}});
+document.addEventListener('pointermove',e=>{if(!grab)return;cropMove(e.clientX-grab[0],e.clientY-grab[1]);grab=[e.clientX,e.clientY]});for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>grab=null);
+document.addEventListener('keydown',e=>{const d={ArrowLeft:[12,0],ArrowRight:[-12,0],ArrowUp:[0,12],ArrowDown:[0,-12]}[e.key];if(d&&e.target.id==='cropbox'){e.preventDefault();cropMove(...d)}});
+document.addEventListener('input',e=>{if(e.target.id==='cz'&&crop){crop.v[2]=+e.target.value;cropShow()}});
+document.addEventListener('change',async e=>{const f=e.target.id==='hp'&&e.target.files[0];if(!f)return;const E=$('hpe');E.textContent='正在处理图片…';try{cropDlg(await addPhoto(f),[50,30,1])}catch(_){E.textContent='这张图打不开，换一张试试。'}});
 document.addEventListener('submit',async e=>{e.preventDefault();const id0=e.target.id;
 if(id0==='quick'){const n=$('qi').value.trim();if(!n)return;act('加上了：'+n,()=>S.shop.unshift({id:uid(),name:n,by:me,done:false}));$('qi').focus();return}
 if(id0==='nf'){const o={[me]:$('n-me').value.trim(),[other()]:$('n-ta').value.trim(),p:$('n-p').value.trim()};close();act('名字存好了',()=>{Object.assign(S.set,o);N[me]=o[me]||'我';N[other()]=o[other()]||'TA';N.p=o.p||'猫咪'});return}
@@ -188,9 +203,11 @@ let seeing=null;
 const A={
 drop(){drop=!drop;day=today();month=day.slice(0,7);slot=null;render()},
 fullday(){drop=false;view='cal';month=day.slice(0,7);render();$('page').scrollIntoView()},
-poke2(){if(okPid(S.set.h))return A.homepic();pose='sit';say=PURR[Math.random()*PURR.length|0];render()},
-homepic(){const k=okPid(S.set.h)&&S.set.h;dlg(`<div class="pad"><h2 id="dt">首页放哪张图？</h2>${k?`<div class="nowpic">${img(k,0,'现在的首页图片')}</div>`:''}<p class="dim">从手机相册里选，合照、喜欢的动漫人物都行。两台手机会一起换，图片只存在你们的私密仓库里。</p><label class="btn pickpic">${k?'换一张':'从相册选一张'}<input type="file" accept="image/*" id="hp"></label><p id="hpe" role="status"></p>${k?btn('homecat','换回小猫','','btn alt'):''}${btn('close','关闭','','btn alt')}</div>`)},
-homecat(){close();act('换回小猫了',()=>{delete S.set.h})},
+poke2(){pose='sit';say=PURR[Math.random()*PURR.length|0];render()},
+homepic(){crop=null;const k=okPid(S.set.h)&&S.set.h;dlg(`<div class="pad"><h2 id="dt">首页放哪张图？</h2><p class="dim">从手机相册里选，合照、喜欢的动漫人物都行。两台手机会一起换，图片只存在你们的私密仓库里。</p>${k?btn('recrop','调整现在这张的位置','','btn'):''}<label class="btn pickpic ${k?'alt':''}">${k?'换一张':'从相册选一张'}<input type="file" accept="image/*" id="hp"></label><p id="hpe" role="status"></p>${k?btn('homecat','不放图，只留'+h(N.p),'','btn alt'):''}${btn('close','关闭','','btn alt')}</div>`)},
+recrop(){cropDlg(S.set.h,cropOf(S.set.hp))},
+cropok(){const c=crop;if(!c)return;if(c.k!==S.set.h)queue([c.k]);crop=null;close();act('首页图片换好了',()=>{S.set.h=c.k;S.set.hp=c.v.map(n=>+n.toFixed(2)).join(' ')})},
+homecat(){close();act('换回小猫了',()=>{delete S.set.h;delete S.set.hp})},
 since(){const L=S.days.filter(d=>d.date<=today()).sort((a,b)=>a.date<b.date?-1:1),s=since();dlg(`<div class="pad"><h2 id="dt">首页从哪天开始数？</h2><ul>${L.map(d=>`<li><button class="t" data-a="setsince" data-id="${h(d.id)}"><b>${h(d.name)}</b><small>${full(d.date)}，第 ${1-diff(d.date)} 天</small></button>${s===d?'<span class="tag">现在用的</span>':''}</li>`).join('')||none('先去“更多”里的纪念日加一个日子。')}</ul>${btn('close','关闭','','btn alt')}</div>`)},
 setsince(b){const id=b.dataset.id;close();act('换好了',()=>S.set.t=id)},
 moodbox(){const i=slot??nowSlot(),d=day,m=felt(d,me)[i],o=felt(d,other());dlg(`<div class="pad" id="mb"><h2 id="dt">${d===today()?'今天':md(d)}心情怎么样？</h2><div class="toggle">${SLOT.map((s,k)=>btn('slot',s+(felt(d,me)[k]?.v||felt(d,me)[k]?.wx?' ✓':''),`data-v="${k}" aria-pressed="${k===i}" style="flex:1"`,'')).join('')}</div>${moodRow(MOOD,m?.v,'mood')}<h2>天气</h2><div class="moods">${WX.map(k=>btn('sky',wxi(k)+k,`data-v="${k}" aria-pressed="${k===m?.wx}"`,'')).join('')}</div>${o.some(x=>x?.v||x?.wx)?`<h2>${h(N[other()])}</h2><ul>${o.map((x,k)=>x?.v||x?.wx?`<li><span class="dim">${SLOT[k]}</span>${face(x.v)}<span>${h(x.v||'')}</span><span class="tag wx">${wxi(x.wx)}${h(x.wx||'')}</span></li>`:'').join('')}</ul>`:''}${btn('close','好了','','btn')}</div>`)},
