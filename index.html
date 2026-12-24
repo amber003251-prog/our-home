@@ -2,14 +2,17 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>我们家</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#fff7ee">
+<meta name="color-scheme" content="light">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="我们家">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
-<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta property="og:title" content="我们家"><meta property="og:image" content="https://amber003251-prog.github.io/our-home/home-icon.png">
+<link rel="apple-touch-icon" href="home-icon.png"><link rel="icon" href="home-icon.png">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -17,7 +20,7 @@
 <div class="tipbox"></div>
 <div id="pages"><section class="page" id="p0"><p class="none">正在打开…</p></section><section class="page r" id="p1"></section><section class="page r" id="p2"></section></div>
 <div id="dock"></div>
-<nav aria-label="主页"><button data-a="root" data-v="0" aria-current="page">今天</button><button data-a="root" data-v="1">回忆</button><button data-a="root" data-v="2">我们家</button></nav>
+<nav aria-label="主页"><button data-a="root" data-v="0" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3.500v1.500M12 19v1.500M3.500 12H5M19 12h1.500M6 6l1 1M17 17l1 1M6 18l1-1M17 7l1-1"/></svg><span>今天</span></button><button data-a="root" data-v="1"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M4 14l4-3.5 4 3.5 3-2.5 5 4"/><circle cx="15" cy="8.5" r="1.2"/></svg><span>回忆</span></button><button data-a="root" data-v="2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500L12 4.500l8 7M6 10v9h12v-9"/><path d="M12 16.300s-2.300-1.400-2.300-3a1.250 1.250 0 0 1 2.300-.7 1.250 1.250 0 0 1 2.300.7c0 1.600-2.300 3-2.300 3z"/></svg><span>我们家</span></button></nav>
 <section id="room" hidden></section>
 <div id="shade2" hidden></div><section id="drop" aria-label="日历" hidden></section>
 <div id="shade" hidden></div>
@@ -25,6 +28,6 @@
 <dialog id="dlg" aria-labelledby="dt" tabindex="-1"></dialog>
 <input type="file" accept="image/*" id="shot" class="picker" tabindex="-1" aria-hidden="true"><input type="file" accept="image/*" multiple id="impf" class="picker" tabindex="-1" aria-hidden="true">
 <div id="toast" role="status" hidden></div>
-<script src="core.js"></script><script src="seed.js"></script><script src="app.js"></script><script src="book.js"></script>
+<script src="core.js"></script><script src="seed.js"></script><script src="app.js"></script><script src="house.js"></script><script src="book.js"></script>
 </body>
 </html>
