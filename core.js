@@ -31,7 +31,7 @@ let M={},D=new Set(),shas={},S,C=ls.get(CFG),me=C?.w||'a';
 const shard=k=>{const i=k.indexOf('/'),c=k.slice(0,i);return DATED.includes(c)&&born(k.slice(i+1))||'core'};
 const flat=()=>{const o={};for(const c of COLS)for(const x of S[c])o[c+'/'+x.id]=x;for(const k in S.set)if(S.set[k])o['set/'+k]=S.set[k];return o};
 const unflat=()=>{const o={set:{}};for(const c of COLS)o[c]=[];for(const k in M){const x=M[k][1];if(x===null)continue;const i=k.indexOf('/'),c=k.slice(0,i);if(c==='set')o.set[k.slice(i+1)]=x;else if(o[c])o[c].push(JSON.parse(JSON.stringify(x)))}
-for(const c of COLS)o[c].sort((a,b)=>a.id<b.id?1:-1);N.a=o.set.a||'我';N.b=o.set.b||'TA';N.p=o.set.p||'猫咪';return o};
+for(const c of COLS)o[c].sort((a,b)=>{const x=a.id[0]==='0',y=b.id[0]==='0';return x!==y?x-y:(a.id<b.id?1:-1)*(x?-1:1)});N.a=o.set.a||'我';N.b=o.set.b||'TA';N.p=o.set.p||'猫咪';return o};
 const stamp=k=>Math.max(Date.now(),(M[k]?.[0]||0)+1);
 
 // ---------- 手机里的存储（IndexedDB：s 放账本，p 放照片） ----------
@@ -64,7 +64,15 @@ const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')
 let etag,busy=false,again=false,st=C?'busy':'off',why='',timer;
 const okKey=(k,e)=>{const i=k.indexOf('/'),c=k.slice(0,i);return Array.isArray(e)&&typeof e[0]==='number'&&(c==='set'||COLS.includes(c)&&(e[1]===null||typeof e[1]==='object'&&e[1].id===k.slice(i+1)))};
 const newer=(a,b)=>!b||a[0]>b[0]||a[0]===b[0]&&JSON.stringify(a[1])>JSON.stringify(b[1]);
-const stale=e=>e[1]===null&&e[0]<Date.now()-180*864e5;
+const stale=e=>e[1]===null&&e[0]<Date.now()-180*864e5&&e[0]>2;
+// 自带内容：删掉的要一直记得，不能过半年又冒出来
+const forget=(k,e)=>stale(e)&&!/\/0[rwc]\d/.test(k);
+const seeds=()=>{const o={},p=n=>String(n+1).padStart(2,'0');SEED.recipes.forEach(([name,cat,mins,ing,steps],i)=>{const id='0r'+p(i);o['recipes/'+id]={id,name,cat,mins,ing,steps,note:'',photos:[]}});SEED.wishes.forEach(([name,cat],i)=>{const id='0w'+p(i);o['wishes/'+id]={id,name,cat,goal:'',saved:'',photos:[],done:false}});SEED.chores.forEach(([name,every],i)=>{const id='0c'+p(i);o['chores/'+id]={id,name,every,who:'ab',last:'2026-12-31'}});return o};
+const seed=()=>{let n=0;const o=seeds();for(const k in o)if(!M[k]){M[k]=[1,o[k]];D.add(k);n++}return n};
+// 农历：系统自带的换算把 2027 年正月推迟了一天，按国务院公布的春节日期改正
+const LM='正二三四五六七八九十冬腊',LD=['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+const lunar=d=>{try{let m,n;if(d>='2027-02-06'&&d<='2027-03-07'){m=0;n=Math.round((pd(d)-pd('2027-02-06'))/864e5)+1}else{const x=Object.fromEntries(new Intl.DateTimeFormat('zh-CN-u-ca-chinese',{month:'long',day:'numeric'}).formatToParts(pd(d)).map(p=>[p.type,p.value]));if(x.month.startsWith('闰'))return{t:x.month+LD[x.day-1],k:''};m=LM.indexOf(x.month.replace('十一月','冬').replace('十二月','腊')[0]);n=+x.day}if(m<0||!LD[n-1])return{t:'',k:''};return{t:LM[m]+'月'+LD[n-1],k:m+1+'-'+n}}catch(e){return{t:'',k:''}}};
+const fest=d=>[lunar(plus(d,1)).k==='1-1'?'除夕':'',LFEST[lunar(d).k],FEST[d.slice(5)]].filter(Boolean);
 const state=()=>({off:'还没有开始同步，内容只在这台手机里。',ok:'已同步。两台手机会自动更新。',busy:'正在同步…',err:'连不上，内容先存在这台手机里，连上后会自动补上。'})[st];
 const label=()=>({off:'开始同步',ok:'已同步',busy:'同步中',err:'没连上'})[st];
 const show=(s,w='')=>{st=s;why=w;const b=$('sync');if(b){b.className='sync '+s;b.lastChild.textContent=label()}const y=$('why');if(y)y.textContent=w||state()};
@@ -78,16 +86,16 @@ const r=await api('contents/data',{etag});let got=false;
 if(r.status!==304){if(!r.ok&&r.status!==404)throw bad(r);const L=r.ok?await r.json():[],seen=new Set();
 for(const f of L){const m=/^(core|\d{4}-\d\d)\.json$/.exec(f.name);if(!m)continue;seen.add(m[1]);if(shas[m[1]]===f.sha)continue;
 const b=await api('git/blobs/'+f.sha);if(!b.ok)throw bad(b);const d=JSON.parse(unb64((await b.json()).content)).M||{};
-for(const k in d){const e=d[k];if(!okKey(k,e)||stale(e))continue;if(newer(e,M[k])){M[k]=e;D.delete(k);got=true}else if(newer(M[k],e))D.add(k)}
-for(const k in M)if(!(k in d)&&shard(k)===m[1]&&!stale(M[k]))D.add(k);
+for(const k in d){const e=d[k];if(!okKey(k,e)||forget(k,e))continue;if(newer(e,M[k])){M[k]=e;D.delete(k);got=true}else if(newer(M[k],e))D.add(k)}
+for(const k in M)if(!(k in d)&&shard(k)===m[1]&&!forget(k,M[k]))D.add(k);
 shas[m[1]]=f.sha}
 for(const s in shas)if(!seen.has(s)){delete shas[s];for(const k in M)if(shard(k)===s)D.add(k)}
 etag=r.headers.get('etag')}
-if(got){S=unflat();undo=null;$('toast').hidden=true;redraw()}
+const add=seed();if(got||add){S=unflat();undo=null;$('toast').hidden=true;redraw()}
 // 2. 先传照片，再传文字，这样对方看到文字时照片已经在了
 let clash=false;for(const k of ls.get(PEND)||[]){const b=await get('p',k);if(b){const p=await api('contents/'+photoPath(k),{body:{message:'照片',content:b64(new Uint8Array(b))}});if(p.status===409){clash=true;break}if(!p.ok&&p.status!==422)throw bad(p)}ls.set(PEND,(ls.get(PEND)||[]).filter(x=>x!==k))}
 if(clash)continue;
-for(const s of new Set([...D].map(shard))){const part={};for(const k in M)if(shard(k)===s&&!stale(M[k]))part[k]=M[k];
+for(const s of new Set([...D].map(shard))){const part={};for(const k in M)if(shard(k)===s&&!forget(k,M[k]))part[k]=M[k];
 const p=await api('contents/data/'+s+'.json',{body:{message:'同步',content:b64(new TextEncoder().encode(JSON.stringify({v:1,M:part}))),...(shas[s]?{sha:shas[s]}:{})}});
 if(p.status===409||p.status===422){clash=true;break}if(!p.ok)throw bad(p);
 shas[s]=(await p.json()).content.sha;etag=undefined;for(const k of[...D])if(shard(k)===s&&(!M[k]||M[k]===part[k]||!part[k]))D.delete(k)}
@@ -98,7 +106,11 @@ const soon=()=>{if(C&&!busy){clearTimeout(timer);timer=setTimeout(sync,2500)}els
 // 钥匙放在网址 # 后面：不会发给网站服务器；“添加到主屏幕”时会一起带过去
 const link=w=>location.origin+location.pathname+'#k='+C.k+'&w='+w;
 const fromLink=t=>{const m=/#k=(\w{20,255})&w=([ab])/.exec(t);return m&&[m[1],m[2]]};
-const connect=(k,w)=>{C={k,w};me=w;ls.set(CFG,C);shas={};etag=undefined;D=new Set(Object.keys(M));keep();try{history.replaceState(null,'',link(w))}catch(e){}return sync()};
+const connect=(k,w)=>{C={k,w};me=w;ls.set(CFG,C);shas={};etag=undefined;D=new Set(Object.keys(M));keep();try{history.replaceState(null,'',link(w))}catch(e){}return sync().then(loadDuo)};
+
+// 两个人的画像只放在私密仓库的 art/couple.svg，存进手机后离线也能看
+let duo='';const loadDuo=async()=>{let o=await get('s','duo').catch(()=>null);const use=()=>{if(o?.svg&&o.svg!==loadDuo.svg){loadDuo.svg=o.svg;duo=URL.createObjectURL(new Blob([o.svg],{type:'image/svg+xml'}));redraw()}};use();
+if(C&&(!o||Date.now()-o.at>864e5))try{const r=await api('contents/art/couple.svg',{raw:true});if(r.ok){o={at:Date.now(),svg:await r.text()};await put('s','duo',o);use()}}catch(e){}};
 
 // ---------- 导出：不压缩的 zip，电脑和手机都能直接打开 ----------
 const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0});
