@@ -34,11 +34,11 @@ const BOOKS=[['塔铺','1987','一群复读生挤在乡镇中学里准备高考�
 ['咸的玩笑','2025','老师杜太白接连遇上变故，先去主持红白事，又到街头摆摊。','','#2f6c86',82]];
 const LINES=[['日子是过以后，不是过从前。','一句顶一万句'],['世上的人遍地都是，说得着的人千里难寻。','一句顶一万句'],['世上有许多玩笑，注定要流着泪开完。','咸的玩笑']];
 const baseStudy=P.study;
-P.study=()=>{const[q,b]=LINES[dayNo(today())%LINES.length];return`<div class="shelf"><div class="spines">${BOOKS.map(([n,,,,c,z],i)=>`<button data-a="book" data-v="${i}" style="--c:${c};height:${z}%" aria-label="${n}"><span>${[...n].map(x=>`<i>${x}</i>`).join('')}</span></button>`).join('')}</div></div><div class="slip"><p>${q}</p><small>刘震云《${b}》</small></div>`+baseStudy().replace(/^<div class="inroom"[\s\S]*?<\/svg><\/div>/,'')};
+P.study=()=>{const[q,b]=LINES[dayNo(today())%LINES.length];return`<div class="shelf"><div class="spines">${BOOKS.map(([n,,,,c,z],i)=>`<button data-a="book" data-v="${i}" style="--c:${c};height:${z}%" aria-label="${n}"><span>${[...n].map(x=>`<i>${x}</i>`).join('')}</span></button>`).join('')}</div></div><div class="slip"><p>${q}</p><small>刘震云《${b}》</small></div>`+baseStudy().replace(/^<div class="inroom"[\s\S]*?<\/div>/,'')};
 A.book=b=>{const[n,y,t,f]=BOOKS[+b.dataset.v];open=null;dlg(`<div class="pad"><h2 id="dt">《${n}》</h2><p class="dim">刘震云，${y} 年</p><p>${t}</p>${f?`<p>${f}。</p>`:''}</div>`)};
 
 // ---------- 厨房的冰箱：就是“东西在哪”里的食品，快过期的排前面 ----------
-TITLE.fridge='冰箱';
+TITLE.fridge='冰箱';IC.fridge='<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 10h12M9 6v2M9 13v3"/>';
 P.fridge=()=>{const L=S.things.filter(x=>x.cat==='食品').sort((a,b)=>(a.exp||'9')<(b.exp||'9')?-1:1);return`${ul(L.map(x=>li('things',x,'',h(x.place||''),thumb(x)+(x.exp?tag(diff(x.exp),3):''))))||none('冰箱里还没记东西。')}${btn('fridgeadd','放进冰箱','','btn wide')}`};
 A.fridgeadd=()=>sheet('things',null,{cat:'食品',place:'冰箱'});
 
