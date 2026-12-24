@@ -11,6 +11,15 @@ const album=only=>{const L=[];for(const c of['diary','catphoto','wishes','orders
 const catPics=d=>album(true).filter(y=>!d||y.d===d&&!y.x.dp);
 const mkey=y=>y.x.dp==='n'?'':y.x.dp==='y'?y.d.slice(0,4):y.d.slice(0,7),mname=k=>!k?'想不起哪天的':k.slice(0,4)+'年'+(k.length>4?+k.slice(5)+'月':'的某一天');
 const tile=(y,all)=>`<button data-a="see" ${D_({c:y.c,id:y.x.id,all})} data-k="${all}/${h(y.x.id)}">${img(pics(y.x)[0],1,'照片')}<small>${y.x.dp||!y.d?'':+y.d.slice(8)+'日'}</small></button>`;
+// 回忆页的大图轮播：左右滑，不碰它时慢慢换下一张
+let RI=0,RT=0;
+const reel=L=>{const a=L.slice(0,15);return a.length?`<div class="reel" id="reel" aria-label="照片，可以左右滑">${a.map(y=>`<button data-a="see" ${D_({c:y.c,id:y.x.id,all:'pics'})}>${img(pics(y.x)[0],0,'照片')}<small>${dsay(y.x)}</small></button>`).join('')}</div>${a.length>1?`<div class="dots" aria-hidden="true">${a.map(()=>'<i></i>').join('')}</div>`:''}`:''};
+const reelW=e=>e.children[1]?e.children[1].offsetLeft-e.children[0].offsetLeft:1;
+const reelDot=()=>document.querySelectorAll('.dots i').forEach((d,i)=>d.classList.toggle('on',i===RI));
+const reelKeep=()=>{const e=$('reel');if(!e)return;RI=Math.min(RI,e.children.length-1);if(root===1&&Math.abs(e.scrollLeft-RI*reelW(e))>2&&Date.now()-RT>900)e.scrollLeft=RI*reelW(e);reelDot()};
+document.addEventListener('scroll',e=>{if(e.target.id!=='reel'||root!==1)return;const i=Math.round(e.target.scrollLeft/reelW(e.target));if(i!==RI){RI=i;reelDot()}},true);
+for(const t of['touchstart','touchmove','touchend','pointerdown','wheel'])document.addEventListener(t,e=>{if(e.target.closest?.('#reel'))RT=Date.now()},{passive:true});
+setInterval(()=>{const e=$('reel');if(!e||calm()||document.hidden||root!==1||view!=='home'||drop||$('dlg').open||e.children.length<2){RT=Math.max(RT,Date.now()-1500);return}if(Date.now()-RT<6000)return;RT=Date.now()-1500;const n=(RI+1)%e.children.length;e.scrollTo({left:n*reelW(e),behavior:n?'smooth':'auto'})},1000);
 const albumHtml=(L,all)=>{const G=new Map();for(const y of L.slice(0,more*2))G.set(mkey(y),[...(G.get(mkey(y))||[]),y]);return[...G].map(([k,a])=>`<h2 class="s">${mname(k)}</h2><div class="album">${a.map(y=>tile(y,all)).join('')}</div>`).join('')+(L.length>more*2?btn('more','看更早的','','btn alt wide'):'')};
 const born_=()=>S.days.find(d=>d.name.includes(N.p)&&/生日|出生/.test(d.name))?.date;
 const ageAt=d=>{const b=born_();if(!b||d<b)return'';const x=pd(b),y=pd(d);let m=(y.getFullYear()-x.getFullYear())*12+y.getMonth()-x.getMonth();if(y.getDate()<x.getDate())m--;return m<1?'还没满月':m<12?`才 ${m} 个月大`:`${Math.floor(m/12)} 岁${m%12?` ${m%12} 个月`:''}`};
@@ -21,7 +30,7 @@ for(const o of L){const e=!o.x.dp&&o.d,yr=o.d.slice(0,4)<t.slice(0,4),near=e&&yr
 const n=dayNo(t),A=P.flatMap(p=>p.map((_,i)=>p[(i+n)%p.length]));if(!A.length)return null;const o=A[turnN%A.length],i=P.findIndex(p=>p.includes(o)),k=y-+o.d.slice(0,4);
 const g=o.d?-diff(o.d):0;return{...o,n:A.length,t:i===0?ago(k)+'的今天':i===1?ago(k)+(o.x.dp?'的这个月':'的这几天'):!o.d?'以前的某一天':o.x.dp?dsay(o.x):g<30?`${g} 天前`:g<360?`${Math.round(g/30.4)} 个月前`:ago(Math.max(1,Math.round(g/365)))}};
 const heroHtml=()=>{const o=heroOf();if(o){const s=o.x.text||o.x.note||o.x.name||(isCat(o.c,o.x)&&o.d&&!o.x.dp&&ageAt(o.d)?`那时候${N.p}${ageAt(o.d).replace(/^(?=\d)/,' ')}`:'');return`<div class="mem"><button data-a="see" ${D_({c:o.c,id:o.x.id})}>${img(pics(o.x)[0],0,'以前的照片')}<span><b>${h(o.t)}</b>${s?`<em>${h(s)}</em>`:''}<small>${o.x.dp?'':h(dsay(o.x))}</small></span></button>${o.n>1?`<button class="again" data-a="another" aria-label="换一张老照片">换一张</button>`:''}</div>`}
-const k=okPid(S.set.h)&&S.set.h;if(me!=='a')return k?`<div class="mem"><button data-a="noop"><i class="frame">${framed(k)}</i></button></div>`:'';return`<div class="mem ${k?'':'blank'}"><button data-a="imp">${k?`<i class="frame">${framed(k)}</i>`:''}<span><b>放些老照片进来吧</b><em>以后每天打开，先看到一张以前的你们。</em><small>一次可以选几十张</small></span></button></div>`};
+const k=okPid(S.set.h)&&S.set.h;if(me!=='a')return k?`<div class="mem"><button data-a="noop"><i class="frame">${framed(k)}</i></button></div>`:'';return`<div class="mem ${k?'':'blank'}"><button data-a="imp">${k?`<i class="frame">${framed(k)}</i>`:''}<span><b>放些老照片进来吧</b><em>以后每天打开，会先看到一张老照片。</em><small>一次可以选几十张</small></span></button></div>`};
 // a 这边快捷按钮默认摊开，对方那边默认收起
 const tapsOn=()=>(v=>v?v===1:me==='a')(+ls.get('our-home-more'));
 const CAM='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.500-2.500h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.500"/></svg>';
@@ -34,7 +43,7 @@ const HEART='<svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColo
 const heart=x=>x.by&&x.by!==me?`<button class="hrt ${liked(x.id,me)?'on':''}" data-a="like" data-id="${h(x.id)}" aria-pressed="${!!liked(x.id,me)}" aria-label="喜欢">${HEART}</button>`:x.by&&liked(x.id,other())?`<span class="hrt on got" role="img" aria-label="${h(N[other()])}喜欢">${HEART}</span>`:'';
 const carded=x=>['a','b'].some(w=>{const y=shotOf(today(),w);return y&&y.id===x.id&&(x.c==='diary'||x.c==='catphoto')});
 // 选好今天的照片以后，说一句再放进去
-let SH=null;const shotDlg=(k,id)=>{SH={k,id};const x=id&&one('diary',id);open=null;TG.form=newTG(x);dlg(`<form id="shotf"><h2 id="dt">今天这一张</h2><div class="prev">${img(k,0,'选好的照片')}</div><textarea id="f-text" rows="2" aria-label="说一句" placeholder="说一句，不写也行" maxlength="5000">${h(x?.text||'')}</textarea><div id="form-tags"></div><button class="btn">放进今天</button>${btn('reshoot','换一张','type="button"','link')}</form>`);tagPaint('form')};
+let SH=null;const shotDlg=(k,id)=>{SH={k,id};const x=id&&one('diary',id);open=null;TG.form=newTG(x);dlg(`<form id="shotf"><h2 id="dt">今天的照片</h2><div class="prev">${img(k,0,'选好的照片')}</div><textarea id="f-text" rows="2" aria-label="说一句" placeholder="说一句，不写也行" maxlength="5000">${h(x?.text||'')}</textarea><div id="form-tags"></div><button class="btn">发出去</button>${btn('reshoot','换一张','type="button"','link')}</form>`);tagPaint('form')};
 
 // ---------- 照片里的拍摄日期（EXIF），JPEG、HEIC、PNG 都是找到那一小段再读 ----------
 const tiffDate=(u,o)=>{try{const v=new DataView(u.buffer,u.byteOffset+o),le=v.getUint16(0)===0x4949;if(!le&&v.getUint16(0)!==0x4d4d||v.getUint16(2,le)!==42)return'';
@@ -57,7 +66,7 @@ const impDate=()=>{const y=+today().slice(0,4),L=IMP.L.filter(x=>SEL.has(x.k)),f
 return`<div class="when"><p>选了 ${SEL.size} 张，是哪天拍的？</p><div class="row"><select id="iy" aria-label="年"><option value="">哪年</option>${o(y,1990,f?+f.slice(0,4):0,'年')}</select><select id="im" aria-label="月"><option value="">哪月</option>${o(1,12,f&&L[0].dp!=='y'?+f.slice(5,7):0,'月')}</select><select id="id" aria-label="日"><option value="">哪天</option>${o(1,31,f&&!L[0].dp?+f.slice(8):0,'日')}</select></div><p class="hot" id="ierr" role="alert"></p><div class="row">${btn('impforget','想不起来了','','btn alt')}${btn('impset','就是这天','','btn')}</div>${btn('impdrop',`这 ${SEL.size} 张不放了`,'','link')}</div>`};
 Object.assign(TITLE,{pics:'照片',imp:'放老照片进来'});
 Object.assign(P,{
-pics(){const L=album();return`${btn('imp','放老照片进来','','btn wide')}${albumHtml(L,'pics')||none('你们放过的照片都会收在这里，一个月一页。')}`},
+pics(){const L=album();return`${btn('imp','放老照片进来','','btn wide')}${albumHtml(L,'pics')||none('还没有照片。')}`},
 imp(){const L=IMP.L,n=L.filter(x=>x.d).length,m=L.length-n;if(!L.length)return`${impBusy?`<p class="none">${impBusy}</p>`:`<p class="said">从相册里挑几十张，以后每天打开都会先看到一张。</p><p class="dim" style="margin-top:8px">照片里存着拍摄日期的，会先帮你填上，你看一眼对不对。没有的自己填，只记得年份或月份也行。</p>${impMsg?`<p class="hot" style="margin-top:10px">${h(impMsg)}</p>`:''}${btn('impick','从相册里挑','','btn wide')}`}`;
 return`<div class="row between"><span>这些照片拍的是</span><div class="toggle">${[[1,N.p],[0,'我们']].map(([v,t])=>btn('impcat',h(t),`data-v="${v}" aria-pressed="${IMP.cat===!!v}"`,'')).join('')}</div></div>
 <p class="dim" style="margin:12px 0 10px">${impBusy||`点照片选中，再定日子，可以几张一起。${m?`还有 ${m} 张没写日子。`:'日子都有了，看一眼对不对。'}`}${impMsg?'<br>'+h(impMsg):''}</p>
@@ -86,7 +95,7 @@ document.addEventListener('change',async e=>{if(e.target.id==='impf'){const f=[.
 if(e.target.id!=='shot')return;const f=e.target.files[0],id=e.target.dataset.id;if(!f)return;toast('正在处理照片…');try{const k=await addPhoto(f);$('toast').hidden=true;shotDlg(k,id)}catch(_){toast('这张照片打不开，换一张试试')}});
 document.addEventListener('submit',e=>{if(e.target.id!=='shotf'||!SH)return;const{k,id}=SH,g=TG.form,v=$('f-text').value,x=id&&one('diary',id),r=e.submitter?.getBoundingClientRect();if(tagBad('form'))return;SH=null;queue([k]);close();act('放好啦',()=>{const y=x||{id:uid(),done:false,by:me,d:today(),t:clock(),photos:[]};y.text=v;y.photos=[k,...pics(y)];if(!x)S.diary.unshift(y);tagSave(y,g);fresh=y.id},r)});
 
-// ---------- 每月一页：照片、写过的话、那个月的大事，自动拼好 ----------
+// ---------- 每月相册：照片、写过的话、那个月的大事，自动拼好 ----------
 let MP='';
 const evenly=(L,n)=>L.length<=n?L:Array.from({length:n},(_,i)=>L[Math.round(i*(L.length-1)/(n-1))]);
 const mCount=()=>{const o={};for(const y of album())if(mkey(y).length===7)o[mkey(y)]=(o[mkey(y)]||0)+1;return o};
@@ -97,8 +106,8 @@ D_y=S.days.filter(d=>isYear(d)?d.date.slice(5,7)===m.slice(5)&&d.date.slice(0,7)
 W=S.wishes.filter(w=>w.done&&inM(w.on)).map(w=>w.name),end=ymd(new Date(+m.slice(0,4),+m.slice(5),0)),a=ageAt(end);
 return{I,rows:ROWS[I.length],q:evenly(T,5),used,ev:[...D_y,...(W.length?['一起做到了：'+W.slice(0,4).join('、')]:[]),...(a?[`${N.p}${a.replace(/^(?=\d)/,' ')}`]:[])]}};
 const mTitle=m=>`${m.slice(0,4)}年${+m.slice(5)}月`;
-TITLE.mpage='每月一页';
-P.mpage=()=>{const K=Object.keys(mCount()).sort();if(!K.length)return none('放过照片以后，每个月会自动拼成一页。')+btn('imp','放老照片进来','','btn wide');if(!K.includes(MP))MP=K.at(-1);const i=K.indexOf(MP),g=mPage(MP);let n=0;
+TITLE.mpage='每月相册';
+P.mpage=()=>{const K=Object.keys(mCount()).sort();if(!K.length)return none('有照片以后，每个月会自动做成一本小相册。')+btn('imp','放老照片进来','','btn wide');if(!K.includes(MP))MP=K.at(-1);const i=K.indexOf(MP),g=mPage(MP);let n=0;
 return`<div class="step">${btn('mstep','‹',`data-v="${K[i-1]||''}" aria-label="往前" ${i?'':'disabled'}`,'')}<b>${mTitle(MP)}</b>${btn('mstep','›',`data-v="${K[i+1]||''}" aria-label="往后" ${i<K.length-1?'':'disabled'}`,'')}</div>
 <div class="sheet">${g.rows.map(c=>`<div class="r${c}">${g.I.slice(n,n+=c).map(y=>`<button data-a="see" ${D_({c:y.c,id:y.x.id})}>${img(pics(y.x)[0],0,'照片')}</button>`).join('')}</div>`).join('')}
 ${g.q.map(x=>`<blockquote><p>${h(x.text)}</p><small>${h(nm(x.by))}，${+x.d.slice(8)}日</small></blockquote>`).join('')}${g.ev.length?`<p class="ev">${g.ev.map(h).join('<br>')}</p>`:''}</div>
