@@ -83,5 +83,35 @@ moretap(){const on=!ls.get('our-home-more');on?ls.set('our-home-more',1):ls.del(
 document.addEventListener('change',async e=>{if(e.target.id==='impf'){const f=[...e.target.files];if(f.length&&!impBusy)impAdd(f);return}
 if(e.target.id!=='shot')return;const f=e.target.files[0],id=e.target.dataset.id;if(!f)return;toast('正在处理照片…');try{const k=await addPhoto(f);$('toast').hidden=true;shotDlg(k,id)}catch(_){toast('这张照片打不开，换一张试试')}});
 document.addEventListener('submit',e=>{if(e.target.id!=='shotf'||!SH)return;const{k,id}=SH,g=TG.form,v=$('f-text').value,x=id&&one('diary',id),was=locked()&&shotOf(today(),other()),r=e.submitter?.getBoundingClientRect();if(tagBad('form'))return;SH=null;queue([k]);close();act(was?`放好啦，也能看到${N[other()]}的了`:'放好啦',()=>{const y=x||{id:uid(),done:false,by:me,d:today(),t:clock(),photos:[]};y.text=v;y.photos=[k,...pics(y)];if(!x)S.diary.unshift(y);tagSave(y,g);fresh=y.id},r)});
+
+// ---------- 每月一页：照片、写过的话、那个月的大事，自动拼好 ----------
+let MP='';
+const evenly=(L,n)=>L.length<=n?L:Array.from({length:n},(_,i)=>L[Math.round(i*(L.length-1)/(n-1))]);
+const mCount=()=>{const o={};for(const y of album())if(mkey(y).length===7)o[mkey(y)]=(o[mkey(y)]||0)+1;return o};
+const ROWS=[[],[1],[2],[1,2],[2,2],[2,3],[1,2,3],[2,3,2],[1,2,3,2],[1,3,2,3]],RATIO={1:1.45,2:1,3:.86};
+const mPage=m=>{const L=album().filter(y=>mkey(y)===m).reverse(),I=evenly(L,9),used=new Set(I.map(y=>y.x.id)),inM=d=>(d||'').startsWith(m),
+T=S.diary.filter(x=>inM(x.d)&&!x.old&&!hid(x)&&x.text?.trim()&&x.text.length<=80&&!tagsOf(x).some(k=>['spend','kg','buy'].includes(k))).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.id<b.id?-1:1),
+D_y=S.days.filter(d=>isYear(d)?d.date.slice(5,7)===m.slice(5)&&d.date.slice(0,7)<=m:inM(d.date)).sort((a,b)=>a.date.slice(8)<b.date.slice(8)?-1:1).map(d=>{const y=+m.slice(0,4)-+d.date.slice(0,4);return+d.date.slice(8)+'日，'+d.name+(y<1?'':/生日/.test(d.name)?`，${y} 岁`:`，${y} 周年`)}),
+W=S.wishes.filter(w=>w.done&&inM(w.on)).map(w=>w.name),end=ymd(new Date(+m.slice(0,4),+m.slice(5),0)),a=ageAt(end);
+return{I,rows:ROWS[I.length],q:evenly(T,5),used,ev:[...D_y,...(W.length?['一起做到了：'+W.slice(0,4).join('、')]:[]),...(a?[`${N.p}${a.replace(/^(?=\d)/,' ')}`]:[])]}};
+const mTitle=m=>`${m.slice(0,4)}年${+m.slice(5)}月`;
+TITLE.mpage='每月一页';
+P.mpage=()=>{const K=Object.keys(mCount()).sort();if(!K.length)return none('放过照片以后，每个月会自动拼成一页。')+btn('imp','放老照片进来','','btn wide');if(!K.includes(MP))MP=K.at(-1);const i=K.indexOf(MP),g=mPage(MP);let n=0;
+return`<div class="step">${btn('mstep','‹',`data-v="${K[i-1]||''}" aria-label="往前" ${i?'':'disabled'}`,'')}<b>${mTitle(MP)}</b>${btn('mstep','›',`data-v="${K[i+1]||''}" aria-label="往后" ${i<K.length-1?'':'disabled'}`,'')}</div>
+<div class="sheet">${g.rows.map(c=>`<div class="r${c}">${g.I.slice(n,n+=c).map(y=>`<button data-a="see" ${D_({c:y.c,id:y.x.id})}>${img(pics(y.x)[0],0,'照片')}</button>`).join('')}</div>`).join('')}
+${g.q.map(x=>`<blockquote><p>${h(x.text)}</p><small>${h(nm(x.by))}，${+x.d.slice(8)}日</small></blockquote>`).join('')}${g.ev.length?`<p class="ev">${g.ev.map(h).join('<br>')}</p>`:''}</div>
+${MP===today().slice(0,7)?'<p class="dim" style="text-align:center;margin-top:12px">这个月还没过完，会接着往里添。</p>':''}${btn('mimg','存成一张图','','btn wide')}`};
+// 画成一张长图，好存进相册或者发给对方
+const mDraw=async m=>{const g=mPage(m),W=1080,G=14,PD=54,F_='-apple-system,"PingFang SC","Noto Sans SC",sans-serif',c=document.createElement('canvas'),x=c.getContext('2d');
+const wrap=(t,w)=>t.split('\n').flatMap(s=>{const o=[];let l='';for(const ch of s){if(x.measureText(l+ch).width>w&&l){o.push(l);l=''}l+=ch}return[...o,l]});
+const rowH=n=>(W-2*PD-G*(n-1))/n/RATIO[n];x.font=`40px ${F_}`;const Q=g.q.map(q=>({l:wrap(q.text.trim(),W-2*PD-40),s:`${nm(q.by)}，${+q.d.slice(8)}日`}));x.font=`34px ${F_}`;const E=g.ev.flatMap(t=>wrap(t,W-2*PD));
+let H=190+g.rows.reduce((s,n)=>s+rowH(n)+G,0)+Q.reduce((s,q)=>s+q.l.length*60+96,30)+(E.length?E.length*54+50:0)+50;c.width=W;c.height=Math.ceil(H);
+x.fillStyle='#fbf6ee';x.fillRect(0,0,W,c.height);x.fillStyle='#33231f';x.font=`600 68px ${F_}`;x.fillText(mTitle(m),PD,128);let y=190,n=0,miss=0;
+for(const r of g.rows){const w=(W-2*PD-G*(r-1))/r,hh=rowH(r);for(let i=0;i<r;i++){const X=PD+i*(w+G),u=await photo(pics(g.I[n++].x)[0]);x.save();x.beginPath();x.roundRect?x.roundRect(X,y,w,hh,28):x.rect(X,y,w,hh);x.clip();x.fillStyle='#f3eae0';x.fillRect(X,y,w,hh);if(u){const im=new Image();im.src=u;await im.decode();const k=Math.max(w/im.width,hh/im.height),iw=im.width*k,ih=im.height*k;x.drawImage(im,X-(iw-w)/2,y-(ih-hh)*.35,iw,ih)}else miss++;x.restore()}y+=hh+G}
+y+=30;for(const q of Q){x.fillStyle='#e7bcb6';x.fillRect(PD,y+14,6,q.l.length*60+40);x.fillStyle='#33231f';x.font=`40px ${F_}`;q.l.forEach((l,i)=>x.fillText(l,PD+34,y+50+i*60));x.fillStyle='#77645a';x.font=`30px ${F_}`;x.fillText(q.s,PD+34,y+q.l.length*60+44);y+=q.l.length*60+96}
+if(E.length){x.fillStyle='#99405a';x.font=`34px ${F_}`;E.forEach((l,i)=>x.fillText(l,PD,y+50+i*54))}
+return{b:await new Promise(f=>c.toBlob(f,'image/jpeg',.88)),miss}};
+Object.assign(A,{mstep(b){MP=b.dataset.v;render();$('room').scrollTop=0;fade()},
+async mimg(b){const m=MP;b.disabled=true;b.textContent='正在拼…';try{const{b:f,miss}=await mDraw(m);zipFile=new File([f],`我们家-${mTitle(m)}.jpg`,{type:'image/jpeg'});if(view==='mpage'&&MP===m){open=null;const u=URL.createObjectURL(f);dlg(`<div class="view"><div class="big1"><img src="${u}" alt="${mTitle(m)}的一页"></div>${miss?`<p class="hot">有 ${miss} 张照片还没传过来，过一会儿再存更完整。</p>`:''}<div class="row">${btn('savezip','存到手机','','btn')}</div></div>`)}}catch(e){toast('没拼成，再试一次')}if(b.isConnected){b.disabled=false;b.textContent='存成一张图'}}});
 impLoad();
 boot();
