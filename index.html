@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>我们家</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
@@ -13,10 +13,16 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<div id="app"><p class="none">正在打开…</p></div>
-<nav aria-label="功能"><div id="nav"></div></nav>
-<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="app">
+<div class="tipbox"></div>
+<div id="pages"><section class="page" id="p0"><p class="none">正在打开…</p></section><section class="page r" id="p1"></section><section class="page r" id="p2"></section></div>
+<div id="dock"></div>
+<nav aria-label="主页"><button data-a="root" data-v="0" aria-current="page">今天</button><button data-a="root" data-v="1">回忆</button><button data-a="root" data-v="2">我们家</button></nav>
+<section id="room" hidden></section>
+<div id="shade" hidden></div>
+</div>
+<dialog id="dlg" aria-labelledby="dt" tabindex="-1"></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="core.js"></script><script src="art.js"></script><script src="cat.js"></script><script src="seed.js"></script><script src="app.js"></script>
+<script src="core.js"></script><script src="seed.js"></script><script src="app.js"></script>
 </body>
 </html>

@@ -46,11 +46,11 @@ const revert=ch=>{for(const[k,v]of ch){M[k]=[stamp(k),v];D.add(k)}S=unflat();kee
 const okPid=k=>/^[a-z0-9]{8,40}$/.test(k||''),pics=x=>(Array.isArray(x.photos)?x.photos:[]).filter(okPid);
 const photoPath=k=>'photos/'+(born(k)||'0000').slice(0,4)+'/'+k+'.jpg';
 const bytes=async k=>{let b=await get('p',k).catch(()=>null);if(!b&&C){const r=await api('contents/'+photoPath(k),{raw:true});if(!r.ok)return null;b=await r.arrayBuffer();put('p',k,b).catch(()=>{})}return b||null};
-const urls={};
-const photo=k=>urls[k]||(urls[k]=bytes(k).then(b=>{if(!b)throw 0;return URL.createObjectURL(new Blob([b],{type:'image/jpeg'}))}).catch(()=>{delete urls[k];return null}));
+const urls={},ready={};
+const photo=k=>urls[k]||(urls[k]=bytes(k).then(b=>{if(!b)throw 0;return ready[k]=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}))}).catch(()=>{delete urls[k];return null}));
 const eye=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;const i=e.target;eye.unobserve(i);const u=await photo(i.dataset.p);if(u)i.src=u;else i.alt='照片还没传过来'}),{rootMargin:'300px'});
 const hydrate=()=>document.querySelectorAll('img[data-p]:not([src])').forEach(i=>eye.observe(i));
-const img=(k,small,alt='')=>okPid(k)?`<img data-p="${k}${small?'-s':''}" alt="${h(alt)}">`:'';
+const img=(k,small,alt='')=>okPid(k)?`<img data-p="${k}${small?'-s':''}" ${ready[k+(small?'-s':'')]?`src="${ready[k+(small?'-s':'')]}"`:''} alt="${h(alt)}">`:'';
 const toJpg=(i,max,q)=>new Promise((ok,no)=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const g=c.getContext('2d');g.fillStyle='#fff9f5';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);c.toBlob(b=>b?b.arrayBuffer().then(ok,no):no(Error()),'image/jpeg',q)});
 const addPhoto=async f=>{const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();const k=uid();await put('p',k,await toJpg(i,1600,.82));await put('p',k+'-s',await toJpg(i,360,.75));return k}finally{URL.revokeObjectURL(u)}};
 const queue=ks=>ls.set(PEND,[...(ls.get(PEND)||[]),...ks.flatMap(k=>[k,k+'-s'])]);
