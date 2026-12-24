@@ -5,11 +5,11 @@ const ROOT=['今天','回忆','我们家'];
 const TITLE={eat:'吃饭',cal:'日历',spend:'花销',care:'家里的清单',days:'我们的日子',things:'东西在哪',wishes:'一起做的事',notes:'悄悄话'};
 const TAB={eat:['菜谱','点餐','吃过的'],cat:['每天','余粮','健康','相册'],care:['要买的','家务','到期'],days:['纪念日','日记','体重']};
 const MOOD={开心:'很开心',幸福:'觉得很幸福',平静:'心里很平静',累了:'有点累',难过:'有点难过',生气:'有点生气'},CATMOOD={开心:'很开心',粘人:'特别粘人',平静:'很安静',犯困:'一直犯困',生气:'在生气',不舒服:'好像不太舒服'},WX=['晴','多云','阴','雨','雪','大风'];
-let root=0,view='home',path=[],sub={eat:0,cat:0,care:0,days:0},find='',cat='全部',undo=null,tt,open=null,more=60,day=today(),month=day.slice(0,7),tip=ls.get('our-home-tip'),slot=null,roll=0,pad={},scale=0,tapped=null;
+let root=0,view='home',path=[],sub={eat:0,cat:0,care:0,days:0},find='',cat='全部',undo=null,tt,open=null,more=60,day=today(),month=day.slice(0,7),tip=ls.get('our-home-tip'),slot=null,roll=0,pad={},scale=0,tapped=null,fresh=null;
 const other=()=>me==='a'?'b':'a',one=(c,id)=>S[c].find(x=>x.id===id);
 const setOne=(c,id,o)=>{const x=one(c,id);if(x)Object.assign(x,o);else S[c].push({id,...o})};
 const toast=(m,u)=>{const t=$('toast');undo=u;t.innerHTML=`<span>${h(m)}</span>${u?'<button data-a="undo">撤销</button>':''}`;t.style.paddingRight=u?'':'16px';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4500)};
-const act=(msg,f,from)=>{f();const ch=save();render(from);toast(msg,()=>revert(ch))};
+const act=(msg,f,from)=>{fresh=null;f();const ch=save();render(from);toast(msg,()=>revert(ch))};
 
 // 心情和天气：每人每天早、中、晚各记一次
 const SLOT=['早上','中午','晚上'],nowSlot=()=>{const x=new Date().getHours();return x<11?0:x<17?1:2};
@@ -95,10 +95,10 @@ const CATDO={撒尿:'尿尿了',便便:'便便了',罐罐:'吃了一个罐罐',�
 const clockOf=x=>/^\d\d?:\d\d$/.test(x.t||'')?x.t.padStart(5,'0'):born(x.id)&&x.id[0]!=='0'&&!/^\d{4}-/.test(x.id)?(d=>p2(d.getHours())+':'+p2(d.getMinutes()))(new Date(parseInt(x.id.slice(0,8),36))):'';
 // 某一天两个人记下的所有事，按时间排成一条
 const feedOf=d=>{const L=[],add=(c,x,w,b,s,o={})=>L.push({c,id:x.id,k:c+'/'+x.id,w,t:o.t??clockOf(x),b,s:s||'',ph:pics(x)[0],go:o.go||'edit'}),c1=(L2,x)=>[...L2].reverse().indexOf(x)+1;
-S.catlog.filter(x=>x.d===d).forEach(x=>add('catlog',x,x.by,N.p+(CATDO[x.kind]||x.kind),x.note||(n=>n>1?`这天第 ${n} 次`.replace('这天',d===today()?'今天':'这天'):'')(c1(logs(d,x.kind),x))));
+S.catlog.filter(x=>x.d===d).forEach(x=>add('catlog',x,x.by,N.p+(x.n>1&&x.kind==='罐罐'?`吃了${cnn(x.n)}个罐罐`:(CATDO[x.kind]||x.kind)+(x.n>1?`，${cnn(x.n)}次`:'')),x.note||(n=>n>1?`这天第 ${n} 次`.replace('这天',d===today()?'今天':'这天'):'')(c1(logs(d,x.kind),x))));
 S.spend.filter(x=>x.d===d).forEach(x=>add('spend',x,x.by||x.who,`${x.note||lab(x.cat)}，${money(x.amt)} 元`,x.who!==(x.by||x.who)?nm(x.who)+'付的':x.note?lab(x.cat):''));
 S.orders.filter(x=>x.d===d).forEach(x=>add('orders',x,x.by,x.done?`${x.meal}吃了${x.name}`:`${x.meal}想吃${x.name}`,x.note||(x.done?'':'等着开饭')));
-['a','b'].forEach(w=>felt(d,w).forEach((x,i)=>{if(x?.v||x?.wx)add('mood',x,w,x.v?MOOD[x.v]||x.v:'外面'+wxSay(x.wx),x.v&&x.wx?SLOT[i]+'，外面'+wxSay(x.wx):SLOT[i],{t:x.t||['09:00','14:00','20:00'][i],go:w===me?'feel':'noop'})}));
+['a','b'].forEach(w=>felt(d,w).forEach((x,i)=>{if(x?.v||x?.wx||x?.say)add('mood',x,w,x.say||(x.v?MOOD[x.v]||x.v:'外面'+wxSay(x.wx)),(x.v||x.say)&&x.wx?SLOT[i]+'，外面'+wxSay(x.wx):SLOT[i],{t:x.t||['09:00','14:00','20:00'][i],go:w===me?'feel':'noop'})}));
 {const x=one('catmood',d);if(x?.v)add('catmood',x,x.by||me,N.p+(CATMOOD[x.v]||x.v),'',{t:x.t||'12:00',go:'feelcat'})}
 S.notes.filter(x=>x.d===d).forEach(x=>add('notes',x,x.by,x.by===me?`给${N[other()]}留了一张纸条`:'给你留了一张纸条',x.by===me?(x.read?'看过了':'还没看'):x.read?'':'点开看看',{go:'tonotes'}));
 S.diary.filter(x=>x.d===d).forEach(x=>add('diary',x,x.by,x.text));
@@ -109,7 +109,21 @@ S.wishes.filter(x=>x.done&&x.on===d).forEach(x=>add('wishes',x,x.by||me,'一起�
 if(d===today())for(const w of['a','b']){const B=S.shop.filter(x=>x.by===w&&!x.done&&x.id[0]!=='0'&&ymd(new Date(parseInt(x.id.slice(0,8),36)))===d);if(B.length)L.push({c:'shop',id:w,k:'shop/'+w,w,t:clockOf(B[0]),b:'要买'+[...B].reverse().map(x=>x.name).join('、'),s:'',go:'toshop'})}
 return L.sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:a.id<b.id?-1:1)};
 const wxSay=w=>({晴:'是晴天',多云:'多云',阴:'阴天',雨:'在下雨',雪:'在下雪',大风:'风很大'})[w]||w;
-const talk=d=>{let pw='';const L=feedOf(d);return`<div class="talk">${L.map(x=>{const mine=x.w===me||x.w==='ab',who=!mine&&pw!==x.w?`<span class="who">${h(nm(x.w)||'TA')}</span>`:'';pw=x.w;return`<div class="it ${mine?'me':''}" data-k="${h(x.k)}">${who}<button class="bub ${x.ph?'ph':''}" data-a="${x.go}" ${D_({c:x.c,id:x.id})}>${x.ph?img(x.ph,x.c!=='catphoto','照片'):''}<b>${h(x.b.length>120?x.b.slice(0,118)+'…':x.b)}</b>${x.s||x.c!=='mood'?`<small>${h([x.s,x.c==='mood'?'':x.t].filter(Boolean).join('，'))}</small>`:''}</button></div>`}).join('')}</div>`};
+const talk=d=>{let pw='';const L=feedOf(d);return`<div class="talk">${L.map(x=>{const mine=x.w===me||x.w==='ab',who=!mine&&pw!==x.w?`<span class="who">${h(nm(x.w)||'TA')}</span>`:'';pw=x.w;return`<div class="it ${mine?'me':''}" data-k="${h(x.k)}">${who}<button class="bub ${x.ph?'ph':''}" data-a="${x.go}" ${D_({c:x.c,id:x.id})}>${x.ph?img(x.ph,x.c!=='catphoto','照片'):''}<b>${h(x.b.length>120?x.b.slice(0,118)+'…':x.b)}</b>${x.s||x.c!=='mood'?`<small>${h([x.s,x.c==='mood'?'':x.t].filter(Boolean).join('，'))}</small>`:''}</button>${view==='home'&&fresh?.key===x.k?fixRow():''}</div>`}).join('')}</div>`};
+// 刚写的那条下面：认不准就问一句，放错了点一下就换
+const KIND=k=>({cat:N.p,spend:'花销',mood:'心情',food:'吃的',buy:'要买',body:'我的体重',note:'随手记'})[k];
+const fixRow=()=>`<div class="fix"><span>${h(fresh.q||'放错了？改到')}</span>${fresh.to.map(k=>`<button data-a="refile" data-v="${k}">${h(KIND(k))}</button>`).join('')}${fresh.q?'<button data-a="fine">就这样</button>':''}</div>`;
+const sayBar=()=>`<form id="say"><input id="q" aria-label="写一句今天的事" placeholder="写一句，或者点下面" autocomplete="off" enterkeyhint="send" maxlength="300"><button class="send" aria-label="记下"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button></form>`;
+// 存一条听懂的话，返回它在列表里的位置
+const store=([c,o])=>{const t=o.d&&o.d!==today()?'':clock(),b={id:uid(),done:false,by:me,t};
+if(c==='shop'){S.shop.unshift(...o.names.map(name=>({id:uid(),name,by:me,done:false})));return'shop/'+me}
+if(c==='mood'){const{i,...x}=o,id=`${o.d}-${me}-${i}`,was=one('mood',id);if(was?.say&&x.say){S.diary.unshift({...b,d:o.d,text:x.say,photos:[]});return'diary/'+S.diary[0].id}setOne('mood',id,{...x,v:x.v||was?.v||'',say:x.say||'',...(t&&i===nowSlot()?{t}:{})});return'mood/'+id}
+if(c==='catmood'){setOne(c,o.d,{...o,by:me,t});return c+'/'+o.d}
+if(c==='orders'){const q=S.recipes.find(x=>x.name===o.name);if(q)o={...o,rid:q.id}}
+S[c].unshift({...b,...o});return c+'/'+b.id};
+const say=(raw,H,from)=>{const late=H.L.every(x=>x[1].d&&x[1].d!==today());let key,ch;
+fresh=null;key=H.L.map(store).at(-1);ch=save();if(H.L.length===1&&!late){const now=JSON.stringify(H.L[0]),to=(H.to||{cat:['spend','buy','note'],spend:['food','buy','note'],mood:['note','food'],food:['spend','mood','note'],buy:['spend','note'],body:['cat','note'],note:['mood','food','buy']}[H.k]).filter(k=>{const x=turn(k,raw);return x&&JSON.stringify(x)!==now});if(to.length)fresh={key,raw,ch,to,q:H.q}}
+render(from);toast(late?(dayOf(raw)===-1?'记到昨天啦':'记到前天啦'):'记下啦',()=>{fresh=null;revert(ch)})};
 const TAPS=()=>[['cat',N.p],['spend','花销'],['mood','心情'],['food','吃的'],['buy','要买'],['else','别的']];
 const tapBar=()=>`<div class="taps">${TAPS().map(([k,n])=>`<button data-a="tap" data-v="${k}">${h(n)}</button>`).join('')}</div>`;
 // 常用的排前面
@@ -121,7 +135,7 @@ const QUICK={
 cat(){const K=['罐罐','撒尿','便便','猫粮','零食','喝水','呕吐','吃药'];return`<h2 id="dt">${h(N.p)}怎么啦？</h2><div class="opts">${byUse(K,S.catlog.slice(0,200).map(x=>x.kind)).map(k=>opt('log',k,({罐罐:'吃了罐罐',撒尿:'尿尿了',便便:'便便了',猫粮:'吃了猫粮',零食:'吃了零食',喝水:'喝水了',呕吐:'吐了',吃药:'吃药了'})[k])).join('')}</div><p class="lab">${dayWord()}心情</p><div class="opts">${Object.keys(CATMOOD).map(k=>opt('catmood',k,k,one('catmood',day)?.v===k)).join('')}</div><p class="lab">顺便称一下</p>${scale?`<div class="stepper"><button data-a="kg" data-v="-0.1" aria-label="轻一点">−</button><span class="amt"><span id="kgv">${scale.toFixed(1)}</span><small>公斤</small></span><button data-a="kg" data-v="0.1" aria-label="重一点">＋</button></div><button class="btn" data-a="kgok">就是这么重</button>`:btn('add','记第一次体重',D_({c:'weight',who:'c'}),'btn alt')}${btn('add','放一张照片','data-c="catphoto"','btn alt')}`},
 spend(){const R=[],seen_=new Set();for(const x of S.spend.slice(0,80)){const k=[x.cat,x.amt,x.note].join('|');if(seen_.has(k))continue;seen_.add(k);R.push([x,S.spend.filter(y=>y.cat===x.cat&&y.amt===x.amt&&(y.note||'')===(x.note||'')).length])}R.sort((a,b)=>b[1]-a[1]);const C_=F.spend[1][1][2].split('|');
 return`<h2 id="dt">花了多少？</h2>${R.length?`<div class="opts">${R.slice(0,3).map(([x])=>`<button class="chip" data-a="again" data-id="${h(x.id)}">${h((x.note||lab(x.cat)).slice(0,8))} ${money(x.amt)}</button>`).join('')}</div>`:''}<div class="between row"><p class="amt"><span id="am">${pad.s||0}</span><small>元</small></p><div class="toggle">${[me,other(),'ab'].map(w=>btn('payer',h(w==='ab'?'一起':nm(w)),`data-v="${w}" aria-pressed="${pad.who===w}"`,'')).join('')}</div></div><div class="keys">${[1,2,3,4,5,6,7,8,9,'.',0,'⌫'].map(k=>`<button data-a="key" data-v="${k}" ${k==='⌫'?'aria-label="删一位"':''}>${k}</button>`).join('')}</div><p class="lab" id="khint">${pad.s>0?'点一个分类就记好':'先按金额，再点分类就记好'}</p><div class="opts kinds">${byUse(C_,S.spend.slice(0,200).map(x=>x.cat)).map(k=>opt('pay',k,lab(k))).join('')}</div>`},
-mood(){const i=slot??nowSlot(),m=felt(day,me)[i];return`<h2 id="dt">${day===today()&&i===nowSlot()?'这会儿':dayWord()+SLOT[i]}感觉怎么样？</h2><div class="opts">${Object.keys(MOOD).map(k=>opt('mood',k,k,m?.v===k)).join('')}</div><p class="lab">外面天气</p><div class="opts">${WX.map(k=>opt('sky',k,k,m?.wx===k)).join('')}</div><p class="lab">记在什么时候</p><div class="toggle full">${SLOT.map((s,k)=>btn('slot',s,`data-v="${k}" aria-pressed="${k===i}"`,'')).join('')}</div>`},
+mood(){const i=slot??nowSlot(),m=felt(day,me)[i];return`<h2 id="dt">${day===today()&&i===nowSlot()?'这会儿':dayWord()+SLOT[i]}感觉怎么样？</h2><div class="opts">${Object.keys(MOOD).map(k=>opt('mood',k,k,m?.v===k)).join('')}</div><p class="lab">外面天气</p><div class="opts">${WX.map(k=>opt('sky',k,k,m?.wx===k)).join('')}</div><p class="lab">记在什么时候</p><div class="toggle full">${SLOT.map((s,k)=>btn('slot',s,`data-v="${k}" aria-pressed="${k===i}"`,'')).join('')}</div>${m?.say?`<p class="dim">你写的是“${h(m.say)}”</p>${btn('del','不要这条了',D_({c:'mood',id:m.id}),'link')}`:''}`},
 food(){const wait_=S.orders.filter(o=>o.d===day&&!o.done),L=[...new Set([...oft(S.orders.filter(o=>o.done).slice(0,120).map(o=>o.name),6),...S.recipes.filter(r=>r.cat!=='甜点').slice(-6).map(r=>r.name)])].slice(0,8);return`<h2 id="dt">${day===today()?'':md(day)}吃了什么好吃的？</h2><div class="toggle full">${F.orders[1][2][2].split('|').map(m=>btn('meal',m,`data-v="${m}" aria-pressed="${pad.meal===m}"`,'')).join('')}</div>${wait_.length?`<p class="lab">点好的，吃过了就点一下</p><div class="opts">${wait_.map(o=>`<button class="chip" data-a="ate" data-id="${h(o.id)}">${h(o.name)}</button>`).join('')}</div>`:''}<p class="lab">点一样就记好</p><div class="opts">${L.map(n=>opt('dish',n,n)).join('')}${opt('dish','外卖','外卖')}</div><div class="row">${btn('writefood','自己写','','btn alt')}${btn('go','翻菜谱','data-v="eat" data-s="0"','btn alt')}</div>`},
 buy(){const have=new Set(S.shop.filter(x=>!x.done).map(x=>x.name)),L=[...new Set([...S.stock.filter(x=>(lasts(x)??99)<=7).map(x=>x.name),...oft(S.shop.filter(x=>x.done).map(x=>x.name),8),'鸡蛋','牛奶','纸巾','水果','青菜','酱油','猫砂','垃圾袋'])].filter(n=>!have.has(n)).slice(0,10);return`<h2 id="dt">家里缺什么？</h2><div class="opts">${L.map(n=>opt('want',n,n)).join('')}</div><form class="row in" id="quick"><input id="qi" aria-label="别的东西" placeholder="别的，写在这里" autocomplete="off" enterkeyhint="done" required maxlength="40"><button class="btn">加上</button></form>`},
 else(){return`<h2 id="dt">还想记点什么？</h2><div class="picks">${[['notes','给'+h(N[other()])+'留张纸条'],['diary','写写'+dayWord()],['catphoto','放一张'+h(N.p)+'的照片'],['weight','我的体重','data-who="'+me+'"'],['days','加一个纪念日'],['wishes','想一起做的事'],['bills','要按时办的事'],['things','东西放在哪了']].map(([c,t,d])=>`<button data-a="add" data-c="${c}" ${d||''}>${t}</button>`).join('')}</div>`}};
@@ -155,11 +169,11 @@ const L=S.orders.filter(o=>o.done).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0),all=[...n
 cat(){const t=today(),s=sub.cat;if(s===1)return`${ul([...S.stock].sort((a,b)=>(lasts(a)??999)-(lasts(b)??999)).map(x=>{const n=lasts(x);return li('stock',x,'',h(`大约剩 ${+left(x).toFixed(1)} ${x.unit}`+(+x.daily>0?`，每天用 ${x.daily} ${x.unit}`:'')),`${n!==null?`<span class="tag ${n<=7?'hot':''}">${n?`还够 ${n} 天`:'该买了'}</span>`:''}${btn('refill','加货',D_({id:x.id}))}`)}))||none('猫粮、猫砂、罐罐都能记，会帮你算还够用几天。')}${S.stock.some(x=>(lasts(x)??99)<=7)?btn('tobuy','快用完的，都加进购物清单','','btn alt wide'):''}${addb('stock','加一样吃的用的')}`;
 if(s===2){const w=swing(),L=[...S.vet].sort((a,b)=>a.d<b.d?1:-1);return`${Math.abs(w)>=5?`<section class="ago"><h2>近一个月体重${w>0?'涨':'掉'}了 ${Math.abs(w).toFixed(1)}%</h2><p>变化有点大，多留意它吃饭和精神好不好，不放心就问问医生。</p></section>`:''}${weights('c',N.p+'的体重')}<h2 class="s">疫苗、驱虫、看病</h2>${ul(L.map(v=>li('vet',v,'',h([full(v.d),v.note].filter(Boolean).join('，')),thumb(v)+(v.next&&!L.some(x=>x.name===v.name&&x.d>v.d)?tag(diff(v.next),7):''))))||'<p class="dim">还没有记录。</p>'}${addb('vet','记一次')}<p class="dim" style="margin-top:14px">猫咪频繁蹲盆却尿很少或尿不出来，是急症，要马上去医院。</p>`}
 if(s===3){const L=[...S.catphoto].sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0),ms=[...new Set(L.map(x=>x.d.slice(0,7)))];return ms.map(m=>`<h2 class="s">${pd(m).getFullYear()}年${+m.slice(5)}月</h2><div class="album">${L.filter(x=>x.d.startsWith(m)).flatMap(x=>pics(x).slice(0,1).map(k=>`<button data-a="see" ${D_({c:'catphoto',id:x.id,all:1})}>${img(k,1,N.p)}<small>${+x.d.slice(8)}日</small></button>`)).join('')}</div>`).join('')||none(h(N.p)+'的照片都会收在这里，一个月一页。')}
-const d=day,ph=S.catphoto.filter(x=>x.d===d),mo=one('catmood',d)?.v,L=logs(d),w=kg('c').at(-1),st_=[...S.stock].filter(x=>lasts(x)!==null).sort((a,b)=>lasts(a)-lasts(b)).slice(0,3),c=k=>logs(d,k).length;
+const d=day,ph=S.catphoto.filter(x=>x.d===d),mo=one('catmood',d)?.v,L=logs(d),w=kg('c').at(-1),st_=[...S.stock].filter(x=>lasts(x)!==null).sort((a,b)=>lasts(a)-lasts(b)).slice(0,3),c=k=>logs(d,k).reduce((n,x)=>n+(+x.n||1),0);
 return`${stepper('daystep',d===t?'今天':md(d)+' '+wk(d),d<t)}<p class="said">${L.length||mo?h([c('罐罐')&&`吃了${cnn(c('罐罐'))}个罐罐`,c('撒尿')&&`尿尿${cnn(c('撒尿'))}次`,c('便便')&&`便便${cnn(c('便便'))}次`,mo&&'心情'+CATMOOD[mo]].filter(Boolean).join('，')||'记了几件小事')+'。':`${d===t?'今天':'这天'}还没有${h(N.p)}的消息。`}</p>
 <button class="btn wide" data-a="tap" data-v="cat">记一下${h(N.p)}</button>
 ${ph.map(x=>`<button class="hero" data-k="catphoto/${h(x.id)}" data-a="see" ${D_({c:'catphoto',id:x.id})}>${img(pics(x)[0],0,N.p)}${x.note?`<span>${h(x.note)}</span>`:''}</button>`).join('')||addb('catphoto',`放一张${d===t?'今天':'那天'}的照片`).replace('btn wide','btn alt wide')}
-${ul(L.map(x=>li('catlog',x,`<span class="dim">${h(x.t)}</span>`,h(x.note||''),`<button class="mini" data-a="del" ${D_({c:'catlog',id:x.id})}>去掉</button>`,CATDO[x.kind]||x.kind)))}
+${ul(L.map(x=>li('catlog',x,`<span class="dim">${h(x.t)}</span>`,h(x.note||''),`<button class="mini" data-a="del" ${D_({c:'catlog',id:x.id})}>去掉</button>`,(CATDO[x.kind]||x.kind)+(x.n>1?`，${cnn(x.n)}${x.kind==='罐罐'?'个':'次'}`:''))))}
 ${st_.length?`<h2 class="s">还够吃多久</h2>${st_.map(x=>{const n=lasts(x);return`<div class="br"><span>${h(x.name)}</span><div><i class="${n<=7?'low':''}" style="width:${Math.max(4,Math.min(100,n/30*100))}%"></i></div><small>${n?`${n} 天`:'该买了'}</small></div>`}).join('')}`:''}`},
 cal(){const t=today(),d=day,f=pd(month+'-01'),T=talk(d),nm_=[...new Set([HOL[d],MAKEUP.includes(d)?'调休上班':'',...fest(d)].filter(Boolean))];
 return`${calGrid()}${f.getFullYear()===2027?'':'<p class="dim">法定节假日目前只有 2027 年的，其他年份按周末算。</p>'}<h2 class="s" id="page">${md(d)} ${wk(d)}</h2><p class="dim">${[lunar(d).t&&'农历'+lunar(d).t,...nm_].filter(Boolean).map(h).join('，')}</p>
@@ -184,7 +198,7 @@ const tips=()=>/MicroMessenger/i.test(navigator.userAgent)?'<div class="tip"><sp
 const paint=(e,t)=>{if(e._t===t)return false;e._t=t;e.innerHTML=t;return true};
 const ARROW='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg>',CROSS='<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg>';
 const roomHtml=()=>`<div class="body"><header><button class="back" data-a="back" aria-label="返回">${ARROW}</button><h1>${h(view==='cat'?N.p:TITLE[view])}</h1></header>${view==='cat'&&catFacts()?`<p class="sub">${h(catFacts())}</p>`:''}${TAB[view]?`<div class="tabs">${TAB[view].map((t,i)=>btn('tab',t,`data-v="${i}" aria-pressed="${sub[view]===i}"`,'')).join('')}</div>`:''}<main>${P[view]()}</main></div>`;
-const render=from=>{const box=scope(),n=box.querySelectorAll('[data-k]').length;flow(box,()=>{ROOTS.forEach((f,i)=>paint($('p'+i),f()));if(view!=='home')paint($('room'),roomHtml());paint($('dock'),tapBar());hydrate();if(from&&view==='home'&&root===0&&box.querySelectorAll('[data-k]').length>n)$('p0').scrollTop=1e6},from);if(!document.querySelector('.tipbox')._t)paint(document.querySelector('.tipbox'),tips()||' ')};
+const render=from=>{const box=scope(),n=box.querySelectorAll('[data-k]').length;flow(box,()=>{ROOTS.forEach((f,i)=>paint($('p'+i),f()));if(view!=='home')paint($('room'),roomHtml());paint($('dock'),sayBar()+tapBar());hydrate();if(from&&view==='home'&&root===0&&(fresh||box.querySelectorAll('[data-k]').length>n)){const e=fresh&&$('p0').querySelector(`[data-k="${CSS.escape(fresh.key)}"]`);if(e)e.scrollIntoView({block:'nearest'});else $('p0').scrollTop=1e6}},from);if(!document.querySelector('.tipbox')._t)paint(document.querySelector('.tipbox'),tips()||' ')};
 const redraw=()=>{const a=document.activeElement?.id,q=$('q2')?.value,b=scope(),y=b.scrollTop,p=$('find')?.selectionStart;render();if(q&&$('q2')&&$('q2').value!==q)$('q2').value=q;if(a==='q2'||a==='find'){const e=$(a);if(e&&e!==document.activeElement){e.focus();if(a==='find')e.setSelectionRange(p,p)}}b.scrollTop=y};
 const setRoot=n=>{root=n;for(let i=0;i<3;i++){const c=$('p'+i);c.classList.toggle('l',i<n);c.classList.toggle('r',i>n);c.inert=i!==n}document.querySelectorAll('nav button').forEach((b,i)=>i===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('app').classList.toggle('away',n>0);hydrate()};
 let RM,DL;
@@ -232,6 +246,7 @@ document.addEventListener('input',e=>{if(e.target.id==='cz'&&crop){crop.v[2]=+e.
 document.addEventListener('change',async e=>{const f=e.target.id==='hp'&&e.target.files[0];if(!f)return;const E=$('hpe');E.textContent='正在处理图片…';try{cropDlg(await addPhoto(f),[50,30,1])}catch(_){E.textContent='这张图打不开，换一张试试。'}});
 document.addEventListener('submit',async e=>{e.preventDefault();const id0=e.target.id;
 if(id0==='quick'||id0==='quick2'){const q=$(id0==='quick'?'qi':'q2'),n=q.value.trim(),r=q.getBoundingClientRect();if(!n)return;if(id0==='quick')close();else q.value='';act('记下啦',()=>S.shop.unshift({id:uid(),name:n,by:me,done:false}),r);if(id0==='quick2')$('q2').focus();return}
+if(id0==='say'){const q=$('q'),v=q.value;if(!v.trim())return;q.value='';typed();say(v.trim(),hear(v),$('say').getBoundingClientRect());return}
 if(id0==='nf'){const o={[me]:$('n-me').value.trim(),[other()]:$('n-ta').value.trim(),p:$('n-p').value.trim()};close();act('记住啦',()=>{Object.assign(S.set,o);N[me]=o[me]||'我';N[other()]=o[other()]||'TA';N.p=o.p||'猫咪'});return}
 if(id0==='kf'){const v=$('key').value.trim(),l=fromLink(v),k=l?l[0]:v,E=$('kerr'),B=$('kgo');if(!/^\w{20,255}$/.test(k)){E.textContent='这不像一把钥匙，请检查有没有复制完整。';return}B.disabled=true;B.textContent='正在连接';E.textContent='';
 try{const r=await api('',{key:k});if(!r.ok)throw bad(r);if((await r.json()).private!==true)throw new Stop('存数据的仓库是公开的，任何人都能看到。请先把它改成私密（Private）再连接。');connect(k,l?l[1]:'a');A.cfg()}catch(x){E.textContent=x instanceof Stop?x.message:'连不上 GitHub，换个网络再试试。';B.disabled=false;B.textContent='连接'}return}
@@ -254,6 +269,8 @@ const act2=(msg,f)=>{const o=tapped?.r;close();act(msg,f,o)};
 const saveMeal=(name,by)=>{const r=S.recipes.find(x=>x.name===name);S.orders.unshift({id:uid(),done:true,by:me,d:day,t:clock(),name,meal:pad.meal,note:'',photos:[],...(r?{rid:r.id}:{})})};
 const paySave=(x)=>S.spend.unshift({id:uid(),done:false,by:me,t:clock(),amt:x.amt,cat:x.cat,d:day,who:x.who,note:x.note||''});
 const A={
+fine(){fresh=null;render()},
+refile(b){const f=fresh,k=b.dataset.v,x=f&&turn(k,f.raw);if(!x)return;for(const[key,v]of f.ch){M[key]=[stamp(key),v];D.add(key)}S=unflat();undo=null;say(f.raw,{L:[x],k},b.closest('.it').getBoundingClientRect())},
 root(b){setRoot(+b.dataset.v)},back(){leave_()},
 tap(b){const k=b.dataset.v;if(!$('dlg').open||DL.closing){pad={s:'',who:me,meal:mealNow()};scale=kg('c').at(-1)?.kg||0;scale=+(+scale).toFixed(1)}dlg(`<div class="pad quick" data-q="${k}">${QUICK[k]()}</div>`)},
 log(b){const v=b.dataset.v;act2('记下啦',()=>S.catlog.unshift({id:uid(),d:day,t:clock(),kind:v,by:me,note:''}))},
@@ -333,9 +350,17 @@ document.addEventListener('input',e=>{if(e.target.id==='find'&&!e.isComposing){f
 document.addEventListener('compositionend',e=>{if(e.target.id==='find'){find=e.target.value;redraw()}});
 let seen=today();document.addEventListener('visibilitychange',()=>{if(document.hidden){if(D.size)sync();return}if(seen!==today()){seen=today();day=seen;month=seen.slice(0,7);slot=null;redraw()}sync()});addEventListener('online',()=>sync());
 
-// 键盘弹出时，面板贴在键盘上面，不会被挡住
-const fit=()=>{const v=window.visualViewport;if(!v)return;const k=Math.max(0,innerHeight-v.height-v.offsetTop);document.documentElement.style.setProperty('--kb',k>80?k+'px':'0px');document.documentElement.style.setProperty('--vh',v.height+'px')};
-visualViewport?.addEventListener('resize',fit);visualViewport?.addEventListener('scroll',fit);fit();
+// 键盘弹出时，面板和输入框都贴在键盘上面，不会被挡住
+const typing=()=>document.activeElement?.id==='q';
+const typed=()=>$('say').classList.toggle('has',!!$('q').value.trim());
+const fit=()=>{const v=window.visualViewport,a=$('app'),on=typing();a.classList.toggle('typing',on);if(!v)return;const k=Math.max(0,innerHeight-v.height-v.offsetTop);document.documentElement.style.setProperty('--kb',k>80?k+'px':'0px');document.documentElement.style.setProperty('--vh',v.height+'px');
+const y=$('p0').scrollHeight-$('p0').scrollTop-$('p0').clientHeight;a.style.height=on?v.height+'px':'';a.style.bottom=on?'auto':'';a.style.transform=on&&v.offsetTop>0?`translateY(${v.offsetTop}px)`:'';if(on&&y<400)$('p0').scrollTop=1e6};
+visualViewport?.addEventListener('resize',fit);visualViewport?.addEventListener('scroll',fit);
+document.addEventListener('focusin',e=>{if(e.target.id==='q')fit()});document.addEventListener('focusout',e=>{if(e.target.id==='q')setTimeout(()=>typing()||fit(),120)});
+document.addEventListener('input',e=>{if(e.target.id==='q')typed()});
+// 点发送和改正时不抢走输入框，键盘不会忽上忽下
+for(const t of['pointerdown','mousedown'])document.addEventListener(t,e=>{if(typing()&&e.target.closest('.send,.fix button'))e.preventDefault()});
+fit();
 // ---------- 启动 ----------
 (async()=>{try{const b=await get('s','book');if(b){M=b.M||{};D=new Set(b.D);shas=b.shas||{}}}catch(e){toast('这个浏览器不让保存内容，请用 Safari 的普通模式打开')}
 const inv=fromLink(location.href);if(!inv&&!C&&seed())keep();S=unflat();document.body.classList.add('on');if(inv&&(!C||C.k!==inv[0]))connect(...inv);else{if(C)try{history.replaceState(null,'',link(C.w))}catch(e){}sync()}
