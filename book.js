@@ -13,14 +13,20 @@ const mkey=y=>y.x.dp==='n'?'':y.x.dp==='y'?y.d.slice(0,4):y.d.slice(0,7),mname=k
 const tile=(y,all)=>`<button data-a="see" ${D_({c:y.c,id:y.x.id,all})} data-k="${all}/${h(y.x.id)}">${img(pics(y.x)[0],1,'照片')}<small>${y.x.dp||!y.d?'':+y.d.slice(8)+'日'}</small></button>`;
 // 回忆页的大图轮播：左右滑，不碰它时慢慢换下一张
 let RI=0,RT=0;
-const reel=L=>{const a=L.slice(0,15);return a.length?`<div class="reel" id="reel" aria-label="照片，可以左右滑">${a.map(y=>`<button data-a="see" ${D_({c:y.c,id:y.x.id,all:'pics'})}>${img(pics(y.x)[0],0,'照片')}<small>${dsay(y.x)}</small></button>`).join('')}</div>${a.length>1?`<div class="dots" aria-hidden="true">${a.map(()=>'<i></i>').join('')}</div>`:''}`:''};
+const reel=(L,pic)=>{const a=L.slice(0,pic?14:15),n=a.length+!!pic;return n?`<div class="reel" id="reel" aria-label="照片，可以左右滑">${pic?`<button class="cover" data-a="homepic" aria-label="我们的照片"><span class="frame">${framed(pic)}</span></button>`:''}${a.map(y=>`<button data-a="see" ${D_({c:y.c,id:y.x.id,all:'pics'})}>${img(pics(y.x)[0],0,'照片')}<small>${dsay(y.x)}</small></button>`).join('')}</div>${n>1?`<div class="dots" aria-hidden="true">${'<i></i>'.repeat(n)}</div>`:''}`:''};
 const reelW=e=>e.children[1]?e.children[1].offsetLeft-e.children[0].offsetLeft:1;
 const reelDot=()=>document.querySelectorAll('.dots i').forEach((d,i)=>d.classList.toggle('on',i===RI));
 const reelKeep=()=>{const e=$('reel');if(!e)return;RI=Math.min(RI,e.children.length-1);if(root===1&&Math.abs(e.scrollLeft-RI*reelW(e))>2&&Date.now()-RT>900)e.scrollLeft=RI*reelW(e);reelDot()};
 document.addEventListener('scroll',e=>{if(e.target.id!=='reel'||root!==1)return;const i=Math.round(e.target.scrollLeft/reelW(e.target));if(i!==RI){RI=i;reelDot()}},true);
 for(const t of['touchstart','touchmove','touchend','pointerdown','wheel'])document.addEventListener(t,e=>{if(e.target.closest?.('#reel'))RT=Date.now()},{passive:true});
 setInterval(()=>{const e=$('reel');if(!e||calm()||document.hidden||root!==1||view!=='home'||drop||$('dlg').open||e.children.length<2){RT=Math.max(RT,Date.now()-1500);return}if(Date.now()-RT<6000)return;RT=Date.now()-1500;const n=(RI+1)%e.children.length;e.scrollTo({left:n*reelW(e),behavior:n?'smooth':'auto'})},1000);
-const albumHtml=(L,all)=>{const G=new Map();for(const y of L.slice(0,more*2))G.set(mkey(y),[...(G.get(mkey(y))||[]),y]);return[...G].map(([k,a])=>`<h2 class="s">${mname(k)}</h2><div class="album">${a.map(y=>tile(y,all)).join('')}</div>`).join('')+(L.length>more*2?btn('more','看更早的','','btn alt wide'):'')};
+// 时间线：照片和当天写的话放在一起，按年月往下排，每个月末尾接那个月的相册
+let tlCat=false,tlYear='';
+const tlAll=only=>{const L=album(only),seen=new Set(L.map(y=>y.x.id));for(const x of S.diary)if(!x.old&&!seen.has(x.id)&&x.text?.trim()&&x.d&&(!only||isCat('diary',x)))L.push({c:'diary',x,d:x.d});return L.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:!!a.x.dp-!!b.x.dp||(a.x.id<b.x.id?1:-1))};
+const timeBar=only=>{const Y=[...new Set(tlAll(only||tlCat).map(y=>y.d.slice(0,4)).filter(Boolean))];return`<div class="tbar">${only?'':`<div class="toggle">${[['','全部'],['1',N.p]].map(([v,t])=>btn('tlcat',h(t),`data-v="${v}" aria-pressed="${tlCat===!!v}"`,'')).join('')}</div>`}${Y.length>1?`<select id="tly" aria-label="看哪一年"><option value="">最近的</option>${Y.map(y=>`<option value="${y}" ${y===tlYear?'selected':''}>${y}年</option>`).join('')}</select>`:''}${btn('imp','放老照片')}</div>`};
+const tlSay=y=>y.c==='orders'?`${y.x.meal}，${y.x.name}`:y.c==='wishes'?'一起做到了：'+y.x.name:y.x.text||y.x.note||'';
+const timeline=only=>{const A_=tlAll(only).filter(y=>!tlYear||y.d&&y.d.slice(0,4)<=tlYear),L=A_.slice(0,more),M_=new Map();for(const y of L){const k=mkey(y);if(!M_.has(k))M_.set(k,new Map());const D=M_.get(k),d=y.x.dp?'':y.d;D.set(d,[...(D.get(d)||[]),y])}const C=mCount(),all=only?'cat':'pics';
+return(L.length?[...M_].map(([k,D])=>`<section class="mon"><h2 class="s">${mname(k)}</h2>${[...D].map(([d,a])=>{const P_=a.filter(y=>pics(y.x).length);return`<div class="tday">${d?`<time>${+d.slice(8)}日 ${wk(d)}</time>`:''}${P_.length?`<div class="tph n${Math.min(P_.length,3)}">${P_.map(y=>`<button data-a="see" ${D_({c:y.c,id:y.x.id,all})} data-k="${all}/${h(y.x.id)}">${img(pics(y.x)[0],P_.length>2,'照片')}</button>`).join('')}</div>`:''}${a.map(y=>[y,tlSay(y)]).filter(q=>q[1]).map(([y,t])=>`<button class="tsay" data-a="${pics(y.x).length?'see':'peek'}" ${D_({c:y.c,id:y.x.id})}>${h(t)}${y.x.by&&y.c!=='wishes'&&y.c!=='orders'?`<small>${h(nm(y.x.by))}</small>`:''}</button>`).join('')}</div>`}).join('')}${k.length===7&&C[k]&&!only?`<button class="mlink" data-a="mopen" data-v="${k}">${+k.slice(5)}月的相册 ›</button>`:''}</section>`).join(''):`<p class="none">还没有照片。</p>`)+(A_.length>more?btn('more','看更早的','','btn alt wide'):'')};
 const born_=()=>S.days.find(d=>!d.noy&&d.name.includes(N.p)&&/生日|出生/.test(d.name))?.date;
 const ageAt=d=>{const b=born_();if(!b||d<b)return'';const x=pd(b),y=pd(d);let m=(y.getFullYear()-x.getFullYear())*12+y.getMonth()-x.getMonth();if(y.getDate()<x.getDate())m--;return m<1?'还没满月':m<12?`才 ${m} 个月大`:`${Math.floor(m/12)} 岁${m%12?` ${m%12} 个月`:''}`};
 // 每天先看到的那张：往年今天，往年这几天，再是别的老照片；两台手机挑的是同一张
@@ -64,7 +70,7 @@ const impDate=()=>{const y=+today().slice(0,4),L=IMP.L.filter(x=>SEL.has(x.k)),f
 return`<div class="when"><p>选了 ${SEL.size} 张，是哪天拍的？</p><div class="row"><select id="iy" aria-label="年"><option value="">哪年</option>${o(y,1990,f?+f.slice(0,4):0,'年')}</select><select id="im" aria-label="月"><option value="">哪月</option>${o(1,12,f&&L[0].dp!=='y'?+f.slice(5,7):0,'月')}</select><select id="id" aria-label="日"><option value="">哪天</option>${o(1,31,f&&!L[0].dp?+f.slice(8):0,'日')}</select></div><p class="hot" id="ierr" role="alert"></p><div class="row">${btn('impforget','想不起来了','','btn alt')}${btn('impset','就是这天','','btn')}</div>${btn('impdrop',`这 ${SEL.size} 张不放了`,'','link')}</div>`};
 Object.assign(TITLE,{pics:'照片',imp:'放老照片进来'});
 Object.assign(P,{
-pics(){const L=album();return`${btn('imp','放老照片进来','','btn wide')}${albumHtml(L,'pics')||none('还没有照片。')}`},
+pics(){return timeBar(true)+timeline(false)},
 imp(){const L=IMP.L,n=L.filter(x=>x.d).length,m=L.length-n;if(!L.length)return`${impBusy?`<p class="none">${impBusy}</p>`:`<p class="said">从相册里挑几十张，以后每天打开都会先看到一张。</p><p class="dim" style="margin-top:8px">照片里存着拍摄日期的，会先帮你填上，你看一眼对不对。没有的自己填，只记得年份或月份也行。</p>${impMsg?`<p class="hot" style="margin-top:10px">${h(impMsg)}</p>`:''}${btn('impick','从相册里挑','','btn wide')}`}`;
 return`<div class="row between"><span>这些照片拍的是</span><div class="toggle">${[[1,N.p],[0,'我们']].map(([v,t])=>btn('impcat',h(t),`data-v="${v}" aria-pressed="${IMP.cat===!!v}"`,'')).join('')}</div></div>
 <p class="dim" style="margin:12px 0 10px">${impBusy||`点照片选中，再定日子，可以几张一起。${m?`还有 ${m} 张没写日子。`:'日子都有了，看一眼对不对。'}`}${impMsg?'<br>'+h(impMsg):''}</p>
@@ -119,7 +125,8 @@ for(const r of g.rows){const w=(W-2*PD-G*(r-1))/r,hh=rowH(r);for(let i=0;i<r;i++
 y+=30;for(const q of Q){x.fillStyle='#ffc9c2';x.fillRect(PD,y+14,6,q.l.length*60+40);x.fillStyle='#3f2a26';x.font=`40px ${F_}`;q.l.forEach((l,i)=>x.fillText(l,PD+34,y+50+i*60));x.fillStyle='#7d655b';x.font=`30px ${F_}`;x.fillText(q.s,PD+34,y+q.l.length*60+44);y+=q.l.length*60+96}
 if(E.length){x.fillStyle='#c43d5d';x.font=`34px ${F_}`;E.forEach((l,i)=>x.fillText(l,PD,y+50+i*54))}
 return{b:await new Promise(f=>c.toBlob(f,'image/jpeg',.88)),miss}};
-Object.assign(A,{mstep(b){MP=b.dataset.v;render();$('room').scrollTop=0;fade()},
+Object.assign(A,{tlcat(b){tlCat=!!b.dataset.v;tlYear='';more=60;render()},mopen(b){MP=b.dataset.v;enter('mpage')},mstep(b){MP=b.dataset.v;render();$('room').scrollTop=0;fade()},
 async mimg(b){const m=MP;b.disabled=true;b.textContent='正在拼…';try{const{b:f,miss}=await mDraw(m);zipFile=new File([f],`我们家-${mTitle(m)}.jpg`,{type:'image/jpeg'});if(view==='mpage'&&MP===m){open=null;const u=URL.createObjectURL(f);dlg(`<div class="view"><div class="big1"><img src="${u}" alt="${mTitle(m)}的一页"></div>${miss?`<p class="hot">有 ${miss} 张照片还没传过来，过一会儿再存更完整。</p>`:''}<div class="row">${btn('savezip','存到手机','','btn')}</div></div>`)}}catch(e){toast('没拼成，再试一次')}if(b.isConnected){b.disabled=false;b.textContent='存成一张图'}}});
+document.addEventListener('change',e=>{if(e.target.id==='tly'){tlYear=e.target.value;more=60;render()}});
 impLoad();
 boot();
