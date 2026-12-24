@@ -15,7 +15,10 @@ const md=s=>{const d=pd(s);return(d.getMonth()+1)+'月'+d.getDate()+'日'},full=
 const when=n=>n<0?`过了 ${-n} 天`:n===0?'今天':n===1?'明天':`还有 ${n} 天`;
 const isYear=d=>d.rep==='每年';
 const inYear=(d,y)=>months(d.date,12*(y-pd(d.date).getFullYear()));
-const nextOf=d=>{if(!isYear(d))return d.date;const y=pd(today()).getFullYear();return diff(inYear(d,y))>=0?inYear(d,y):inYear(d,y+1)};
+const nextOf=d=>{if(!isYear(d))return d.date;if(d.lm){const y=lunar(today()).y,a=lunOn(d,y);return a>=today()?a:lunOn(d,y+1)}const y=pd(today()).getFullYear();return diff(inYear(d,y))>=0?inYear(d,y):inYear(d,y+1)};
+// 每年的这一天是不是 s；到 s 时满几年（没写年份的不算）
+const onDay=(d,s)=>isYear(d)&&(d.noy||d.date<=s)&&(d.lm?lunOn(d,lunar(s).y)===s:inYear(d,pd(s).getFullYear())===s);
+const yearsAt=(d,s)=>d.noy?0:d.lm?lunar(s).y-lunar(d.date).y:pd(s).getFullYear()-pd(d.date).getFullYear();
 // 国务院办公厅 2027 年节假日安排，其他年份只按周末算，可以自己逐天改
 const HOL={};[['元旦','2027-01-01',3],['春节','2027-02-05',9],['清明节','2027-04-03',3],['劳动节','2027-05-01',5],['端午节','2027-06-09',1],['中秋节','2027-09-15',1],['国庆节','2027-10-01',7]].forEach(([n,d,k])=>{for(let i=0;i<k;i++)HOL[plus(d,i)]=n});
 const MAKEUP=['2027-01-31','2027-02-14','2027-05-08','2027-09-26','2027-10-09'];
@@ -70,9 +73,12 @@ const stale=e=>e[1]===null&&e[0]<Date.now()-180*864e5&&e[0]>2;
 const forget=(k,e)=>stale(e)&&!/\/0[rwc]\d/.test(k);
 const seeds=()=>{const o={},p=n=>String(n+1).padStart(2,'0');SEED.recipes.forEach(([name,cat,mins,ing,steps],i)=>{const id='0r'+p(i);o['recipes/'+id]={id,name,cat,mins,ing,steps,note:'',photos:[]}});SEED.wishes.forEach(([name,cat],i)=>{const id='0w'+p(i);o['wishes/'+id]={id,name,cat,goal:'',saved:'',photos:[],done:false}});SEED.chores.forEach(([name,every],i)=>{const id='0c'+p(i);o['chores/'+id]={id,name,every,who:'ab',last:'2026-12-31'}});return o};
 const seed=()=>{let n=0;const o=seeds();for(const k in o)if(!M[k]){M[k]=[1,o[k]];D.add(k);n++}return n};
-// 农历：系统自带的换算把 2027 年正月推迟了一天，按国务院公布的春节日期改正
+// 农历都用 lunar.js 换算，和国务院公布的春节日期一致
 const LM='正二三四五六七八九十冬腊',LD=['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
-const lunar=d=>{try{let m,n;if(d>='2027-02-06'&&d<='2027-03-07'){m=0;n=Math.round((pd(d)-pd('2027-02-06'))/864e5)+1}else{const x=Object.fromEntries(new Intl.DateTimeFormat('zh-CN-u-ca-chinese',{month:'long',day:'numeric'}).formatToParts(pd(d)).map(p=>[p.type,p.value]));if(x.month.startsWith('闰'))return{t:x.month+LD[x.day-1],k:''};m=LM.indexOf(x.month.replace('十一月','冬').replace('十二月','腊')[0]);n=+x.day}if(m<0||!LD[n-1])return{t:'',k:''};return{t:LM[m]+'月'+LD[n-1],k:m+1+'-'+n}}catch(e){return{t:'',k:''}}};
+const LC={},lunar=d=>LC[d]||(LC[d]=(()=>{const[a,b,c]=d.split('-').map(Number),l=Solar.fromYmd(a,b,c||1).getLunar(),m=l.getMonth(),n=l.getDay();return{t:(m<0?'闰':'')+LM[Math.abs(m)-1]+'月'+LD[n-1],k:m<0?'':m+'-'+n,y:l.getYear(),m,n,l}})());
+// 农历 ly 年里的这一天是公历哪天；那年这个月没有三十，就算廿九
+const lunOn=(d,ly)=>Lunar.fromYmd(ly,d.lm,Math.min(d.ld,LunarMonth.fromYm(ly,d.lm).getDayCount())).getSolar().toYmd();
+const lunSay=d=>'农历'+LM[d.lm-1]+'月'+LD[d.ld-1];
 const fest=d=>[lunar(plus(d,1)).k==='1-1'?'除夕':'',LFEST[lunar(d).k],FEST[d.slice(5)]].filter(Boolean);
 const state=()=>({off:'还没有开始同步，内容只在这台手机里。',ok:'已同步。两台手机会自动更新。',busy:'正在同步…',err:'连不上，内容先存在这台手机里，连上后会自动补上。'})[st];
 const label=()=>({off:'开始同步',ok:'已同步',busy:(n=>n>2?`还在传 ${Math.ceil(n/2)} 张`:'同步中')((ls.get(PEND)||[]).length),err:'没连上'})[st];

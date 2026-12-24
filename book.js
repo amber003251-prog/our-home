@@ -21,7 +21,7 @@ document.addEventListener('scroll',e=>{if(e.target.id!=='reel'||root!==1)return;
 for(const t of['touchstart','touchmove','touchend','pointerdown','wheel'])document.addEventListener(t,e=>{if(e.target.closest?.('#reel'))RT=Date.now()},{passive:true});
 setInterval(()=>{const e=$('reel');if(!e||calm()||document.hidden||root!==1||view!=='home'||drop||$('dlg').open||e.children.length<2){RT=Math.max(RT,Date.now()-1500);return}if(Date.now()-RT<6000)return;RT=Date.now()-1500;const n=(RI+1)%e.children.length;e.scrollTo({left:n*reelW(e),behavior:n?'smooth':'auto'})},1000);
 const albumHtml=(L,all)=>{const G=new Map();for(const y of L.slice(0,more*2))G.set(mkey(y),[...(G.get(mkey(y))||[]),y]);return[...G].map(([k,a])=>`<h2 class="s">${mname(k)}</h2><div class="album">${a.map(y=>tile(y,all)).join('')}</div>`).join('')+(L.length>more*2?btn('more','看更早的','','btn alt wide'):'')};
-const born_=()=>S.days.find(d=>d.name.includes(N.p)&&/生日|出生/.test(d.name))?.date;
+const born_=()=>S.days.find(d=>!d.noy&&d.name.includes(N.p)&&/生日|出生/.test(d.name))?.date;
 const ageAt=d=>{const b=born_();if(!b||d<b)return'';const x=pd(b),y=pd(d);let m=(y.getFullYear()-x.getFullYear())*12+y.getMonth()-x.getMonth();if(y.getDate()<x.getDate())m--;return m<1?'还没满月':m<12?`才 ${m} 个月大`:`${Math.floor(m/12)} 岁${m%12?` ${m%12} 个月`:''}`};
 // 每天先看到的那张：往年今天，往年这几天，再是别的老照片；两台手机挑的是同一张
 let turnN=0;
@@ -30,9 +30,7 @@ for(const o of L){const e=!o.x.dp&&o.d,yr=o.d.slice(0,4)<t.slice(0,4),near=e&&yr
 const n=dayNo(t),A=P.flatMap(p=>p.map((_,i)=>p[(i+n)%p.length]));if(!A.length)return null;const o=A[turnN%A.length],i=P.findIndex(p=>p.includes(o)),k=y-+o.d.slice(0,4);
 const g=o.d?-diff(o.d):0;return{...o,n:A.length,t:i===0?ago(k)+'的今天':i===1?ago(k)+(o.x.dp?'的这个月':'的这几天'):!o.d?'以前的某一天':o.x.dp?dsay(o.x):g<30?`${g} 天前`:g<360?`${Math.round(g/30.4)} 个月前`:ago(Math.max(1,Math.round(g/365)))}};
 const heroHtml=()=>{const o=heroOf();if(o){const s=o.x.text||o.x.note||o.x.name||(isCat(o.c,o.x)&&o.d&&!o.x.dp&&ageAt(o.d)?`那时候${N.p}${ageAt(o.d).replace(/^(?=\d)/,' ')}`:'');return`<div class="mem"><button data-a="see" ${D_({c:o.c,id:o.x.id})}>${img(pics(o.x)[0],0,'以前的照片')}<span><b>${h(o.t)}</b>${s?`<em>${h(s)}</em>`:''}<small>${o.x.dp?'':h(dsay(o.x))}</small></span></button>${o.n>1?`<button class="again" data-a="another" aria-label="换一张老照片">换一张</button>`:''}</div>`}
-const k=okPid(S.set.h)&&S.set.h;if(me!=='a')return k?`<div class="mem"><button data-a="noop"><i class="frame">${framed(k)}</i></button></div>`:'';return`<div class="mem ${k?'':'blank'}"><button data-a="imp">${k?`<i class="frame">${framed(k)}</i>`:''}<span><b>放些老照片进来吧</b><em>以后每天打开，会先看到一张老照片。</em><small>一次可以选几十张</small></span></button></div>`};
-// a 这边快捷按钮默认摊开，对方那边默认收起
-const tapsOn=()=>(v=>v?v===1:me==='a')(+ls.get('our-home-more'));
+const k=okPid(S.set.h)&&S.set.h;return k?`<div class="mem"><button data-a="noop"><i class="frame">${framed(k)}</i></button></div>`:''};
 const CAM='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.500-2.500h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.500"/></svg>';
 const PLUS='<svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" aria-hidden="true"><path d="M13 5v16M5 13h16"/></svg>';
 // 今天放过的才有卡片，没放就什么都不显示
@@ -89,8 +87,7 @@ impforget(){impSet('1970-01-01','n')},
 impset(){const y=$('iy').value,m=$('im').value,d=$('id').value,E=$('ierr');if(!y){E.textContent='先选个大概的年份，或者点“想不起来了”。';return}if(d&&!m){E.textContent='选了日子，也要选月份。';return}const s=`${y}-${p2(m||1)}-${p2(d||1)}`;if(ymd(pd(s))!==s){E.textContent='没有这一天，再看看。';return}if(s>today()){E.textContent='这天还没到呢。';return}impSet(s,m?d?'':'m':'y')},
 impok(){const L=IMP.L.filter(x=>x.d);if(!L.length)return;const tg=IMP.cat?['cat']:[];IMP.L=IMP.L.filter(x=>!x.d);impMsg='';impKeep();queue(L.map(x=>x.k),true);turnN=0;
 if(!IMP.L.length){path=[];if(root)setRoot(0);leave_();$('p0').scrollTop=0}
-act(`放好了 ${L.length} 张`,()=>S.diary.push(...L.map(x=>({id:uid(),done:false,by:me,d:x.d,t:'',text:'',photos:[x.k],tags:[...tg],old:1,...(x.dp?{dp:x.dp}:{}),hh:x.hh}))))},
-moretap(){const on=!tapsOn();ls.set('our-home-more',on?1:2);$('dock').classList.toggle('open',on)}});
+act(`放好了 ${L.length} 张`,()=>S.diary.push(...L.map(x=>({id:uid(),done:false,by:me,d:x.d,t:'',text:'',photos:[x.k],tags:[...tg],old:1,...(x.dp?{dp:x.dp}:{}),hh:x.hh}))))}});
 document.addEventListener('change',async e=>{if(e.target.id==='impf'){const f=[...e.target.files];if(f.length&&!impBusy)impAdd(f);return}
 if(e.target.id!=='shot')return;const f=e.target.files[0],id=e.target.dataset.id;if(!f)return;toast('正在处理照片…');try{const k=await addPhoto(f);$('toast').hidden=true;shotDlg(k,id)}catch(_){toast('这张照片打不开，换一张试试')}});
 document.addEventListener('submit',e=>{if(e.target.id!=='shotf'||!SH)return;const{k,id}=SH,g=TG.form,v=$('f-text').value,x=id&&one('diary',id),r=e.submitter?.getBoundingClientRect();if(tagBad('form'))return;SH=null;queue([k]);close();act('放好啦',()=>{const y=x||{id:uid(),done:false,by:me,d:today(),t:clock(),photos:[]};y.text=v;y.photos=[k,...pics(y)];if(!x)S.diary.unshift(y);tagSave(y,g);fresh=y.id},r)});
@@ -102,7 +99,7 @@ const mCount=()=>{const o={};for(const y of album())if(mkey(y).length===7)o[mkey
 const ROWS=[[],[1],[2],[1,2],[2,2],[2,3],[1,2,3],[2,3,2],[1,2,3,2],[1,3,2,3]],RATIO={1:1.45,2:1,3:.86};
 const mPage=m=>{const L=album().filter(y=>mkey(y)===m).reverse(),I=evenly(L,9),used=new Set(I.map(y=>y.x.id)),inM=d=>(d||'').startsWith(m),
 T=S.diary.filter(x=>inM(x.d)&&!x.old&&x.text?.trim()&&x.text.length<=80&&!tagsOf(x).some(k=>['spend','kg','buy'].includes(k))).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.id<b.id?-1:1),
-D_y=S.days.filter(d=>isYear(d)?d.date.slice(5,7)===m.slice(5)&&d.date.slice(0,7)<=m:inM(d.date)).sort((a,b)=>a.date.slice(8)<b.date.slice(8)?-1:1).map(d=>{const y=+m.slice(0,4)-+d.date.slice(0,4);return+d.date.slice(8)+'日，'+d.name+(y<1?'':/生日/.test(d.name)?`，${y} 岁`:`，${y} 周年`)}),
+D_y=Array.from({length:31},(_,i)=>m+'-'+p2(i+1)).filter(d=>ymd(pd(d))===d).flatMap(d=>dates(d).map(x=>{const y=yearsAt(x,d);return+d.slice(8)+'日，'+x.name+(y<1||!isYear(x)?'':/生日/.test(x.name)?`，${y} 岁`:`，${y} 周年`)})),
 W=S.wishes.filter(w=>w.done&&inM(w.on)).map(w=>w.name),end=ymd(new Date(+m.slice(0,4),+m.slice(5),0)),a=ageAt(end);
 return{I,rows:ROWS[I.length],q:evenly(T,5),used,ev:[...D_y,...(W.length?['一起做到了：'+W.slice(0,4).join('、')]:[]),...(a?[`${N.p}${a.replace(/^(?=\d)/,' ')}`]:[])]}};
 const mTitle=m=>`${m.slice(0,4)}年${+m.slice(5)}月`;
