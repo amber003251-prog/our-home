@@ -16,8 +16,8 @@ const inside=k=>()=>{const[,A_,B_]=ROOMS[k];return`${pic(k)}<div class="lines">$
 for(const k in ROOMS){P[k]=inside(k);TITLE[k]=ROOMS[k][0]}
 // 玄关：出门进门顺手点一下的事，和日历里是同一份记录
 P.hall=()=>{const t=today(),i=nowSlot(),m=felt(t,me)[i];return`${pic('hall')}
-<h2 class="s">外面天气</h2><div class="opts">${WX.map(k=>opt('sky',k,k,m?.wx===k)).join('')}</div>
+<h2 class="s">外面天气</h2>${wxPick(m)}
 <h2 class="s">今天</h2><div class="works">${['a','b'].map(w=>`<div><span>${h(N[w])}</span><div class="toggle">${['上班','休'].map(v=>btn('work',v==='休'?'休息':v,`${D_({w,v:v==='休'?'休':'班'})} aria-pressed="${rest(t,w)===(v==='休')}"`,'')).join('')}</div></div>`).join('')}</div>
-<div class="lines"><button class="line k5" style="grid-column:1/-1;min-height:92px" data-a="cfg">${ic('cfg')}<b>设置和备份</b></button></div><div class="row two2" style="margin-top:8px">${btn('fire','放烟花','','link')}${btn('plain',DRESS()?'关掉装扮':'打开装扮','','link')}</div>`};
+<div class="lines"><button class="line k5" style="grid-column:1/-1;min-height:92px" data-a="cfg">${ic('cfg')}<b>设置和备份</b></button></div><div class="row two2" style="margin-top:8px">${btn('play','放烟花','data-v="fire"','link')}${btn('plain',DRESS()?'关掉装扮':'打开装扮','','link')}</div>`};
 // 一整张立体别墅图，按季节换；十二月到元旦多一棵圣诞树
 const villa=()=>{const q=seasonOf(dressDay()),m=dressDay().slice(5);return q==='winter'&&DRESS()&&(m>='12-01'||m<='01-03')?'xmas':q};

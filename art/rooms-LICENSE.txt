@@ -1,0 +1,8 @@
+d4-*.jpg、n4-*.jpg、v4-*.webp、k4-*.webp 里的部分家具 / Some of the furniture in these pictures
+
+3D 模型 / 3D models: Amazon Berkeley Objects (ABO) dataset, (c) Amazon.com
+https://amazon-berkeley-objects.s3.amazonaws.com/index.html
+许可 / License: CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+Credit for the data, including all images and 3D models: Amazon.com
+Credit for building the dataset, archives and benchmark sets: Matthieu Guillaumin (Amazon.com), Thomas Dideriksen (Amazon.com), Kenan Deng (Amazon.com), Himanshu Arora (Amazon.com), Jasmine Collins (UC Berkeley) and Jitendra Malik (UC Berkeley)
+改动 / Changes: 缩放、部分调色、摆进自己搭的房间后重新渲染 (scaled, some recoloured, placed in our own scene and rendered)

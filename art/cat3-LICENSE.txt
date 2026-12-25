@@ -1,0 +1,7 @@
+cat3.webp 里的布偶猫 / The ragdoll cat in cat3.webp
+
+原作 / Original: Fanqie Codex Pet by wcqqq1214
+https://github.com/wcqqq1214/fanqie-codex-pet
+许可 / License: CC BY-NC-SA 4.0  https://creativecommons.org/licenses/by-nc-sa/4.0/
+改动 / Changes: 清理边缘、重新压缩 (cleaned edges, recompressed)
+这个文件同样以 CC BY-NC-SA 4.0 提供，不可商用。/ Shared under the same license, non-commercial use only.

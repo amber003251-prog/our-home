@@ -1,5 +1,5 @@
 'use strict';
-// ---------- 客厅、书房和客房墙上的画，点开能一幅幅看：作者都去世一百年以上，已属公有领域 ----------
+// ---------- 书房和客房墙上的画，点开能一幅幅看：作者都去世一百年以上，已属公有领域 ----------
 const ART=[['starry','星月夜','梵高，1889 年','在圣雷米疗养院时画的。窗外的夜空被他画得转了起来，山下的小镇安安静静。原作在纽约现代艺术博物馆。'],
 ['lilies','睡莲','莫奈，晚年作品','莫奈晚年一直在画自家花园的池塘，同一池睡莲画了两百多幅，每一幅光线都不一样。'],
 ['pearl','戴珍珠耳环的少女','维米尔，约 1665 年','她像是刚听见有人叫自己，回过头来。没人知道她是谁。原作在荷兰海牙的莫瑞泰斯皇家美术馆。'],
@@ -14,9 +14,9 @@ const ART=[['starry','星月夜','梵高，1889 年','在圣雷米疗养院时�
 ['mona','蒙娜丽莎','达·芬奇，约 1503 年开始画','那个说不清的微笑，他改了很多年。原作在巴黎卢浮宫。']];
 let artN=0,tipN=0;
 const artNow=()=>ART[(dayNo(today())+artN)%ART.length];
-P.living=()=>`${pic('living')}${btn('art',`墙上是《${artNow()[1]}》`,'','link')}<div class="lines one">${go_('wishes','','一起做的事','')}</div>${sportBox()}`;
-Object.assign(A,{artnext(){artN++;A.art()},
-art(){const[k,n,by,t]=artNow();open=null;dlg(`<div class="view"><div class="big1"><img src="art/${k}.jpg" alt="${n}"></div><h2 id="dt">${n}</h2><p class="dim">${by}</p><p style="text-align:left">${t}</p>${btn('artnext','换一幅','','link')}</div>`)}});
+P.living=()=>`${pic('living')}${iouHtml(false)}<div class="lines one">${go_('wishes','','一起做的事','')}${go_('five','','五子棋','')}</div>${sportBox()}`;
+Object.assign(A,{artnext(b){const i=ART.findIndex(x=>x[0]===b.dataset.v);A.art({dataset:{v:ART[(i+1)%ART.length][0]}})},
+art(b){const[k,n,by,t]=ART.find(x=>x[0]===b?.dataset?.v)||artNow();open=null;dlg(`<div class="view"><div class="big1"><img src="art/${k}.jpg" alt="${n}"></div><h2 id="dt">${n}</h2><p class="dim">${by}</p><p style="text-align:left">${t}</p>${btn('artnext','换一幅',`data-v="${k}"`,'link')}</div>`)}});
 
 // ---------- 书房的小书架 ----------
 // [书名, 年份, 说的是什么, 改编, 书脊颜色, 高度]
