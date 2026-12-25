@@ -8,7 +8,7 @@ const MOOD={开心:'很开心',幸福:'觉得很幸福',平静:'心里很平静'
 let root=0,view='home',path=[],sub={eat:0,cat:0,care:0,days:0},find='',cat='全部',undo=null,tt,open=null,more=60,day=today(),month=day.slice(0,7),tip=ls.get('our-home-tip'),slot=null,roll=0,pad={},scale=0,tapped=null,fresh=null,drop=false,tagNow='cat';
 const other=()=>me==='a'?'b':'a',one=(c,id)=>S[c].find(x=>x.id===id);
 const setOne=(c,id,o)=>{const x=one(c,id);if(x)Object.assign(x,o);else S[c].push({id,...o})};
-const toast=(m,u)=>{const t=$('toast');undo=u;t.innerHTML=`<span>${h(m)}</span>${u?'<button data-a="undo">撤销</button>':''}`;t.style.paddingRight=u?'':'16px';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4500)};
+const toast=(m,u)=>{const t=$('toast');undo=u;t.innerHTML=`<span>${h(m)}</span>${u?'<button data-a="undo">撤销</button>':''}`;t.style.paddingRight=u?'':'16px';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,u?8000:4500)};
 const act=(msg,f,from)=>{fresh=null;f();const ch=save();render(from);toast(msg,()=>revert(ch))};
 
 // 心情和天气：每人每天早、中、晚各记一次
