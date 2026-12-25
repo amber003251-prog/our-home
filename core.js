@@ -49,8 +49,9 @@ const revert=ch=>{for(const[k,v]of ch){M[k]=[stamp(k),v];D.add(k)}S=unflat();kee
 const okPid=k=>/^[a-z0-9]{8,40}$/.test(k||''),pics=x=>(Array.isArray(x.photos)?x.photos:[]).filter(okPid);
 const photoPath=k=>'photos/'+(born(k)||'0000').slice(0,4)+'/'+k+'.jpg';
 const bytes=async k=>{let b=await get('p',k).catch(()=>null);if(!b&&C){const r=await api('contents/'+photoPath(k),{raw:true});if(!r.ok)return null;b=await r.arrayBuffer();put('p',k,b).catch(()=>{})}return b||null};
+const mime=b=>{const u=new Uint8Array(b,0,4);return u[0]===0x89?'image/png':u[0]===0x52?'image/webp':'image/jpeg'};
 const urls={},ready={};
-const photo=k=>urls[k]||(urls[k]=bytes(k).then(b=>{if(!b)throw 0;return ready[k]=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}))}).catch(()=>{delete urls[k];return null}));
+const photo=k=>urls[k]||(urls[k]=bytes(k).then(b=>{if(!b)throw 0;return ready[k]=URL.createObjectURL(new Blob([b],{type:mime(b)}))}).catch(()=>{delete urls[k];return null}));
 const eye=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;const i=e.target;eye.unobserve(i);const u=await photo(i.dataset.p);if(u)i.src=u;else i.alt='照片还没传过来'}),{rootMargin:'300px'});
 const hydrate=()=>document.querySelectorAll('img[data-p]:not([src])').forEach(i=>eye.observe(i));
 const img=(k,small,alt='')=>okPid(k)?`<img data-p="${k}${small?'-s':''}" ${ready[k+(small?'-s':'')]?`src="${ready[k+(small?'-s':'')]}"`:''} alt="${h(alt)}">`:'';

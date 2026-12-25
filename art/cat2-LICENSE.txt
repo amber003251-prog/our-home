@@ -1,8 +1,8 @@
-cat2.webp 和 sleep2.jpg 里的布偶猫 / The ragdoll cat in cat2.webp and sleep2.jpg
+cat2.webp 和 sleep3.jpg 里的布偶猫 / The ragdoll cat in cat2.webp and sleep3.jpg
 
 原作 / Original: Fanqie Codex Pet by wcqqq1214
 https://github.com/wcqqq1214/fanqie-codex-pet
 许可 / License: CC BY-NC-SA 4.0  https://creativecommons.org/licenses/by-nc-sa/4.0/
-改动 / Changes: 选取部分动作、重新排列、压缩；sleep2.jpg 调暗后合成进房间图
-(selected and rearranged frames, recompressed; in sleep2.jpg the cat is darkened and composited into a rendered room)
+改动 / Changes: 选取部分动作、重新排列、压缩；sleep3.jpg 调暗后合成进房间图
+(selected and rearranged frames, recompressed; in sleep3.jpg the cat is darkened and composited into a rendered room)
 这两个文件同样以 CC BY-NC-SA 4.0 提供，不可商用。/ These two files are shared under the same license, non-commercial use only.

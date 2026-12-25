@@ -11,10 +11,12 @@ const words=L=>L.length?L.map(w=>`<span>${w}</span>`).join(''):'<span>没有特�
 const yiji=(a,all)=>`<div class="yj"><div class="yi"><i>宜</i><p>${words(all?a.yi:few(a.yi,4))}</p></div><div class="ji"><i>忌</i><p>${words(all?a.ji:few(a.ji,4))}</p></div></div>`;
 const almaTop=(d,a,T)=>`<div class="ht"><${T}>${+d.slice(8)}</${T}><div><b>${a.lun}</b><span>${d.slice(0,4)}年${+d.slice(5,7)}月 星期${wk(d)[1]}</span><span>${a.zoo}年 · ${jqSay(a,d)}</span></div>${d===today()?decoNow():''}</div>`;
 // 首页只留一行，点开看整页
-const almaCard=()=>{const d=today(),a=almanac(d),y=few(a.yi,2),jq=a.jq||jqSay(a,d);return`<button class="alma1" data-a="almanac" aria-label="今天的黄历"><b>${a.lun}</b><span>${y.length?`宜 ${y.join(' ')}`:jq}</span>${decoNow()}<i>›</i></button>`};
-// 平时只说在一起多少天；半个月内有日子要到了才提一句
-const daysCard=()=>{const s=since(),t=today(),L=allDays().map(d=>[d,nextOf(d)]).filter(([d,n])=>n>=t&&diff(n)<=14&&(isYear(d)||d.date>=t)).sort((a,b)=>a[1]<b[1]?-1:1).slice(0,2);if(!s&&!L.length)return'';
-return`<button class="near" data-a="go" data-v="days" data-s="0">${s?`<span class="tog">${MET.test(s.name)?'在一起':h(s.name)}<b>${1-diff(s.date)}</b>天</span>`:''}${L.map(([d,n])=>{const k=diff(n);return`<span><em>${h(yearN(d,n))}</em><small>${k===0?'就是今天':k===1?'明天':`再过 ${k} 天`}</small></span>`}).join('')}</button>`};
+const almaCard=()=>{const d=today(),a=almanac(d),y=few(a.yi,2),j=few(a.ji,2),jq=a.jq||jqSay(a,d);return`<button class="alma1" data-a="almanac" aria-label="今天的黄历"><b>${a.lun}${decoNow()}</b>${y.length?`<span>宜 ${y.join(' ')}</span>`:`<span>${jq}</span>`}${j.length?`<span class="ji">忌 ${j.join(' ')}</span>`:''}</button>`};
+// 在一起多少天，下面带一句下一个日子；半个月内的日子单独提一句
+const comingDays=()=>{const t=today();return allDays().map(d=>[d,nextOf(d)]).filter(([d,n])=>n>=t&&(isYear(d)||d.date>=t)).sort((a,b)=>a[1]<b[1]?-1:1)};
+const soonCard=()=>{const L=comingDays().filter(([,n])=>diff(n)<=14).slice(0,2);return L.length?`<button class="soon" data-a="go" data-v="days" data-s="0">${L.map(([d,n])=>{const k=diff(n);return`<span><em>${h(yearN(d,n))}</em><small>${k===0?'就是今天':k===1?'明天':`再过 ${k} 天`}</small></span>`}).join('')}</button>`:''};
+const daysCard=()=>{const s=since(),x=comingDays().find(([,n])=>diff(n)>14);if(!s&&!x)return'';const nx=x?`<small>${md(x[1])}，${h(yearN(...x))}</small>`:'';
+return`<button class="near" data-a="go" data-v="days" data-s="0">${s?`<span class="tog">${MET.test(s.name)?'在一起':h(s.name)}<br><b>${1-diff(s.date)}</b> 天</span>`:'<span class="tog">下一个日子</span>'}${nx}</button>`};
 TITLE.huang='黄历';
 P.huang=()=>{const d=hday||today(),a=almanac(d),l=a.l,row=(t,v)=>v?`<div><dt>${t}</dt><dd>${v}</dd></div>`:'',D=dates(d);
 return`${stepper('hstep',d===today()?'今天':md(d),true)}<div class="alma full">${almaTop(d,a,'h2')}<div class="gz">${a.gz}</div>${[...D.map(x=>h(yearN(x,d))),...fest(d)].length?`<div class="fes">${[...D.map(x=>h(yearN(x,d))),...fest(d)].join('，')}</div>`:''}${yiji(a,true)}

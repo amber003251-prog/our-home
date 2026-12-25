@@ -1,6 +1,6 @@
 'use strict';
-// ---------- 会动的家：猫、两个小人、灯和窗、白天黑夜 ----------
-// 图都在 art/：day- 和 night- 是同一台相机拍的同一间房，所以能直接叠在别墅大图上
+// ---------- 会动的家：猫、灯和窗、白天黑夜 ----------
+// 两个人的画面在 scene.js。图都在 art/：day- 和 night- 是同一台相机拍的同一间房，所以能直接叠在别墅大图上
 let testHour=null;
 const hourNow=()=>testHour??new Date().getHours()+new Date().getMinutes()/60;
 const SUN={spring:[6,18.5],summer:[5,19.5],autumn:[6,18],winter:[7,17]};
@@ -17,34 +17,34 @@ const lampOff=k=>lampsOff().includes(k);
 
 // ---------- 猫：每个小时换个地方，两台手机上在同一处 ----------
 // 房间: [横, 竖（脚的位置）, 姿势]，都是占那张房间图的几分之几
-const PERCH={living:[.66,.735,'sit'],kitchen:[.27,.665,'sit'],study:[.72,.985,'sit'],catroom:[.21,.268,'nap'],guest:[.36,.7,'tilt'],bath:[.36,.985,'sit'],attic:[.2,.79,'sit'],bedroom:[.48,.74,'sit']};
+const PERCH={living:[.66,.735,'sit'],kitchen:[.27,.665,'sit'],study:[.72,.985,'sit'],catroom:[.21,.268,'nap'],guest:[.36,.7,'tilt'],bath:[.31,.725,'sit'],attic:[.2,.79,'sit'],bedroom:[.48,.74,'sit']};
 let catRun=null;
 const catHour=()=>dayNo(today())*24+Math.floor(hourNow());
 const catAt=()=>{if(isLate())return'bed';if(catRun?.t===catHour())return catRun.k;const L=['lawn',...Object.keys(PERCH)],n=catHour();return L[(n*7+Math.floor(n/9)*4)%L.length]};
 const catEl=(pose,style)=>`<button class="cat ${pose}" data-a="pet" style="${style}" aria-label="${h(N.p)}，点一下摸摸"><i></i></button>`;
-const fig=(w,pose,style,tag='button')=>`<${tag} class="fig ${pose||w}" ${tag==='button'?`data-a="${w===me?'self':'poke'}" aria-label="${h(N[w])}"`:''} style="${style}"><i></i></${tag}>`;
 
 // ---------- 戳一下：每人只留最新的一下，对方打开就演给他看 ----------
 const POKE={hug:['抱抱','抱了抱你'],kiss:['亲亲','亲了你一下'],tired:['累瘫了','今天累瘫了']};
 const pokeOf=w=>{const p=S.set['pk-'+w];return p&&POKE[p.k]&&Date.now()-p.t<3*864e5?p:null};
-const flopped=w=>{const p=pokeOf(w);return p?.k==='tired'&&ymd(new Date(p.t))===today()};
 let playing=null;
-const play=(from,k,got)=>{playing?.remove();const to=from==='a'?'b':'a',e=document.createElement('div');e.className='act '+from+' '+k+(got?' got':'');
-e.innerHTML=`<div class="stg">${k==='tired'?fig(from,from+'t','','span'):`${fig(from,from+'2','','span')}${fig(to,to,'','span')}${fig('',k,'','span')}`}</div><p role="status">${got?`${h(N[from])}${POKE[k][1]}`:k==='tired'?`告诉${h(N[to])}了，歇着吧`:`${h(N[to])}打开就能看到`}</p>${got?`<div class="row">${btn('pkback',k==='tired'?'过去抱抱':k==='kiss'?'亲回去':'抱回去',`data-v="${k==='tired'?'hug':k}"`,'btn')}${btn('pkend','知道了','','btn alt')}</div>`:''}`;
-document.body.append(e);playing=e;e.animate([{opacity:0},{opacity:1}],{duration:DUR()});const end=()=>{if(playing===e)playing=null;if(e.isConnected)e.animate([{opacity:1},{opacity:0}],{duration:DUR(),fill:'forwards'}).finished.finally(()=>e.remove())};e.end=end;
-if(k!=='tired')setTimeout(()=>{if(!e.isConnected)return;e.classList.add('met');for(let i=0;i<9&&DRESS()&&!calm();i++){const s=document.createElement('span');s.className='hfly';s.textContent='❤️';s.style.cssText=`left:50%;top:44%;font-size:${15+i*2}px`;e.append(s);s.animate([{transform:'translate(-50%,0) scale(.3)',opacity:0},{opacity:1,offset:.2},{transform:`translate(${(i-4)*26}px,${-90-(i%3)*44}px) scale(1.15)`,opacity:0}],{duration:1500+i*120,easing:'ease-out'}).finished.finally(()=>s.remove())}},calm()?1:1150);
-if(!got){e.onclick=end;setTimeout(end,k==='tired'?2600:3600)}};
+const play=(from,k,got)=>{playing?.remove();const to=from==='a'?'b':'a',e=document.createElement('div'),sc=pokeScene(k,S.set['pk-'+from]?.t);e.className='act '+k+(got?' got':'');
+e.innerHTML=`<button class="ax" data-a="pkend" aria-label="关上">${CROSS}</button><div class="scn">${sc?scene(sc,'tall'):`<img src="${art(isNight()?'night-living':'day-living')}.jpg" alt="">`}</div><p role="status">${got?`${h(N[from])}${POKE[k][1]}`:k==='tired'?`告诉${h(N[to])}了，歇着吧`:`${h(N[to])}打开就能看到`}</p>${got?`<div class="row">${btn('pkback',k==='tired'?'过去抱抱':k==='kiss'?'亲回去':'抱回去',`data-v="${k==='tired'?'hug':k}"`,'btn')}${btn('pkend','知道了','','btn alt')}</div>`:''}`;
+document.body.append(e);hydrate();playing=e;scRun();e.animate([{opacity:0},{opacity:1}],{duration:DUR()});const end=()=>{if(playing===e)playing=null;if(e.isConnected)e.animate([{opacity:1},{opacity:0}],{duration:DUR(),fill:'forwards'}).finished.finally(()=>e.remove())};e.end=end;playing.stay=()=>{};
+if(k!=='tired')setTimeout(()=>{if(!e.isConnected)return;for(let i=0;i<9&&DRESS()&&!calm();i++){const s=document.createElement('span');s.className='hfly';s.textContent='❤️';s.style.cssText=`left:50%;top:46%;font-size:${15+i*2}px`;e.append(s);s.animate([{transform:'translate(-50%,0) scale(.3)',opacity:0},{opacity:.9,offset:.2},{transform:`translate(${(i-4)*30}px,${-90-(i%3)*44}px) scale(1.1)`,opacity:0}],{duration:1700+i*130,easing:'ease-out'}).finished.finally(()=>s.remove())}},700);
+if(!got){let z=setTimeout(end,4800);e.stay=()=>{clearTimeout(z);z=setTimeout(end,9000)};if(!sc)e.onclick=end}};
 const arrive=()=>{const w=other(),p=pokeOf(w);if(!p||document.hidden||playing||$('dlg').open||view!=='home'||(ls.get('our-home-pk')||0)>=p.t)return;ls.set('our-home-pk',p.t);play(w,p.k,true)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(arrive,500)});
 
 // ---------- 别墅：天黑换夜景，亮着灯的房间叠上去 ----------
 const wallPic=()=>okPid(S.set.h)?S.set.h:pics(album()[0]?.x||{})[0];
 const FRAME=[31,11.2,32.4,27];
-const houseHtml=()=>{const n=isNight(),l=isLate(),c=catAt(),v=villa(),pk=wallPic(),home=n&&!l,off=lampsOff();
-const lit=n?Object.keys(LIT).filter(k=>l?k==='bedroom':!off.includes(k)).map(k=>`<span class="lit ${k}" style="left:${LIT[k][0]}%;top:${LIT[k][1]}%;width:${LIT[k][2]}%;height:${LIT[k][3]}%"><img src="${art(l?'sleep2':'night-'+k)}.jpg" alt="" decoding="async"></span>`).join(''):'';
-const W=pk?`<span class="ours ${n&&(l||off.includes('living'))?'dim':''}" style="${at('living',FRAME[0]/100,FRAME[1]/100)};width:${LIT.living[2]*FRAME[2]/100}%;height:${LIT.living[3]*FRAME[3]/100}%">${img(pk,1)}</span><img class="chn ${n&&(l||off.includes('living'))?'dim':''}" src="${art('chand.webp')}" alt="" style="left:${LIT.living[0]}%;top:${LIT.living[1]}%;width:${LIT.living[2]}%;height:${LIT.living[3]}%">`:'';
-const who=l?'':['a','b'].map((w,i)=>fig(w,flopped(w)?w+'t':'',home?at('living',i?.33:.15,.985):`left:${i?57.5:45}%;top:93.6%`)).join('');
-return`<div class="house ${n?'night':''} ${home?'in':''} ${DRESS()?'':'still'}"><img class="pic0" src="${art((n?'dark-':'villa-')+v)}.webp" alt="" width="1170" height="1755" decoding="async">${lit}${W}${Object.keys(SPOT).map(room).join('')}${who}${c==='bed'?'':c==='lawn'?catEl('walk stroll',''):catEl(PERCH[c][2],at(c,PERCH[c][0],PERCH[c][1]))}</div>`};
+const wallArt=()=>`<img src="art/${artNow()[0]}.jpg" alt="">`;
+// 过节时门口挂灯笼，好日子拴气球
+const decor=()=>{if(!DRESS())return'';const d=dressDay(),f=festOf(d),k=['newyear','eve','cny','lantern','moon','nation'].includes(f)?'lantern':['love','seven','child'].includes(f)||dates(d).length?'balloon':'';return k?`<span class="deck ${k}" aria-hidden="true"><img src="${art(k)}.webp" alt=""><img src="${art(k)}.webp" alt=""></span>`:''};
+const houseHtml=()=>{const n=isNight(),l=isLate(),c=catAt(),v=villa(),pk=wallPic(),off=lampsOff();
+const lit=n?Object.keys(LIT).filter(k=>l?k==='bedroom':!off.includes(k)).map(k=>`<span class="lit ${k}" style="left:${LIT[k][0]}%;top:${LIT[k][1]}%;width:${LIT[k][2]}%;height:${LIT[k][3]}%"><img src="${art(l?'sleep3':'night-'+k)}.jpg" alt="" decoding="async"></span>`).join(''):'';
+const W=`<span class="ours ${n&&(l||off.includes('living'))?'dim':''}" style="${at('living',FRAME[0]/100,FRAME[1]/100)};width:${LIT.living[2]*FRAME[2]/100}%;height:${LIT.living[3]*FRAME[3]/100}%">${tvOn&&pk?img(pk,1):wallArt()}</span><img class="chn ${n&&(l||off.includes('living'))?'dim':''}" src="${art('chand.webp')}" alt="" style="left:${LIT.living[0]}%;top:${LIT.living[1]}%;width:${LIT.living[2]}%;height:${LIT.living[3]}%">`;
+return`<div class="house ${n?'night':''} ${DRESS()?'':'still'}"><img class="pic0" src="${art((n?'dark-':'villa-')+v)}.webp" alt="" width="1170" height="1755" decoding="async">${lit}${W}${Object.keys(SPOT).map(room).join('')}${decor()}${c==='bed'?'':c==='lawn'?catEl('walk stroll',''):catEl(PERCH[c][2],at(c,PERCH[c][0],PERCH[c][1]))}</div>`};
 
 // ---------- 走进房间：灯、窗帘、电视、冰箱都能点 ----------
 const HOT={bedroom:{lamp:[43,2,14,16],win:[77,16,21,60],bed:[31,42,36,56]},living:{lamp:[12,28,16,44],tv:[29.5,17,35.4,24]},kitchen:{lamp:[22,2,34,28],fridge:[64,20,27,68]},bath:{lamp:[42,1,20,17],tub:[50,72,45,24]},study:{lamp:[45,1,22,14],pic:[66,20,28,24]},guest:{lamp:[42,1,20,14],pic:[23,20,26,26]},catroom:{lamp:[42,1,20,14]},attic:{lamp:[8,28,84,20]}};
@@ -54,12 +54,11 @@ const foggy=()=>seasonOf(dressDay())==='winter'||['a','b'].some(w=>felt(today(),
 const fogOf=()=>{const f=S.set.fog;return f&&f.d===today()&&Array.isArray(f.p)?f:null};
 const fogSvg=f=>`<svg viewBox="0 0 100 130" preserveAspectRatio="none" aria-hidden="true">${f.p.map(l=>`<polyline points="${l.map(Number).join(' ')}"/>`).join('')}</svg>`;
 const tvPics=()=>album().slice(0,40).map(y=>pics(y.x)[0]);
-const stage=k=>{const n=isNight(),l=isLate(),bed=k==='bedroom',c=catAt(),off=lampOff(k),sl=bed&&l,src=sl?'sleep2':(n?'night-':'day-')+(bed&&curtain?'curtain':k==='kitchen'&&fridgeOpen?'fridge':k),T=tvPics(),pk=tvOn&&T.length?T[tvN%T.length]:wallPic(),f=bed&&!curtain&&foggy();
+const stage=k=>{const n=isNight(),l=isLate(),bed=k==='bedroom',c=catAt(),off=lampOff(k),sl=bed&&l,src=sl?'sleep3':(n?'night-':'day-')+(bed&&curtain?'curtain':k==='kitchen'&&fridgeOpen?'fridge':k),T=tvPics(),pk=tvOn&&T.length?T[tvN%T.length]:'',f=bed&&!curtain&&foggy();
 return`<div class="stage ${k} ${off?sl?'glow':n?'dark':'shade':''} ${DRESS()?'':'still'}" data-room="${k}"><img class="rp" src="${art(src)}.jpg" alt="" decoding="async">
-${k==='living'&&pk?`<span class="ours ${tvOn?'on':''}" style="left:${FRAME[0]}%;top:${FRAME[1]}%;width:${FRAME[2]}%;height:${FRAME[3]}%">${img(pk,0,'墙上的照片')}</span><img class="chn" src="${art('chand.webp')}" alt="">`:''}
+${k==='living'?`<span class="ours ${pk?'on':''}" style="left:${FRAME[0]}%;top:${FRAME[1]}%;width:${FRAME[2]}%;height:${FRAME[3]}%">${pk?img(pk,0,'墙上的照片'):wallArt()}</span><img class="chn" src="${art('chand.webp')}" alt="">`:''}
 ${f?`<span class="fog">${fogOf()?fogSvg(fogOf()):''}</span>`:''}
 ${Object.entries(HOT[k]||{}).map(([a,r])=>`<button class="spt ${a}" data-a="hot" data-v="${a}" data-k_="${k}" aria-label="${HOTN[a]}" style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%"></button>`).join('')}
-${k==='living'&&n&&!l?['a','b'].map((w,i)=>fig(w,flopped(w)?w+'t':'',`left:${i?45:20}%;top:100%`)).join(''):''}
 ${sl?`<button class="spt nap" data-a="napcat" aria-label="${h(N.p)}睡着了" style="left:38%;top:40%;width:11%;height:18%"></button><span class="zz">z<i>z</i><b>z</b></span>`:c===k?catEl(PERCH[k][2],`left:${PERCH[k][0]*100}%;top:${PERCH[k][1]*100}%`):''}</div>`};
 const pic=k=>k==='hall'?`<div class="stage hall"><img class="rp" src="${art((isNight()?'night-':'day-')+'hall')}.jpg" alt=""></div>`:stage(k);
 setInterval(()=>{if(!tvOn||document.hidden||view!=='living'||$('dlg').open)return;const T=tvPics();if(T.length<2)return;tvN++;const e=document.querySelector('.stage .ours');if(!e)return;e.innerHTML=img(T[tvN%T.length],0,'墙上的照片');hydrate();if(!calm())e.animate([{opacity:.2},{opacity:1}],{duration:600})},4000);
@@ -79,11 +78,10 @@ if(taps>=5){taps=0;b.dataset.off=1;set('grump');murmur(b,'不给摸了');const c
 if(taps>=2){set('paw');murmur(b,taps===2?'伸爪子了':'呼噜呼噜呼噜');puffs(b,['❤️','❤️'])}else{set('happy');murmur(b,'呼噜呼噜');puffs(b,['❤️'])}
 calmT=setTimeout(()=>{if(b.isConnected){b.className='cat '+at0;b.style.left=b.dataset.x?'':b.style.left;delete b.dataset.x}},2600)},
 napcat(b){murmur(b,'呼噜…呼噜…');puffs(b,['💤'])},
-self(){A.poke()},
-poke(){const o=other();open=null;dlg(`<div class="pad"><h2 id="dt">戳一下${h(N[o])}</h2><div class="pk3">${Object.keys(POKE).map(k=>`<button data-a="pk" data-v="${k}">${fig('',k==='tired'?me+'t':k,'','span')}<b>${POKE[k][0]}</b></button>`).join('')}</div></div>`)},
-pk(b){const k=b.dataset.v;S.set['pk-'+me]={k,t:Date.now()};save();$('dlg').addEventListener('close',()=>{render();play(me,k)},{once:true});close()},
+poke(){const o=other();open=null;dlg(`<div class="pad"><h2 id="dt">戳一下${h(N[o])}</h2>${pkBtns()}</div>`);scRun()},
+pk(b){const k=b.dataset.v;S.set['pk-'+me]={k,t:Date.now()};save();if(!$('dlg').open){render();return play(me,k)}$('dlg').addEventListener('close',()=>{render();play(me,k)},{once:true});close()},
 pkback(b){const k=b.dataset.v;playing?.end();S.set['pk-'+me]={k,t:Date.now()};save();render();setTimeout(()=>play(me,k),DUR())},
-pkend(){playing?.end()},
+pkend(){playing?.end()},replay(){play(other(),pokeOf(other()).k,true)},
 hot(b){const v=b.dataset.v,k=b.dataset.k_,st_=b.closest('.stage');
 if(v==='lamp'){const L=lampsOff(),off=L.includes(k)?L.filter(x=>x!==k):[...L,k];ls.set('our-home-lamps',{d:today(),off});render()}
 else if(v==='win')foggy()&&!curtain?fogDlg():(curtain=!curtain,render());
@@ -112,3 +110,14 @@ c.onpointermove=e=>{if(!l)return;const p=pt(e),n=l.length;if(Math.hypot(p[0]-l[n
 
 // 给首页那张照片补一句
 document.addEventListener('submit',e=>{if(e.target.id!=='say1f')return;e.preventDefault();e.stopImmediatePropagation();const{c,id}=e.target.dataset,x=one(c,id),v=$('f-say1').value.trim();if(!x||!v)return;close();act('写上去了',()=>{x[c==='diary'?'text':'note']=v})},true);
+
+// ---------- 首页：对方最近留下的一样东西，和随手戳一下 ----------
+const taSay=()=>{const w=other(),n=S.notes.filter(x=>x.by===w&&!x.read),f=fogOf(),p=pokeOf(w),m=felt(today(),w).filter(x=>x?.v).at(-1),liked=[...S.diary,...S.catphoto,...S.notes].some(x=>x.by===me&&S.set[likeKey(x.id,w)]===today());
+if(n.length)return{id:n[0].id,t:n[0].text,s:n.length>1?`留了 ${n.length} 张纸条`:'给你留了纸条',a:'data-a="go" data-v="notes"'};
+if(p)return{t:POKE[p.k][1],s:'再看一遍',a:'data-a="replay"'};
+if(f&&f.by===w)return{t:'在窗户上画了画',s:'去看看',a:'data-a="go" data-v="bedroom"'};
+if(liked)return{t:'给你点了爱心',s:'',a:'data-a="go" data-v="pics"'};
+return m?{t:'今天'+(MOOD[m.v]||m.v),s:'',a:''}:null};
+const PKE={hug:'🤗',kiss:'😘',tired:'😮‍💨'};
+const pkBtns=()=>`<div class="pks">${Object.keys(POKE).map(k=>`<button data-a="pk" data-v="${k}"><i aria-hidden="true">${PKE[k]}</i>${POKE[k][0]}</button>`).join('')}</div>`;
+const taCard=t=>`<section class="ta">${t?`<${t.a?'button':'div'} class="tasay" ${t.a}><small>${h(N[other()])}${t.s?`，${t.s}`:''}</small><b>${h(t.t)}</b></${t.a?'button':'div'}>`:`<p>戳一下${h(N[other()])}</p>`}${pkBtns()}</section>`;
