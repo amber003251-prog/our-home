@@ -26,7 +26,7 @@ const rest=(d,w)=>{const o=S.work.find(x=>x.id===d+'-'+w);if(o)return o.v==='休
 
 // ---------- 数据 ----------
 // M 是账本：键 -> [修改时间, 内容]，null 表示已删除。同一条内容两边都改过时，后改的算数。
-const CORE=['recipes','shop','chores','bills','days','things','wishes','stock','vet','period','kin'],DATED=['orders','diary','spend','weight','catlog','catphoto','catmood','mood','work','notes','poo','kinlog'],COLS=[...CORE,...DATED];
+const CORE=['recipes','shop','chores','bills','days','things','wishes','stock','vet','period','kin'],DATED=['orders','diary','spend','weight','catlog','catphoto','catmood','mood','work','notes','poo','kinlog','wash','sport'],COLS=[...CORE,...DATED];
 const CFG='our-home-key',PEND='our-home-photos';
 const N={a:'我',b:'TA',p:'猫咪'},nm=w=>w==='ab'?'一起':N[w]||'';
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};

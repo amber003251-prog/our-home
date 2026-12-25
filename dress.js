@@ -44,7 +44,7 @@ document.addEventListener('visibilitychange',hid);box.addEventListener('click',e
 // 今天值不值得放：先看两个人的好日子，再看节日
 const partyOf=d=>{const D_=S.days.filter(x=>dates(d).includes(x)||onDay(x,d)),b=D_.find(x=>/生日/.test(x.name));if(b){const cat_=b.name.includes(N.p),mine=N[me]!=='我'&&b.name.includes(N[me]);return[mine?'生日快乐':b.name.replace(/的?生日/,'')+'，生日快乐',cat_?'paper':'']}
 const a=D_.find(x=>/相识|认识|在一起|恋爱|领证|结婚|婚礼/.test(x.name)&&yearsAt(x,d)>0);if(a)return[yearN(a,d),'love'];const f=FESTS[festOf(d)];return f?.fire&&(festOf(d)!=='cny'||lunar(d).k==='1-1')?[f.say,'']:null};
-const party=()=>{if(!DRESS()||document.hidden||view!=='home'||$('dlg').open)return;const d=dressDay();if(ls.get('our-home-party')===d)return;const p=partyOf(d);if(!p)return;ls.set('our-home-party',d);setTimeout(()=>fireworks(...p),700)};
+const party=()=>{if(!DRESS()||document.hidden||view!=='home'||$('dlg').open)return;if(playing||bigDay())return;const d=dressDay();if(ls.get('our-home-party')===d)return;const p=partyOf(d);if(!p)return;ls.set('our-home-party',d);setTimeout(()=>fireworks(...p),700)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(party,900)});
 // 点亮爱心时飘出几颗；两个人今天都点过，就放一次心形的
 const hearts=b=>{if(calm()||!DRESS())return;const r=b.getBoundingClientRect();for(let i=0;i<6;i++){const s=document.createElement('span');s.className='hfly';s.textContent='❤️';s.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+4}px;font-size:${13+i*2}px`;($('dlg').open?$('dlg'):document.body).append(s);s.animate([{transform:'translate(-50%,0) scale(.4)',opacity:.9},{transform:`translate(${(i-2.5)*17-8}px,${-70-(i%3)*26}px) scale(1.1)`,opacity:0}],{duration:900+i*110,easing:'ease-out'}).finished.finally(()=>s.remove())}

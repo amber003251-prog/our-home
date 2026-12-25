@@ -21,7 +21,7 @@ TITLE.huang='黄历';
 P.huang=()=>{const d=hday||today(),a=almanac(d),l=a.l,row=(t,v)=>v?`<div><dt>${t}</dt><dd>${v}</dd></div>`:'',D=dates(d);
 return`${stepper('hstep',d===today()?'今天':md(d),true)}<div class="alma full">${almaTop(d,a,'h2')}<div class="gz">${a.gz}</div>${[...D.map(x=>h(yearN(x,d))),...fest(d)].length?`<div class="fes">${[...D.map(x=>h(yearN(x,d))),...fest(d)].join('，')}</div>`:''}${yiji(a,true)}
 <dl>${row('冲煞','冲'+l.getDayChongShengXiao()+'，煞'+l.getDaySha())}${row('财神',l.getDayPositionCaiDesc())}${row('喜神',l.getDayPositionXiDesc())}${row('福神',l.getDayPositionFuDesc())}${row('五行',l.getDayNaYin())}${row('值日',l.getZhiXing()+'日')}${row('彭祖百忌',l.getPengZuGan()+'<br>'+l.getPengZuZhi())}</dl></div>
-<p class="dim" style="margin-top:14px">宜忌照传统历书排的，各家黄历会有点出入，看个乐就好。</p>${d===today()?'':btn('hnow','回到今天','','btn alt wide')}`};
+<p class="dim" style="margin-top:14px">各家黄历不太一样，看个乐。</p>${d===today()?'':btn('hnow','回到今天','','btn alt wide')}`};
 Object.assign(A,{almanac(){hday=today();enter('huang')},hnow(){hday=today();render();$('room').scrollTop=0},hstep(b){const n=plus(hday||today(),+b.dataset.v);if(n<'1930-01-01'||n>'2099-12-31')return;hday=n;render();const e=document.querySelector('.alma.full');e.animate([{opacity:.2,transform:`translateX(${b.dataset.v*24}px)`},{opacity:1,transform:'none'}],{duration:DUR(),easing:EASE})}});
 // ---------- 按农历过的日子 ----------
 const lunNow=()=>{const l=lunar(today());return{ly:'',lm:String(Math.abs(l.m)),ld:l.n}};

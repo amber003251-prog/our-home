@@ -14,7 +14,7 @@ const ART=[['starry','星月夜','梵高，1889 年','在圣雷米疗养院时�
 ['mona','蒙娜丽莎','达·芬奇，约 1503 年开始画','那个说不清的微笑，他改了很多年。原作在巴黎卢浮宫。']];
 let artN=0,tipN=0;
 const artNow=()=>ART[(dayNo(today())+artN)%ART.length];
-P.living=()=>`${pic('living')}${btn('art',`墙上是《${artNow()[1]}》`,'','link')}<div class="lines one">${go_('wishes','','一起做的事','')}</div>`;
+P.living=()=>`${pic('living')}${btn('art',`墙上是《${artNow()[1]}》`,'','link')}<div class="lines one">${go_('wishes','','一起做的事','')}</div>${sportBox()}`;
 Object.assign(A,{artnext(){artN++;A.art()},
 art(){const[k,n,by,t]=artNow();open=null;dlg(`<div class="view"><div class="big1"><img src="art/${k}.jpg" alt="${n}"></div><h2 id="dt">${n}</h2><p class="dim">${by}</p><p style="text-align:left">${t}</p>${btn('artnext','换一幅','','link')}</div>`)}});
 
@@ -37,19 +37,43 @@ const baseStudy=P.study;
 P.study=()=>{const[q,b]=LINES[dayNo(today())%LINES.length];const shelf=`<div class="shelf"><div class="spines">${BOOKS.map(([n,,,,c,z],i)=>`<button data-a="book" data-v="${i}" style="--c:${c};height:${z}%" aria-label="${n}"><span>${[...n].map(x=>`<i>${x}</i>`).join('')}</span></button>`).join('')}</div></div><div class="slip"><p>${q}</p><small>刘震云《${b}》</small></div>`;return baseStudy().replace('<div class="lines">',shelf+'<div class="lines">')};
 A.book=b=>{const[n,y,t,f]=BOOKS[+b.dataset.v];open=null;dlg(`<div class="pad"><h2 id="dt">《${n}》</h2><p class="dim">刘震云，${y} 年</p><p>${t}</p>${f?`<p>${f}。</p>`:''}</div>`)};
 
-// ---------- 厨房的冰箱：就是“东西在哪”里的食品，快过期的排前面 ----------
+// ---------- 厨房的冰箱：打开就看到里面有什么，快过期的排前面；和“东西在哪”是同一份 ----------
+const FOOD=[['🍰',/蛋糕|蛋挞|甜点/],['🥚',/蛋/],['🥣',/酸奶/],['🥛',/奶(?!酪)/],['🧀',/奶酪|芝士/],['🍎',/水果|苹果/],['🍌',/香蕉/],['🍊',/橙|橘|柑|柚/],['🍓',/草莓/],['🍇',/葡萄|提子/],['🍉',/[西甜香哈密]瓜/],['🍋',/柠檬/],['🍑',/桃/],['🍐',/梨/],['🍍',/菠萝|凤梨/],['🍒',/樱桃|车厘子/],['🍅',/番茄|西红柿/],['🥒',/瓜/],['🥕',/萝卜/],['🥔',/土豆|红薯/],['🌽',/玉米/],['🍄',/菇/],['🍆',/茄/],['🥦',/花菜|西兰花/],['🍲',/剩|汤/],['🥬',/菜|葱|韭|芹|笋|豆角/],['🥟',/饺|馄饨|包子|汤圆/],['🦐',/虾/],['🦀',/蟹/],['🐟',/鱼/],['🍗',/鸡|鸭/],['🌭',/香肠|火腿|培根/],['🥩',/肉|排骨|牛|羊|猪/],['🍦',/雪糕|冰淇淋|冰棍/],['🍺',/啤酒/],['🥤',/可乐|汽水|饮料|果汁/],['🍞',/面包|吐司/],['🍚',/米饭/],['🥫',/酱|罐头/]];
+const foodE=n=>FOOD.find(f=>f[1].test(n))?.[0]||'',cold=x=>!x.place||/冰|冷|冻/.test(x.place),foods=()=>S.things.filter(x=>x.cat==='食品').sort((a,b)=>(a.exp||'9')<(b.exp||'9')?-1:1);
+const foodPic=x=>pics(x)[0]?img(pics(x)[0],1):foodE(x.name)||`<em>${h([...x.name][0]||'')}</em>`,expS=e=>{const n=diff(e);return n<0?'过期了':n===0?'今天到期':n===1?'明天到期':n<31?`还有 ${n} 天`:''};
+const shelf_=(L,k,min)=>{const n=Math.max(min,Math.ceil(L.length/4))*4;return`<div class="frs ${k}">${Array.from({length:n},(_,i)=>{const x=L[i];return x?`<button data-a="food" data-id="${h(x.id)}"><i>${foodPic(x)}</i><b>${h(x.name)}</b>${x.exp&&expS(x.exp)?`<small class="${diff(x.exp)<=3?'hot':''}">${expS(x.exp)}</small>`:''}</button>`:'<span></span>'}).join('')}</div>`};
 TITLE.fridge='冰箱';IC.fridge='<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 10h12M9 6v2M9 13v3"/>';
-P.fridge=()=>{const L=S.things.filter(x=>x.cat==='食品').sort((a,b)=>(a.exp||'9')<(b.exp||'9')?-1:1);return`${ul(L.map(x=>li('things',x,'',h(x.place||''),thumb(x)+(x.exp?tag(diff(x.exp),3):''))))||none('冰箱里还没记东西。')}${btn('fridgeadd','放进冰箱','','btn wide')}`};
-A.fridgeadd=()=>sheet('things',null,{cat:'食品',place:'冰箱'});
+P.fridge=()=>{const L=foods(),I=L.filter(cold),fz=x=>/冻/.test(x.place||''),O=L.filter(x=>!cold(x)),have=new Set(I.map(x=>x.name)),C_=[...new Set([...S.shop.filter(x=>x.done&&foodE(x.name)&&!/猫|洗|纸/.test(x.name)).slice(0,5).map(x=>x.name),'鸡蛋','牛奶','酸奶','水果','青菜','肉','剩菜','饮料'])].filter(n=>!have.has(n)).slice(0,9);
+return`<section class="fr">${shelf_(I.filter(x=>!fz(x)),'',2)}${I.some(fz)?'<p>冷冻</p>'+shelf_(I.filter(fz),'fz',1):''}</section>
+<h2 class="s">放进去</h2><div class="opts">${C_.map(n=>`<button class="chip" data-a="foodin" data-v="${h(n)}">${foodE(n)} ${h(n)}</button>`).join('')}<button class="chip" data-a="fridgeadd">别的</button></div>
+${stuck()}${O.length?`<h2 class="s">没放冰箱的</h2>${ul(O.map(x=>li('things',x,'',h(x.place),thumb(x)+(x.exp?tag(diff(x.exp),3):''))))}`:''}`};
+const foodDlg=x=>dlg(`<div class="pad"><h2 id="dt">${foodE(x.name)} ${h(x.name)}</h2><p class="dim">${x.d?agoS(x.d)+'放进去的':''}${x.exp?`${x.d?'，':''}${md(x.exp)}到期`:''}</p><p class="lab">还能放多久</p><div class="opts">${[['3 天',3],['一周',7],['两周',14],['一个月',30]].map(([t,n])=>`<button class="chip ${x.exp===plus(today(),n)?'on':''}" data-a="foodexp" data-id="${h(x.id)}" data-v="${n}">${t}</button>`).join('')}</div><div class="row">${btn('foodout','吃完了',D_({id:x.id}),'btn')}${btn('foodout','吃完再买',D_({id:x.id,v:1}),'btn alt')}</div>${btn('sheetany','改一改',D_({c:'things',id:x.id}),'link')}</div>`);
+Object.assign(A,{fridgeadd(){sheet('things',null,{cat:'食品',place:'冰箱'})},
+foodin(b){const n=b.dataset.v;act('放进去了',()=>S.things.unshift({id:uid(),done:false,by:me,d:today(),t:clock(),name:n,place:'冰箱',cat:'食品',exp:'',photos:[]}))},
+food(b){const x=one('things',b.dataset.id);if(x){open=null;foodDlg(x)}},
+foodexp(b){const x=one('things',b.dataset.id);act2('记下啦',()=>x.exp=plus(today(),+b.dataset.v))},
+foodout(b){const x=one('things',b.dataset.id),again=b.dataset.v;act2(again?'放进“要买的”了':x.name+'吃完了',()=>{S.things=S.things.filter(y=>y!==x);if(again)toShop([x.name])})}});
 
-// ---------- 生活小妙招：一次一条，只写有把握的 ----------
-const TIPS={kitchen:['剩菜别在外面放超过两个小时，凉一凉就收进冰箱。','冰箱冷藏室调到 4 度左右，冷冻室零下 18 度。','切生肉和切熟食的砧板、刀分开用。','冻肉提前一晚放到冷藏室慢慢化，比放在台面上放心。','洋葱先在冰箱里放半小时再切，没那么辣眼睛。','砧板洗完立起来晾干，不容易发霉。','炒菜油锅起火，先关火，再盖上锅盖，千万别泼水。'],
-bath:['洁厕灵和 84 消毒液绝对不能一起用，会冒出有毒的氯气。','用消毒液的时候开着窗，用完把手冲干净。','花洒出水变小，把喷头放在白醋里泡一会儿再刷。别和 84 一起用。','洗完澡把门窗开一会儿，墙角不容易发霉。','毛巾挂开晾干再用，别叠着捂在一起。'],
-bedroom:['起床先把被子掀开晾一会儿，散散潮气再叠。','枕套、床单一两周换洗一次。','午睡二三十分钟就好，睡太久反而更困。','睡前把灯调暗，手机放远一点，容易睡着。'],
-attic:['箱子外面贴一张纸，写上里面装了什么。','换季的衣服洗净、彻底晾干了再收。','长期不用的遥控器、玩具，把电池取出来，免得漏液。','药箱半年翻一次，过期的别再吃。','重的东西放下面，轻的放上面。'],
-study:['说明书、保修卡拍张照存着，要用的时候好找。','看屏幕二十来分钟，抬头看看远处，眼睛歇一歇。','插线板别一个接一个地串，大功率的电器直接插墙上。'],
-living:['擦电视屏幕用干的软布，别直接往上喷水。','开窗通风一天两三次，一次一刻钟左右。','绿植浇水前先摸摸土，表面干了再浇。'],
-guest:['客人来之前，把客房的被子拿出来晒一晒。','给客人的水杯和毛巾提前备好，省得临时翻找。','问一声客人有没有忌口，记在这位亲友的那一页里。'],
+// ---------- 客厅里的健身：点一下就记好，没有目标，也不数天数 ----------
+const SPORT=['走路','跑步','瑜伽','力量','骑车','游泳','跳操','打球','拉伸','爬山'];
+const sportSay=x=>x.k+(+x.min>0?`，${x.min} 分钟`:'');
+Object.assign(F,{sport:['运动',[['k','做了什么'],WHO,DAY,['min','多少分钟','','number',1],['say','写一句','','text',1]]]});
+Object.assign(ADD,{sport:'哪天动的？'});TITLE.sportlog='健身记录';
+let spId='';
+const sportBox=()=>{const t=today(),old=S.sport.filter(x=>x.d<t),K=byUse([...new Set([...SPORT,...S.sport.map(x=>x.k)])],old.slice(0,200).map(x=>x.k)).slice(0,16),mine=S.sport.filter(x=>x.d===t&&(x.who===me||x.who==='ab')),x=mine.find(y=>y.id===spId)||mine[0],R=byD(S.sport.filter(y=>y!==x&&y.d<=t)).slice(0,4);
+return`<section class="box k3"><h2>健身</h2><div class="opts">${K.map(k=>{const y=mine.find(z=>z.k===k);return`<button class="chip ${y?'on':''}" data-a="${y?'sportsee':'sport'}" data-v="${h(y?y.id:k)}" aria-pressed="${!!y}">${h(k)}</button>`}).join('')}<button class="chip" data-a="sportnew">＋ 别的</button></div>
+${x?`<div class="spx"><p class="said">今天${h(sportSay(x))}${x.who==='ab'?'，两个人一起':''}</p>${x.say?`<p>${h(x.say)}</p>`:''}<div class="opts">${[20,30,45,60].map(n=>`<button class="chip ${+x.min===n?'on':''}" data-a="sportmin" data-id="${h(x.id)}" data-v="${n}" aria-pressed="${+x.min===n}">${n} 分钟</button>`).join('')}<button class="chip ${x.who==='ab'?'on':''}" data-a="sportab" data-id="${h(x.id)}" aria-pressed="${x.who==='ab'}">和${h(N[other()])}一起</button></div>${btn('edit',x.say?'改一改':'写一句',D_({c:'sport',id:x.id}),'link')}</div>`:''}
+${R.map(y=>`<p><b>${h(nm(y.who))}</b>${agoS(y.d)}${h(sportSay(y))}</p>`).join('')}<div class="row two2">${btn('late','前几天的，补上','data-c="sport"','link')}${S.sport.length?btn('go','以前的','data-v="sportlog"','link'):''}</div></section>`};
+P.sportlog=()=>`${ul(byD(S.sport).slice(0,more).map(x=>li('sport',x,'',h([nm(x.who),x.say].filter(Boolean).join('，')),`<span class="tag">${dayS(x.d)}</span>`,sportSay(x))))}${older(S.sport.length)}${btn('late','补上一次',D_({c:'sport'}),'btn alt wide')}`;
+const sportNow=k=>act('记下啦',()=>{S.sport.unshift({id:uid(),by:me,who:me,k,d:today(),t:clock(),min:'',say:''});spId=S.sport[0].id});
+document.addEventListener('submit',e=>{if(e.target.id!=='spf')return;e.preventDefault();e.stopImmediatePropagation();const k=$('spn').value.trim();if(!k)return;close();sportNow(k)},true);
+Object.assign(A,{sport(b){sportNow(b.dataset.v)},sportsee(b){spId=b.dataset.v;render()},
+sportnew(){dlg(`<form id="spf"><h2 id="dt">做了什么？</h2><input id="spn" maxlength="10" required autocomplete="off" aria-label="做了什么" placeholder="比如 跳绳"><button class="btn">记下</button></form>`);$('spn').focus({preventScroll:true})},
+sportmin(b){const x=one('sport',b.dataset.id),n=+b.dataset.v;act('记下啦',()=>x.min=+x.min===n?'':n)},
+sportab(b){const x=one('sport',b.dataset.id);act('记下啦',()=>x.who=x.who==='ab'?me:'ab')}});
+
+// ---------- 生活小妙招：厨房和猫的房间各有一些，一次一条，只写有把握的 ----------
+const TIPS={kitchen:['剩菜别在外面放超过两个小时，凉一凉就收进冰箱。','切生肉和切熟食的砧板、刀分开用。','冻肉提前一晚放到冷藏室慢慢化，比放在台面上放心。','洋葱先在冰箱里放半小时再切，没那么辣眼睛。','砧板洗完立起来晾干，不容易发霉。','炒菜油锅起火，先关火，再盖上锅盖，千万别泼水。'],
 catroom:['洋葱、大葱、大蒜、韭菜，生的熟的都不能给猫吃。','巧克力、葡萄、葡萄干对猫有毒，收好别放桌上。','家里别摆百合，花、叶子、花粉和瓶里的水都会让猫中毒。','很多成年猫喝牛奶会拉肚子，喝清水就好。','给狗用的驱虫药别给猫用，有的成分对猫有毒。','猫砂盆的数量，按猫的只数再加一个最好。','水碗离猫粮和猫砂盆远一点，猫更愿意喝水。']};
 const tipHtml=k=>{const L=TIPS[k];return`<button class="tipc" data-a="tipnext"><i>💡</i><span>${L[(dayNo(today())+tipN)%L.length]}</span></button>`};
 for(const k in TIPS){const f=P[k];P[k]=()=>f()+tipHtml(k)}

@@ -25,11 +25,11 @@ bench:{d:[0,.24,.07],t:[.5,.28,.86,1.3],s:[[.27,.7,.045,.15,1]],p:'star'},
 't-tired':{s:[[.03,.42,.04,.1,1.2]],p:'dust'},
 't-fire':{b:[.47,0],t:[.5,.78,1,1],s:[[.95,.82,.05,.09,1.3]],p:'ember'}};
 const scene=(k,cls='')=>{const b=scB(k),f=scF(k);return b?`<span class="scene ${cls}">${img(b,0,'')}${f?img(f,0,''):''}<canvas data-fx="${k}" aria-hidden="true"></canvas>${FXP[SCN[k]?.p]?.hint&&DRESS()&&!calm()?`<i class="schint">${FXP[SCN[k].p].hint}</i>`:''}</span>`:''};
-// 今天放哪一张：先看好日子，再看天气，再看钟点和季节；两台手机一样
-const sceneNow=()=>{const d=dressDay(),x=hourNow(),D=dates(d),q=seasonOf(d),n=dayNo(d),f=FESTS[festOf(d)],pick=L=>{const a=L.filter(scB);return a[n%a.length]};
-const by=D.some(e=>/领证|结婚|婚礼/.test(e.name))?['wed']:f?.fire||D.some(e=>/生日|相识|在一起/.test(e.name))?['t-fire']:['a','b'].some(w=>felt(today(),w).some(m=>/雨/.test(m?.wx||'')))?['rain']:x>=20||x<5?['bench']:x>=11&&x<13?['cook']:x>=17?q==='winter'?['hands','ice']:['yukata','lake','hands','ice']:{winter:['scarf','desk'],spring:['sakura','red','hill'],summer:['train','sea','hill'],autumn:['hill','desk','red']}[q];
-return pick(by)||pick(['scarf','desk','hill'])||''};
-const sceneCard=()=>{const k=sceneNow();return k?`<div class="scard">${scene(k,k[1]==='-'?'tall':'')}</div>`:''};
+// 大日子全屏放一张：元旦是烟花，领证和婚礼的纪念日是婚纱。当天第一次打开放一次，点一下就关
+const bigOf=d=>{const w=dates(d).find(x=>/领证|结婚|婚礼/.test(x.name)&&yearsAt(x,d)>0);return w?['t-kiss',yearN(w,d)]:d.slice(5)==='01-01'?['t-fire','新年快乐']:null};
+const bigDay=()=>{const d=dressDay(),b=bigOf(d);if(!b||!scB(b[0])||!DRESS()||ls.get('our-home-party')===d)return false;ls.set('our-home-party',d);
+const e=document.createElement('button');e.className='big0';e.setAttribute('aria-label',b[1]+'，点一下关上');e.innerHTML=`${scene(b[0],'tall')}<p>${h(b[1])}</p>`;e.querySelector('.schint')?.remove();const end=()=>{if(playing!==e)return;playing=null;e.animate([{opacity:1},{opacity:0}],{duration:DUR(),fill:'forwards'}).finished.finally(()=>{e.remove();arrive()})};
+e.end=e.onclick=end;playing=e;document.body.append(e);hydrate();scRun();e.animate([{opacity:0},{opacity:1}],{duration:DUR()});return true};
 // 戳一下用的：同一下在两台手机上是同一张
 const pokeScene=(k,t)=>{const L=(k==='hug'?seasonOf(dressDay())==='winter'?['t-hug2','t-hug']:['t-hug']:k==='kiss'?['t-kiss']:['t-tired']).filter(scB);return L.length?L[Math.floor((t||0)/1000)%L.length]:''};
 

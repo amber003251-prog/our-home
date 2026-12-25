@@ -32,7 +32,7 @@ e.innerHTML=`<button class="ax" data-a="pkend" aria-label="关上">${CROSS}</but
 document.body.append(e);hydrate();playing=e;scRun();e.animate([{opacity:0},{opacity:1}],{duration:DUR()});const end=()=>{if(playing===e)playing=null;if(e.isConnected)e.animate([{opacity:1},{opacity:0}],{duration:DUR(),fill:'forwards'}).finished.finally(()=>e.remove())};e.end=end;playing.stay=()=>{};
 if(k!=='tired')setTimeout(()=>{if(!e.isConnected)return;for(let i=0;i<9&&DRESS()&&!calm();i++){const s=document.createElement('span');s.className='hfly';s.textContent='❤️';s.style.cssText=`left:50%;top:46%;font-size:${15+i*2}px`;e.append(s);s.animate([{transform:'translate(-50%,0) scale(.3)',opacity:0},{opacity:.9,offset:.2},{transform:`translate(${(i-4)*30}px,${-90-(i%3)*44}px) scale(1.1)`,opacity:0}],{duration:1700+i*130,easing:'ease-out'}).finished.finally(()=>s.remove())}},700);
 if(!got){let z=setTimeout(end,4800);e.stay=()=>{clearTimeout(z);z=setTimeout(end,9000)};if(!sc)e.onclick=end}};
-const arrive=()=>{const w=other(),p=pokeOf(w);if(!p||document.hidden||playing||$('dlg').open||view!=='home'||(ls.get('our-home-pk')||0)>=p.t)return;ls.set('our-home-pk',p.t);play(w,p.k,true)};
+const arrive=()=>{const w=other(),p=pokeOf(w);if(!p||document.hidden||playing||writing||drop||$('dlg').open||view!=='home'||(ls.get('our-home-pk')||0)>=p.t)return;ls.set('our-home-pk',p.t);play(w,p.k,true)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(arrive,500)});
 
 // ---------- 别墅：天黑换夜景，亮着灯的房间叠上去 ----------
@@ -48,7 +48,7 @@ return`<div class="house ${n?'night':''} ${DRESS()?'':'still'}"><img class="pic0
 
 // ---------- 走进房间：灯、窗帘、电视、冰箱都能点 ----------
 const HOT={bedroom:{lamp:[43,2,14,16],win:[77,16,21,60],bed:[31,42,36,56]},living:{lamp:[12,28,16,44],tv:[29.5,17,35.4,24]},kitchen:{lamp:[22,2,34,28],fridge:[64,20,27,68]},bath:{lamp:[42,1,20,17],tub:[50,72,45,24]},study:{lamp:[45,1,22,14],pic:[66,20,28,24]},guest:{lamp:[42,1,20,14],pic:[23,20,26,26]},catroom:{lamp:[42,1,20,14]},attic:{lamp:[8,28,84,20]}};
-const HOTN={lamp:'开灯关灯',win:'窗户',bed:'床',tv:'电视',fridge:'打开冰箱',tub:'泡泡',pic:'墙上的画'};
+const HOTN={lamp:'开灯关灯',win:'窗户',bed:'床',tv:'电视',fridge:'打开冰箱',tub:'泡个澡',pic:'墙上的画'};
 let curtain=false,tvOn=false,tvN=0,fridgeOpen=false;
 const foggy=()=>seasonOf(dressDay())==='winter'||['a','b'].some(w=>felt(today(),w).some(m=>/雨|雪/.test(m?.wx||'')));
 const fogOf=()=>{const f=S.set.fog;return f&&f.d===today()&&Array.isArray(f.p)?f:null};
@@ -58,7 +58,7 @@ const stage=k=>{const n=isNight(),l=isLate(),bed=k==='bedroom',c=catAt(),off=lam
 return`<div class="stage ${k} ${off?sl?'glow':n?'dark':'shade':''} ${DRESS()?'':'still'}" data-room="${k}"><img class="rp" src="${art(src)}.jpg" alt="" decoding="async">
 ${k==='living'?`<span class="ours ${pk?'on':''}" style="left:${FRAME[0]}%;top:${FRAME[1]}%;width:${FRAME[2]}%;height:${FRAME[3]}%">${pk?img(pk,0,'墙上的照片'):wallArt()}</span><img class="chn" src="${art('chand.webp')}" alt="">`:''}
 ${f?`<span class="fog">${fogOf()?fogSvg(fogOf()):''}</span>`:''}
-${Object.entries(HOT[k]||{}).map(([a,r])=>`<button class="spt ${a}" data-a="hot" data-v="${a}" data-k_="${k}" aria-label="${HOTN[a]}" style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%"></button>`).join('')}
+${Object.entries(HOT[k]||{}).map(([a,r])=>`<button class="spt ${a}" data-a="hot" data-v="${a}" data-k_="${k}" aria-label="${HOTN[a]}" style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%">${a==='tub'?'<em>泡个澡</em>':''}</button>`).join('')}
 ${sl?`<button class="spt nap" data-a="napcat" aria-label="${h(N.p)}睡着了" style="left:38%;top:40%;width:11%;height:18%"></button><span class="zz">z<i>z</i><b>z</b></span>`:c===k?catEl(PERCH[k][2],`left:${PERCH[k][0]*100}%;top:${PERCH[k][1]*100}%`):''}</div>`};
 const pic=k=>k==='hall'?`<div class="stage hall"><img class="rp" src="${art((isNight()?'night-':'day-')+'hall')}.jpg" alt=""></div>`:stage(k);
 setInterval(()=>{if(!tvOn||document.hidden||view!=='living'||$('dlg').open)return;const T=tvPics();if(T.length<2)return;tvN++;const e=document.querySelector('.stage .ours');if(!e)return;e.innerHTML=img(T[tvN%T.length],0,'墙上的照片');hydrate();if(!calm())e.animate([{opacity:.2},{opacity:1}],{duration:600})},4000);
@@ -82,23 +82,21 @@ poke(){const o=other();open=null;dlg(`<div class="pad"><h2 id="dt">戳一下${h(
 pk(b){const k=b.dataset.v;S.set['pk-'+me]={k,t:Date.now()};save();if(!$('dlg').open){render();return play(me,k)}$('dlg').addEventListener('close',()=>{render();play(me,k)},{once:true});close()},
 pkback(b){const k=b.dataset.v;playing?.end();S.set['pk-'+me]={k,t:Date.now()};save();render();setTimeout(()=>play(me,k),DUR())},
 pkend(){playing?.end()},replay(){play(other(),pokeOf(other()).k,true)},
-hot(b){const v=b.dataset.v,k=b.dataset.k_,st_=b.closest('.stage');
+hot(b){const v=b.dataset.v,k=b.dataset.k_;
 if(v==='lamp'){const L=lampsOff(),off=L.includes(k)?L.filter(x=>x!==k):[...L,k];ls.set('our-home-lamps',{d:today(),off});render()}
 else if(v==='win')foggy()&&!curtain?fogDlg():(curtain=!curtain,render());
 else if(v==='bed')isLate()?A.poke():murmur(b,'被窝已经暖好了');
-else if(v==='tv'){if(!tvPics().length)return murmur(b,'放几张照片进来，这里就会播');tvOn=!tvOn;render()}
-else if(v==='fridge'){fridgeOpen=true;render();setTimeout(fridgeDlg,calm()?1:650)}
-else if(v==='tub'&&!calm()){for(let i=0;i<14;i++){const s=document.createElement('span');s.className='bub0';s.style.cssText=`left:${52+Math.random()*38}%;top:${74+Math.random()*6}%;--z:${8+Math.random()*16}px`;st_.append(s);s.animate([{transform:'translate(-50%,0) scale(.3)',opacity:0},{opacity:.95,offset:.15},{transform:`translate(${Math.random()*50-25}px,${-70-Math.random()*110}px) scale(1)`,opacity:0}],{duration:1600+Math.random()*1500,delay:Math.random()*500,easing:'ease-out',fill:'backwards'}).finished.finally(()=>s.remove())}}
+else if(v==='tv'){if(!tvPics().length)return murmur(b,'还没有照片可以放');tvOn=!tvOn;render()}
+else if(v==='fridge'){fridgeOpen=true;render();setTimeout(()=>{fridgeOpen=false;if(view==='kitchen')enter('fridge')},calm()?1:650)}
+else if(v==='tub'){washed('洗澡')?toast('今天泡过啦'):washNow('洗澡');const st_=document.querySelector('#room .stage');for(let i=0;i<14&&!calm();i++){const s=document.createElement('span');s.className='bub0';s.style.cssText=`left:${52+Math.random()*38}%;top:${74+Math.random()*6}%;--z:${8+Math.random()*16}px`;st_.append(s);s.animate([{transform:'translate(-50%,0) scale(.3)',opacity:0},{opacity:.95,offset:.15},{transform:`translate(${Math.random()*50-25}px,${-70-Math.random()*110}px) scale(1)`,opacity:0}],{duration:1600+Math.random()*1500,delay:Math.random()*500,easing:'ease-out',fill:'backwards'}).finished.finally(()=>s.remove())}}
 else if(v==='pic')A.art()},
 fognew(){fogP=[];fogPaint()},fogok(){S.set.fog={d:today(),by:me,p:fogP};if(!fogP.length)delete S.set.fog;save();close();render()},
 fogcur(){curtain=true;close();render()},
-sticky(b){const t=b.dataset.v;S.notes.unshift({id:uid(),by:me,d:today(),t:clock(),text:t});save();fridgeDlg();toast('贴上了')},
-fridgein(){fridgeOpen=false;enter('fridge')}});
+sticky(b){const t=b.dataset.v;act('贴上了',()=>S.notes.unshift({id:uid(),by:me,d:today(),t:clock(),text:t}))}});
 
 // ---------- 冰箱门上的纸条：和悄悄话是同一份 ----------
 const STICK=['给你留了好吃的','牛奶喝完啦','今天早点睡','想你啦'];
-const fridgeDlg=()=>{if(view!=='kitchen')return;open=null;const L=S.notes.slice(0,4);dlg(`<div class="pad"><h2 id="dt">冰箱</h2>${L.length?`<div class="stk">${L.map(n=>`<p><span>${h((n.text||'').slice(0,60))}</span><small>${h(N[n.by]||'')} ${md(n.d)}</small></p>`).join('')}</div>`:''}<p class="lab">贴一张</p><div class="opts">${STICK.map(t=>`<button class="chip" data-a="sticky" data-v="${t}">${t}</button>`).join('')}<button class="chip" data-a="add" data-c="notes">自己写</button></div>${btn('fridgein','看看冰箱里有什么','','btn alt wide')}</div>`)};
-$('dlg').addEventListener('close',()=>{if(fridgeOpen){fridgeOpen=false;render()}});
+const stuck=()=>{const L=S.notes.slice(0,4);return`<h2 class="s">门上的纸条</h2>${L.length?`<div class="stk">${L.map(n=>`<p><span>${h((n.text||'').slice(0,60))}</span><small>${h(N[n.by]||'')} ${md(n.d)}</small></p>`).join('')}</div>`:''}<div class="opts">${STICK.map(t=>`<button class="chip" data-a="sticky" data-v="${t}">${t}</button>`).join('')}<button class="chip" data-a="add" data-c="notes">自己写</button></div>`};
 
 // ---------- 起雾的窗户：手指划过的地方变清楚，当天两个人都看得到 ----------
 let fogP=[];

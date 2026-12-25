@@ -74,15 +74,15 @@ return`<div class="when"><p>选了 ${SEL.size} 张，是哪天拍的？</p><div 
 Object.assign(TITLE,{pics:'照片',imp:'放老照片进来'});
 Object.assign(P,{
 pics(){return timeBar(true)+timeline(false)},
-imp(){const L=IMP.L,n=L.filter(x=>x.d).length,m=L.length-n;if(!L.length)return`${impBusy?`<p class="none">${impBusy}</p>`:`<p class="said">从相册里挑几十张，以后每天打开都会先看到一张。</p><p class="dim" style="margin-top:8px">照片里存着拍摄日期的，会先帮你填上，你看一眼对不对。没有的自己填，只记得年份或月份也行。</p>${impMsg?`<p class="hot" style="margin-top:10px">${h(impMsg)}</p>`:''}${btn('impick','从相册里挑','','btn wide')}`}`;
+imp(){const L=IMP.L,n=L.filter(x=>x.d).length,m=L.length-n;if(!L.length)return`${impBusy?`<p class="none">${impBusy}</p>`:`<p class="said">从相册里挑一些，每天打开会先看到一张。</p><p class="dim" style="margin-top:8px">有拍摄日期的会先填好。不记得哪天，只填年份也行。</p>${impMsg?`<p class="hot" style="margin-top:10px">${h(impMsg)}</p>`:''}${btn('impick','从相册里挑','','btn wide')}`}`;
 return`<div class="row between"><span>这些照片拍的是</span><div class="toggle">${[[1,N.p],[0,'我们']].map(([v,t])=>btn('impcat',h(t),`data-v="${v}" aria-pressed="${IMP.cat===!!v}"`,'')).join('')}</div></div>
-<p class="dim" style="margin:12px 0 10px">${impBusy||`点照片选中，再定日子，可以几张一起。${m?`还有 ${m} 张没写日子。`:'日子都有了，看一眼对不对。'}`}${impMsg?'<br>'+h(impMsg):''}</p>
+<p class="dim" style="margin:12px 0 10px">${impBusy||`点几张照片，一起定日子。${m?`还有 ${m} 张没写日子。`:'日子都有了，看一眼对不对。'}`}${impMsg?'<br>'+h(impMsg):''}</p>
 <div class="chips" style="margin-top:0">${btn('impall',SEL.size===L.length?'都不选':'全选','','')}${m&&n?btn('impnone','选没写日子的','',''):''}${impBusy?'':btn('impick','再挑一些','','')}</div>
 <div class="album pick">${L.map(x=>{const w=impOdd(x);return`<button data-a="impsel" data-v="${x.k}" aria-pressed="${SEL.has(x.k)}">${img(x.k,1,'照片')}<small class="${x.d&&!w?'':'q'}">${x.d?w||(x.dp?dsay(x):`${x.d.slice(0,4)}.${+x.d.slice(5,7)}.${+x.d.slice(8)}`):'哪天的？'}</small></button>`}).join('')}</div>
 <div class="impbar">${SEL.size?impDate():n&&!impBusy?btn('impok',m?`先放写好日子的 ${n} 张`:`日子都对，放进去 ${n} 张`,'','btn wide'):''}</div>`}});
 const impSet=(d,dp)=>{for(const x of IMP.L)if(SEL.has(x.k)){x.d=d;x.dp=dp;x.got=false}SEL=new Set();impKeep();render()};
 Object.assign(A,{
-say1(b){const{c,id}=b.dataset,x=one(c,id);if(!x)return;open=null;dlg(`<form id="say1f" ${D_({c,id})}><h2 id="dt">给这张照片写一句</h2><div class="prev">${img(pics(x)[0],0,'照片')}</div><textarea id="f-say1" rows="2" maxlength="200" aria-label="写一句" placeholder="比如：今天又霸占了我的枕头" required></textarea><button class="btn">写上去</button></form>`)},
+say1(b){const{c,id}=b.dataset,x=one(c,id);if(!x)return;open=null;dlg(`<form id="say1f" ${D_({c,id})}><h2 id="dt">给这张照片写一句</h2><div class="prev">${img(pics(x)[0],0,'照片')}</div><textarea id="f-say1" rows="2" maxlength="200" aria-label="写一句" placeholder="写一句" required></textarea><button class="btn">写上去</button></form>`)},
 another(){turnN++;render();document.querySelector('.mem').animate([{opacity:.3},{opacity:1}],{duration:DUR(),easing:EASE})},
 shoot(b){const i=$('shot');i.dataset.id=b.dataset.id||'';i.value='';i.click()},reshoot(){const i=$('shot');i.dataset.id=SH?.id||'';i.value='';i.click()},
 like(b){const k=likeKey(b.dataset.id,me);if(S.set[k])delete S.set[k];else S.set[k]=today();save();render();document.querySelectorAll(`.hrt[data-id="${CSS.escape(b.dataset.id)}"]`).forEach(e=>{const on=!!S.set[k];e.classList.toggle('on',on);e.setAttribute('aria-pressed',on);if(on)hearts(e);if(on)e.animate([{transform:'scale(.7)'},{transform:'scale(1.25)',offset:.5},{transform:'none'}],{duration:DUR(),easing:EASE})})},
@@ -114,11 +114,11 @@ W=S.wishes.filter(w=>w.done&&inM(w.on)).map(w=>w.name),end=ymd(new Date(+m.slice
 return{I,rows:ROWS[I.length],q:evenly(T,5),used,ev:[...D_y,...(W.length?['一起做到了：'+W.slice(0,4).join('、')]:[]),...(a?[`${N.p}${a.replace(/^(?=\d)/,' ')}`]:[])]}};
 const mTitle=m=>`${m.slice(0,4)}年${+m.slice(5)}月`;
 TITLE.mpage='每月相册';
-P.mpage=()=>{const K=Object.keys(mCount()).sort();if(!K.length)return none('有照片以后，每个月会自动做成一本小相册。')+btn('imp','放老照片进来','','btn wide');if(!K.includes(MP))MP=K.at(-1);const i=K.indexOf(MP),g=mPage(MP);let n=0;
+P.mpage=()=>{const K=Object.keys(mCount()).sort();if(!K.length)return none('还没有照片。')+btn('imp','放老照片进来','','btn wide');if(!K.includes(MP))MP=K.at(-1);const i=K.indexOf(MP),g=mPage(MP);let n=0;
 return`<div class="step">${btn('mstep','‹',`data-v="${K[i-1]||''}" aria-label="往前" ${i?'':'disabled'}`,'')}<b>${mTitle(MP)}</b>${btn('mstep','›',`data-v="${K[i+1]||''}" aria-label="往后" ${i<K.length-1?'':'disabled'}`,'')}</div>
 <div class="sheet">${g.rows.map(c=>`<div class="r${c}">${g.I.slice(n,n+=c).map(y=>`<button data-a="see" ${D_({c:y.c,id:y.x.id})}>${img(pics(y.x)[0],0,'照片')}</button>`).join('')}</div>`).join('')}
 ${g.q.map(x=>`<blockquote><p>${h(x.text)}</p><small>${h(nm(x.by))}，${+x.d.slice(8)}日</small></blockquote>`).join('')}${g.ev.length?`<p class="ev">${g.ev.map(h).join('<br>')}</p>`:''}</div>
-${MP===today().slice(0,7)?'<p class="dim" style="text-align:center;margin-top:12px">这个月还没过完，会接着往里添。</p>':''}${btn('mimg','存成一张图','','btn wide')}`};
+${btn('mimg','存成一张图','','btn wide')}`};
 // 画成一张长图，好存进相册或者发给对方
 const mDraw=async m=>{const g=mPage(m),W=1080,G=14,PD=54,F_='-apple-system,"PingFang SC","Noto Sans SC",sans-serif',c=document.createElement('canvas'),x=c.getContext('2d');
 const wrap=(t,w)=>t.split('\n').flatMap(s=>{const o=[];let l='';for(const ch of s){if(x.measureText(l+ch).width>w&&l){o.push(l);l=''}l+=ch}return[...o,l]});
@@ -133,4 +133,4 @@ Object.assign(A,{tlcat(b){tlCat=!!b.dataset.v;tlYear='';more=60;render()},mopen(
 async mimg(b){const m=MP;b.disabled=true;b.textContent='正在拼…';try{const{b:f,miss}=await mDraw(m);zipFile=new File([f],`我们家-${mTitle(m)}.jpg`,{type:'image/jpeg'});if(view==='mpage'&&MP===m){open=null;const u=URL.createObjectURL(f);dlg(`<div class="view"><div class="big1"><img src="${u}" alt="${mTitle(m)}的一页"></div>${miss?`<p class="hot">有 ${miss} 张照片还没传过来，过一会儿再存更完整。</p>`:''}<div class="row">${btn('savezip','存到手机','','btn')}</div></div>`)}}catch(e){toast('没拼成，再试一次')}if(b.isConnected){b.disabled=false;b.textContent='存成一张图'}}});
 document.addEventListener('change',e=>{if(e.target.id==='tly'){tlYear=e.target.value;more=60;render()}});
 impLoad();
-boot().then(()=>setTimeout(party,600));
+boot().then(()=>{setTimeout(party,600);for(const t of[1500,4500])setTimeout(arrive,t)});
