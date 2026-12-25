@@ -1,5 +1,5 @@
 'use strict';
-// ---------- 客厅的画：作者都去世一百年以上，已属公有领域 ----------
+// ---------- 书房和客房墙上的画，点开能一幅幅看：作者都去世一百年以上，已属公有领域 ----------
 const ART=[['starry','星月夜','梵高，1889 年','在圣雷米疗养院时画的。窗外的夜空被他画得转了起来，山下的小镇安安静静。原作在纽约现代艺术博物馆。'],
 ['lilies','睡莲','莫奈，晚年作品','莫奈晚年一直在画自家花园的池塘，同一池睡莲画了两百多幅，每一幅光线都不一样。'],
 ['pearl','戴珍珠耳环的少女','维米尔，约 1665 年','她像是刚听见有人叫自己，回过头来。没人知道她是谁。原作在荷兰海牙的莫瑞泰斯皇家美术馆。'],
@@ -14,9 +14,9 @@ const ART=[['starry','星月夜','梵高，1889 年','在圣雷米疗养院时�
 ['mona','蒙娜丽莎','达·芬奇，约 1503 年开始画','那个说不清的微笑，他改了很多年。原作在巴黎卢浮宫。']];
 let artN=0,tipN=0;
 const artNow=()=>ART[(dayNo(today())+artN)%ART.length];
-P.living=()=>{const[k,n,by]=artNow();return`<div class="wall"><button class="paint" data-a="art" aria-label="看大图"><img src="art/${k}.jpg" alt="${n}"></button><p><b>${n}</b>${by}</p>${btn('artnext','换一幅')}</div><div class="lines one">${go_('wishes','','一起做的事','')}</div>`};
-Object.assign(A,{artnext(){artN++;render();const e=document.querySelector('.paint img');e.animate([{opacity:0},{opacity:1}],{duration:DUR(),easing:EASE})},
-art(){const[k,n,by,t]=artNow();open=null;dlg(`<div class="view"><div class="big1"><img src="art/${k}.jpg" alt="${n}"></div><h2 id="dt">${n}</h2><p class="dim">${by}</p><p style="text-align:left">${t}</p></div>`)}});
+P.living=()=>`${pic('living')}<div class="lines one">${go_('wishes','','一起做的事','')}</div>`;
+Object.assign(A,{artnext(){artN++;A.art()},
+art(){const[k,n,by,t]=artNow();open=null;dlg(`<div class="view"><div class="big1"><img src="art/${k}.jpg" alt="${n}"></div><h2 id="dt">${n}</h2><p class="dim">${by}</p><p style="text-align:left">${t}</p>${btn('artnext','换一幅','','link')}</div>`)}});
 
 // ---------- 书房的小书架 ----------
 // [书名, 年份, 说的是什么, 改编, 书脊颜色, 高度]
@@ -34,7 +34,7 @@ const BOOKS=[['塔铺','1987','一群复读生挤在乡镇中学里准备高考�
 ['咸的玩笑','2025','老师杜太白接连遇上变故，先去主持红白事，又到街头摆摊。','','#2f6c86',82]];
 const LINES=[['日子是过以后，不是过从前。','一句顶一万句'],['世上的人遍地都是，说得着的人千里难寻。','一句顶一万句'],['世上有许多玩笑，注定要流着泪开完。','咸的玩笑']];
 const baseStudy=P.study;
-P.study=()=>{const[q,b]=LINES[dayNo(today())%LINES.length];return`<div class="shelf"><div class="spines">${BOOKS.map(([n,,,,c,z],i)=>`<button data-a="book" data-v="${i}" style="--c:${c};height:${z}%" aria-label="${n}"><span>${[...n].map(x=>`<i>${x}</i>`).join('')}</span></button>`).join('')}</div></div><div class="slip"><p>${q}</p><small>刘震云《${b}》</small></div>`+baseStudy().replace(/^<div class="inroom"[\s\S]*?<\/div>/,'')};
+P.study=()=>{const[q,b]=LINES[dayNo(today())%LINES.length];const shelf=`<div class="shelf"><div class="spines">${BOOKS.map(([n,,,,c,z],i)=>`<button data-a="book" data-v="${i}" style="--c:${c};height:${z}%" aria-label="${n}"><span>${[...n].map(x=>`<i>${x}</i>`).join('')}</span></button>`).join('')}</div></div><div class="slip"><p>${q}</p><small>刘震云《${b}》</small></div>`;return baseStudy().replace('<div class="lines">',shelf+'<div class="lines">')};
 A.book=b=>{const[n,y,t,f]=BOOKS[+b.dataset.v];open=null;dlg(`<div class="pad"><h2 id="dt">《${n}》</h2><p class="dim">刘震云，${y} 年</p><p>${t}</p>${f?`<p>${f}。</p>`:''}</div>`)};
 
 // ---------- 厨房的冰箱：就是“东西在哪”里的食品，快过期的排前面 ----------

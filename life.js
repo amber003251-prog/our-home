@@ -36,16 +36,3 @@ A.kin=b=>{kinId=b.dataset.id;enter('kin')};
 // 亲友的生日也当成纪念日来提醒
 const allDays=()=>[...S.days,...S.kin.filter(x=>x.date).map(x=>({...x,id:'kin-'+x.id,name:x.name+'的生日',rep:'每年',note:''}))];
 
-// ---------- 门前草坪：用手机自己的 emoji 布置，不打包图片 ----------
-const EMO={a:['👧🏻','👩🏻','🧑🏻','🧍🏻‍♀️','💁🏻‍♀️','🙋🏻‍♀️','💃🏻','👸🏻','👰🏻‍♀️','🧘🏻‍♀️','👩🏻‍🍳','👩🏻‍💻','👩🏻‍🎨','🏃🏻‍♀️'],b:['👦🏻','🧑🏻','🧍🏻‍♂️','💁🏻‍♂️','🙋🏻‍♂️','🕺🏻','🤴🏻','🤵🏻‍♂️','🧘🏻‍♂️','👨🏻‍🍳','👨🏻‍💻','👨🏻‍🎨','🏃🏻‍♂️'],c:['🐈','🐱','😺','😻','🐾']};
-const emo=w=>(S.set.em||{})[w]||'';
-// 别墅图里已经有树、花和小路，草地上只放我们和几样小摆设；会飞的放在屋顶旁边
-const SIT=[[73,30],[91,40],[84,72],[29,34],[12,48]],BIG=/🌳|🌲|🌴|⛲|🎄/u;
-const lawn=()=>{const Y_=yardNow(),pair=emo('a')==='👫🏻',s=(e,x,y,z,c='')=>`<span class="${c}" data-a="poke" style="left:${x}%;top:${y}%;font-size:${(z/3.9).toFixed(2)}cqw">${e}</span>`,kite=Y_.put.find(q=>q[4]),L=Y_.put.filter(q=>!q[4]&&!BIG.test(q[0])).slice(0,villa()==='xmas'?4:5);
-return`<div class="lawn">${kite?s(kite[0],14,-470,26,'kite'):''}${L.map((q,i)=>s(q[0],...SIT[i],[24,21,24,25,21][i])).join('')}${s(Y_.bug,30,8,15,'fly')}
-<button class="us" data-a="hug" aria-label="草坪上的我们" style="font-size:${pair?12:9}cqw">${pair?'👫🏻':`<i>${emo('a')||EMO.a[0]}</i><i>${emo('b')||EMO.b[0]}</i>`}</button><button class="kitty" data-a="pet" aria-label="${h(N.p)}"><i>${emo('c')||'🐈'}</i></button></div>`};
-const pop=(e,t)=>{const r=e.getBoundingClientRect(),b=e.closest('.lawn'),o=b.getBoundingClientRect(),s=document.createElement('span');s.textContent=t;s.className='pop';s.style.left=r.left+r.width/2-o.left+'px';s.style.top=r.top-o.top+'px';b.append(s);s.animate([{transform:'translate(-50%,0) scale(.4)',opacity:0},{transform:'translate(-50%,-14px) scale(1.1)',opacity:1,offset:.3},{transform:'translate(-50%,-34px)',opacity:0}],{duration:calm()?900:1300,easing:'ease-out'}).finished.then(()=>s.remove(),()=>s.remove())};
-const hop=e=>calm()||e.animate([{transform:'none'},{transform:'translateY(-22%)',offset:.35},{transform:'none',offset:.7},{transform:'translateY(-7%)',offset:.85},{transform:'none'}],{duration:620,easing:'ease-out'});
-Object.assign(A,{hug(b){pop(b,'❤️');hop(b.querySelector('i')||b)},pet(b){pop(b,['❤️','💤','🐟','🎵'][Math.floor(Math.random()*4)]);hop(b.querySelector('i'))},
-looks(){open=null;const row=(w,t)=>`<p class="lab">${t}</p><div class="opts emo">${(w==='a'?['👫🏻']:[]).concat(EMO[w]).map(e=>`<button data-a="look1" data-w="${w}" data-v="${e}" aria-pressed="${(emo(w)||EMO[w][0])===e&&!(w==='b'&&emo('a')==='👫🏻')}">${e}</button>`).join('')}</div>`;dlg(`<div class="pad"><h2 id="dt">草坪上的样子</h2>${row('a',h(N.a))+row('b',h(N.b))+row('c',h(N.p))}</div>`)},
-look1(b){const{w,v}=b.dataset;S.set.em={...(S.set.em||{}),[w]:v,...(w==='b'&&emo('a')==='👫🏻'?{a:''}:{})};save();render();A.looks()}});

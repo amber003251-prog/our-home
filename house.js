@@ -3,7 +3,6 @@
 // 先进房间，再看里面的功能；第一排是常用的，后面是偶尔用的
 const ROOMS={attic:['阁楼',[['things','','东西在哪'],['care',0,'要买的']],[]],bedroom:['主卧',[['notes','','悄悄话'],['mood','','心情']],[]],bath:['卫生间',[],[]],guest:['客房',[],[]],study:['书房',[['spend','','花销'],['care',1,'家务']],[['care',2,'到期提醒'],['tags','','标签']]],living:['客厅',[['wishes','','一起做的事']],[]],kitchen:['厨房',[['eat',0,'菜谱'],['eat',1,'点餐']],[['fridge','','冰箱'],['eat',2,'吃过什么']]],hall:['玄关',[],[]],catroom:['',[['cat',3,'相册'],['cat',0,'每天的事']],[['cat',2,'体重和健康'],['cat',1,'猫粮猫砂']]]};
 const rname=k=>k==='catroom'?h(N.p)+'的房间':ROOMS[k][0];
-const pic=k=>`<div class="inroom"><img src="art/room-${k}.jpg" alt="" class="${k}" decoding="async"></div>`;
 const newNote=()=>S.notes.some(n=>n.by!==me&&!n.read);
 // 里面只有一件事的房间，点了直接到
 const door=k=>{if(['bath','guest','living'].includes(k))return`data-v="${k}"`;const L=[...ROOMS[k][1],...ROOMS[k][2]];return L.length>1?`data-v="${k}"`:`data-v="${L[0][0]}" ${L[0][1]===''?'':`data-s="${L[0][1]}"`}`};
@@ -19,7 +18,6 @@ for(const k in ROOMS){P[k]=inside(k);TITLE[k]=ROOMS[k][0]}
 P.hall=()=>{const t=today(),i=nowSlot(),m=felt(t,me)[i];return`${pic('hall')}
 <h2 class="s">外面天气</h2><div class="opts">${WX.map(k=>opt('sky',k,k,m?.wx===k)).join('')}</div>
 <h2 class="s">今天</h2><div class="works">${['a','b'].map(w=>`<div><span>${h(N[w])}</span><div class="toggle">${['上班','休'].map(v=>btn('work',v==='休'?'休息':v,`${D_({w,v:v==='休'?'休':'班'})} aria-pressed="${rest(t,w)===(v==='休')}"`,'')).join('')}</div></div>`).join('')}</div>
-<div class="lines"><button class="line k5" style="grid-column:1/-1;min-height:92px" data-a="cfg">${ic('cfg')}<b>设置和备份</b></button></div><div class="row two2" style="margin-top:8px">${btn('looks','换草坪上的样子','','link')}${btn('fire','放烟花','','link')}${btn('plain',DRESS()?'关掉装扮':'打开装扮','','link')}</div>`};
+<div class="lines"><button class="line k5" style="grid-column:1/-1;min-height:92px" data-a="cfg">${ic('cfg')}<b>设置和备份</b></button></div><div class="row two2" style="margin-top:8px">${btn('fire','放烟花','','link')}${btn('plain',DRESS()?'关掉装扮':'打开装扮','','link')}</div>`};
 // 一整张立体别墅图，按季节换；十二月到元旦多一棵圣诞树
 const villa=()=>{const q=seasonOf(dressDay()),m=dressDay().slice(5);return q==='winter'&&DRESS()&&(m>='12-01'||m<='01-03')?'xmas':q};
-const houseHtml=()=>`<div class="house"><img src="art/villa-${villa()}.webp" alt="" width="1170" height="1755" decoding="async">${Object.keys(SPOT).map(room).join('')}${lawn()}</div>`;
