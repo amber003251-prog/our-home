@@ -2,7 +2,7 @@
 // ---------- 卫生间：拉屎、洗澡、洗头点一下就记好；纸巾按包数；生理期只记开始、结束和感觉 ----------
 const POO=['顺畅','有点干','拉肚子'],PAIN=['还好','肚子疼','腰酸','没力气'];
 Object.assign(F,{poo:['记录',[['who','谁','a|b'],DAY,['t','时间','','time'],['v','怎么样','|'+POO.join('|'),'',1]]],
-wash:['记录',[['k','洗了什么','洗澡|洗头'],['who','谁','a|b'],DAY]],
+wash:['记录',[['k','洗了什么','洗澡|洗头'],['who','谁','a|b'],DAY,['t','时间','','time',1]]],
 period:['记录',[['d','开始那天','','date'],['e','结束那天','','date',1],['v','感觉','','text',1]]],
 kin:['亲友',[['name','怎么称呼'],['date','生日','','when',1],['like','喜欢什么','','text',1],['avoid','忌口','','text',1],['note','别的','','area',1]]],
 kinlog:['这件事',[['text','写点什么','','area',1],DAY,['gift','礼金','没有|收到|送出'],['amt','多少（元）','','num',1],PH]]});
@@ -16,28 +16,29 @@ const perNext=()=>{const D=[...new Set(S.period.map(x=>x.d))].sort().slice(-7),g
 const mark=pic;
 // 洗澡、洗头：两人各记各的，洗头不算洗澡
 const agoS=d=>{const n=-diff(d);return n<3?['今天','昨天','前天'][n]:n<10?n+' 天前':dayS(d)};
-const washLast=(k,w)=>byD(S.wash.filter(x=>x.k===k&&x.who===w&&x.d<=today()))[0],washed=k=>washLast(k,me)?.d===today();
+const washLast=(k,w)=>byD(S.wash.filter(x=>x.k===k&&x.who===w&&x.d<=today()))[0];
 const washNow=k=>act('记下啦',()=>S.wash.unshift({id:uid(),by:me,who:me,k,d:today(),t:clock()}));
-const washOff=k=>act('取消了',()=>S.wash=S.wash.filter(x=>!(x.k===k&&x.who===me&&x.d===today())));
-const washBox=()=>`<section class="box k4"><h2>洗澡、洗头</h2><div class="ws">${[['洗澡','🚿'],['洗头','🧴']].map(([k,e])=>{const R=[me,other()].map(w=>[w,washLast(k,w)]).filter(x=>x[1]);return`<div><small>${R.length?'上次'+k:''}</small>${R.map(([w,x])=>`<p><b>${h(nm(w))}</b>${agoS(x.d)}</p>`).join('')}${washed(k)?btn('washoff','点错了，取消',`data-v="${k}"`,'btn alt'):btn('wash',`${e} ${k}了`,`data-v="${k}"`,'btn')}</div>`}).join('')}</div><div class="row two2">${btn('late','前几天洗的，补上','data-c="wash"','link')}${S.wash.length?btn('go','以前的','data-v="washlog"','link'):''}</div></section>`;
+// 一条记录就是一个小按钮，点它能改时间或删掉；刚记完可以在底下的提示里撤回
+const bornAt=x=>parseInt(x.id.slice(0,8),36)||0,just=x=>Date.now()-bornAt(x)<6e5;
+const rec=(c,x,t)=>`<button class="rec" data-a="edit" ${D_({c,id:x.id})}>${h(t)}</button>`;
+const recs=(c,L,w,say)=>{const t=L.filter(x=>x.who===w&&x.d===today()).sort((a,b)=>(a.t||'')<(b.t||'')?-1:1),x=byD(L.filter(x=>x.who===w&&x.d<today()))[0];return t.length?`<p><b>${h(nm(w))}</b>今天 ${t.map(x=>rec(c,x,say(x)||'有')).join('')}</p>`:x?`<p><b>${h(nm(w))}</b>${rec(c,x,agoS(x.d)+(c==='poo'&&x.t?' '+x.t:''))}</p>`:''};
+const washBox=()=>`<section class="box k4"><h2>洗澡、洗头</h2><div class="ws">${[['洗澡','🚿'],['洗头','🧴']].map(([k,e])=>{const L=S.wash.filter(x=>x.k===k);return`<div>${recs('wash',L,me,x=>x.t)}${recs('wash',L,other(),x=>x.t)}${btn('wash',`${e} ${k}了`,`data-v="${k}"`,'btn')}</div>`}).join('')}</div><div class="row two2">${btn('late','补一次','data-c="wash"','link')}${S.wash.length?btn('go','以前的','data-v="washlog"','link'):''}</div></section>`;
 // 纸巾：剩两包就放进“要买的”，已经在里面就不重复放
 const paperN=()=>S.set.paper?Math.max(0,+S.set.paper.n||0):null;
 const paperTo=n=>{S.set.paper={n};if(n<3)return toShop(['纸巾']);S.shop.forEach(x=>{if(x.name==='纸巾')x.done=true});return 0};
-const paperBox=()=>{const n=paperN(),w=S.shop.some(x=>!x.done&&x.name==='纸巾');return`<section class="box k3"><h2>纸巾</h2>${n===null?btn('paperset','数一下还有几包','','btn'):`<p class="said">${n?`还剩 ${n} 包`:'用完了'}${w?'，已经放进“要买的”':''}</p>${n?btn('paperuse','🧻 拆了一包','','btn'):''}<div class="row two2">${btn('paperin','买回来了','','link')}${btn('paperset','数目不对','','link')}</div>`}</section>`};
-P.bath=()=>{const T=byD(S.poo),row=w=>{const x=T.find(x=>x.who===w);return x?`<p><b>${h(nm(w))}</b>${dayS(x.d)} ${h(x.t)}${x.v?'，'+h(x.v):''}</p>`:''},mine=T.find(x=>x.who===me&&x.d===today()),p=perNow(),nx=perNext(),last=byD(S.period)[0];
-return`${mark('bath')}<section class="box k1"><h2>拉屎</h2>${row(me)+row(other())}${btn('poo','💩 拉了','','btn')}${mine?`<div class="opts">${POO.map(v=>`<button class="chip ${mine.v===v?'on':''}" data-a="poohow" data-v="${v}" data-id="${h(mine.id)}" aria-pressed="${mine.v===v}">${v}</button>`).join('')}</div>`:''}<div class="row two2">${mine?btn('poooff','点错了，取消',D_({id:mine.id}),'link'):''}${T.length?btn('go','以前的','data-v="poolog"','link'):''}</div></section>
+const paperBox=()=>{const n=paperN(),w=S.shop.some(x=>!x.done&&x.name==='纸巾');return`<section class="box k3"><h2>纸巾</h2>${n===null?btn('paperset','数一下还有几包','','btn'):`<p class="said">${n?`还剩 ${n} 包`:'用完了'}${w?'，已经放进“要买的”':''}</p>${n?btn('paperuse','🧻 拆了一包','','btn'):''}<div class="row two2">${btn('paperin','买回来了','','link')}${btn('paperset','改数目','','link')}</div>`}</section>`};
+P.bath=()=>{const say=x=>[x.t,x.v].filter(Boolean).join(' '),new1=S.poo.find(x=>x.who===me&&x.d===today()&&just(x)),p=perNow(),nx=perNext(),last=byD(S.period)[0];
+return`${mark('bath')}<section class="box k1"><h2>拉屎</h2>${recs('poo',S.poo,me,say)}${recs('poo',S.poo,other(),say)}${new1?`<div class="opts">${POO.map(v=>`<button class="chip ${new1.v===v?'on':''}" data-a="poohow" data-v="${v}" data-id="${h(new1.id)}" aria-pressed="${new1.v===v}">${v}</button>`).join('')}</div>`:''}${btn('poo','💩 拉了','','btn')}<div class="row two2">${btn('late','补一次','data-c="poo"','link')}${S.poo.length?btn('go','以前的','data-v="poolog"','link'):''}</div></section>
 ${washBox()}${paperBox()}
-<section class="box k6"><h2>${me==='a'?'生理期':h(N.a)+'的生理期'}</h2>${p?`<p class="said">第 ${1-diff(p.d)} 天</p><div class="opts">${PAIN.map(v=>{const on=(p.v||'').split('、').includes(v);return`<button class="chip ${on?'on':''}" data-a="perfeel" data-v="${v}" aria-pressed="${on}">${v}</button>`}).join('')}</div>${p.e?p.e===today()?btn('pergoon','还没结束，点错了','','link'):'':btn('perend','今天结束了','','btn')}${p.d===today()?btn('peroff','今天没来，点错了','','link'):''}`:`${last?`<p>上次是${dayS(last.d)}${last.e?'到'+dayS(last.e):''}</p>`:''}${nx?`<p>下次大概在${md(nx)}前后</p>`:''}${btn('perstart','今天来了','','btn')}`}<div class="row two2">${btn('late','前几天来的，补上','data-c="period"','link')}${last?btn('go','以前的','data-v="perlog"','link'):''}</div></section>
+<section class="box k6"><h2>${me==='a'?'生理期':h(N.a)+'的生理期'}</h2>${p?`<p class="said">${rec('period',p,`第 ${1-diff(p.d)} 天`)}</p><div class="opts">${PAIN.map(v=>{const on=(p.v||'').split('、').includes(v);return`<button class="chip ${on?'on':''}" data-a="perfeel" data-v="${v}" aria-pressed="${on}">${v}</button>`}).join('')}</div>${p.e?'':btn('perend','今天结束了','','btn')}`:`${last?`<p>上次 ${rec('period',last,dayS(last.d)+(last.e?' 到 '+dayS(last.e):''))}</p>`:''}${nx?`<p>下次大概在${md(nx)}前后</p>`:''}${btn('perstart','今天来了','','btn')}`}<div class="row two2">${btn('late','补一次','data-c="period"','link')}${last?btn('go','以前的','data-v="perlog"','link'):''}</div></section>
 <div class="lines">${go_('days',2,'体重','')}</div>`};
 Object.assign(TITLE,{poolog:'拉屎记录',washlog:'洗澡、洗头',perlog:'生理期记录',kin:'亲友'});
 P.poolog=()=>`${ul(byD(S.poo).slice(0,more).map(x=>li('poo',x,'',h([x.t,x.v].filter(Boolean).join('，')),`<span class="tag">${dayS(x.d)}</span>`,nm(x.who))))}${older(S.poo.length)}${btn('late','补上一次',D_({c:'poo'}),'btn alt wide')}`;
 P.perlog=()=>`${ul(byD(S.period).map(x=>li('period',x,'',h(x.v||''),x.e?`<span class="tag">${Math.round((pd(x.e)-pd(x.d))/864e5)+1} 天</span>`:'',full(x.d)+(x.e?' 到 '+md(x.e):''))))}${btn('late','补上一次',D_({c:'period'}),'btn alt wide')}`;
 P.washlog=()=>`${ul(byD(S.wash).slice(0,more).map(x=>li('wash',x,'','',`<span class="tag">${dayS(x.d)}</span>`,nm(x.who)+x.k)))}${older(S.wash.length)}${btn('late','补上一次',D_({c:'wash'}),'btn alt wide')}`;
 document.addEventListener('submit',e=>{if(e.target.id!=='papf')return;e.preventDefault();e.stopImmediatePropagation();const n=Math.floor(+$('papn').value);if(!(n>=0))return;close();act('记下啦',()=>paperTo(n))},true);
-Object.assign(A,{late(b){sheet(b.dataset.c,null,{who:me,d:plus(today(),-1)})},
-wash(b){washNow(b.dataset.v)},washoff(b){washOff(b.dataset.v)},
-poooff(b){act('取消了',()=>S.poo=S.poo.filter(x=>x.id!==b.dataset.id))},
-peroff(){const p=perNow();act('取消了',()=>S.period=S.period.filter(x=>x!==p))},pergoon(){const p=perNow();act('取消了',()=>p.e='')},
+Object.assign(A,{late(b){const p=b.dataset.c==='poo';sheet(b.dataset.c,null,{who:me,d:p?today():plus(today(),-1)})},
+wash(b){washNow(b.dataset.v)},
 paperuse(){let k;const n=paperN()-1;act(n?`还剩 ${n} 包`:'用完了',()=>k=paperTo(n));if(k)toast('快没了，放进“要买的”了',undo)},
 paperin(){dlg(`<div class="pad"><h2 id="dt">买了几包纸巾？</h2><div class="opts">${[1,2,3,4,5,6,8,10,12,18,24].map(n=>`<button class="chip" data-a="paperadd" data-v="${n}">${n} 包</button>`).join('')}</div></div>`)},
 paperadd(b){const n=(paperN()||0)+ +b.dataset.v;act2(`现在有 ${n} 包`,()=>paperTo(n))},

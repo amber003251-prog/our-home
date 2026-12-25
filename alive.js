@@ -58,7 +58,7 @@ const stage=k=>{const n=isNight(),l=isLate(),bed=k==='bedroom',c=catAt(),off=lam
 return`<div class="stage ${k} ${off?sl?'glow':n?'dark':'shade':''} ${DRESS()?'':'still'}" data-room="${k}"><img class="rp" src="${art(src)}.jpg" alt="" decoding="async">
 ${k==='living'?`<span class="ours ${pk?'on':''}" style="left:${FRAME[0]}%;top:${FRAME[1]}%;width:${FRAME[2]}%;height:${FRAME[3]}%">${pk?img(pk,0,'墙上的照片'):wallArt()}</span><img class="chn" src="${art('chand.webp')}" alt="">`:''}
 ${f?`<span class="fog">${fogOf()?fogSvg(fogOf()):''}</span>`:''}
-${Object.entries(HOT[k]||{}).map(([a,r])=>`<button class="spt ${a}" data-a="hot" data-v="${a}" data-k_="${k}" aria-label="${HOTN[a]}" style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%">${a==='tub'?`<em>${washed('洗澡')?'点错了，取消':'泡个澡'}</em>`:''}</button>`).join('')}
+${Object.entries(HOT[k]||{}).map(([a,r])=>`<button class="spt ${a}" data-a="hot" data-v="${a}" data-k_="${k}" aria-label="${HOTN[a]}" style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%">${a==='tub'?`<em>泡个澡</em>`:''}</button>`).join('')}
 ${sl?`<button class="spt nap" data-a="napcat" aria-label="${h(N.p)}睡着了" style="left:38%;top:40%;width:11%;height:18%"></button><span class="zz">z<i>z</i><b>z</b></span>`:c===k?catEl(PERCH[k][2],`left:${PERCH[k][0]*100}%;top:${PERCH[k][1]*100}%`):''}</div>`};
 const pic=k=>k==='hall'?`<div class="stage hall"><img class="rp" src="${art((isNight()?'night-':'day-')+'hall')}.jpg" alt=""></div>`:stage(k);
 setInterval(()=>{if(!tvOn||document.hidden||view!=='living'||$('dlg').open)return;const T=tvPics();if(T.length<2)return;tvN++;const e=document.querySelector('.stage .ours');if(!e)return;e.innerHTML=img(T[tvN%T.length],0,'墙上的照片');hydrate();if(!calm())e.animate([{opacity:.2},{opacity:1}],{duration:600})},4000);
@@ -79,16 +79,16 @@ if(taps>=2){set('paw');murmur(b,taps===2?'伸爪子了':'呼噜呼噜呼噜');pu
 calmT=setTimeout(()=>{if(b.isConnected){b.className='cat '+at0;b.style.left=b.dataset.x?'':b.style.left;delete b.dataset.x}},2600)},
 napcat(b){murmur(b,'呼噜…呼噜…');puffs(b,['💤'])},
 poke(){const o=other();open=null;dlg(`<div class="pad"><h2 id="dt">戳一下${h(N[o])}</h2>${pkBtns()}</div>`);scRun()},
-pk(b){const k=b.dataset.v;S.set['pk-'+me]={k,t:Date.now()};save();if(!$('dlg').open){render();return play(me,k)}$('dlg').addEventListener('close',()=>{render();play(me,k)},{once:true});close()},
+pk(b){const k=b.dataset.v;S.set['pk-'+me]={k,t:Date.now()};const ch=save(),back=()=>toast('戳过去了',()=>{revert(ch);playing?.end()});if(!$('dlg').open){render();back();return play(me,k)}$('dlg').addEventListener('close',()=>{render();back();play(me,k)},{once:true});close()},
 pkback(b){const k=b.dataset.v;playing?.end();S.set['pk-'+me]={k,t:Date.now()};save();render();setTimeout(()=>play(me,k),DUR())},
-pkoff(){act('收回了',()=>delete S.set['pk-'+me])},pkend(){playing?.end()},replay(){play(other(),pokeOf(other()).k,true)},
+pkend(){playing?.end()},replay(){play(other(),pokeOf(other()).k,true)},
 hot(b){const v=b.dataset.v,k=b.dataset.k_;
 if(v==='lamp'){const L=lampsOff(),off=L.includes(k)?L.filter(x=>x!==k):[...L,k];ls.set('our-home-lamps',{d:today(),off});render()}
 else if(v==='win')foggy()&&!curtain?fogDlg():(curtain=!curtain,render());
 else if(v==='bed')isLate()?A.poke():murmur(b,'被窝已经暖好了');
 else if(v==='tv'){if(!tvPics().length)return murmur(b,'还没有照片可以放');tvOn=!tvOn;render()}
 else if(v==='fridge'){fridgeOpen=true;render();setTimeout(()=>{fridgeOpen=false;if(view==='kitchen')enter('fridge')},calm()?1:650)}
-else if(v==='tub'){if(washed('洗澡'))return washOff('洗澡');washNow('洗澡');const st_=document.querySelector('#room .stage');for(let i=0;i<14&&!calm();i++){const s=document.createElement('span');s.className='bub0';s.style.cssText=`left:${52+Math.random()*38}%;top:${74+Math.random()*6}%;--z:${8+Math.random()*16}px`;st_.append(s);s.animate([{transform:'translate(-50%,0) scale(.3)',opacity:0},{opacity:.95,offset:.15},{transform:`translate(${Math.random()*50-25}px,${-70-Math.random()*110}px) scale(1)`,opacity:0}],{duration:1600+Math.random()*1500,delay:Math.random()*500,easing:'ease-out',fill:'backwards'}).finished.finally(()=>s.remove())}}
+else if(v==='tub'){if(!S.wash.some(x=>x.k==='洗澡'&&x.who===me&&x.d===today()&&just(x)))washNow('洗澡');const st_=document.querySelector('#room .stage');for(let i=0;i<14&&!calm();i++){const s=document.createElement('span');s.className='bub0';s.style.cssText=`left:${52+Math.random()*38}%;top:${74+Math.random()*6}%;--z:${8+Math.random()*16}px`;st_.append(s);s.animate([{transform:'translate(-50%,0) scale(.3)',opacity:0},{opacity:.95,offset:.15},{transform:`translate(${Math.random()*50-25}px,${-70-Math.random()*110}px) scale(1)`,opacity:0}],{duration:1600+Math.random()*1500,delay:Math.random()*500,easing:'ease-out',fill:'backwards'}).finished.finally(()=>s.remove())}}
 else if(v==='pic')A.art()},
 fognew(){fogP=[];fogPaint()},fogok(){S.set.fog={d:today(),by:me,p:fogP};if(!fogP.length)delete S.set.fog;save();close();render()},
 fogcur(){curtain=true;close();render()},
@@ -118,4 +118,4 @@ if(liked)return{t:'给你点了爱心',s:'',a:'data-a="go" data-v="pics"'};
 return m?{t:'今天'+(MOOD[m.v]||m.v),s:'',a:''}:null};
 const PKE={hug:'🤗',kiss:'😘',tired:'😮‍💨'};
 const pkBtns=()=>`<div class="pks">${Object.keys(POKE).map(k=>`<button data-a="pk" data-v="${k}"><i aria-hidden="true">${PKE[k]}</i>${POKE[k][0]}</button>`).join('')}</div>`;
-const taCard=t=>`<section class="ta">${t?`<${t.a?'button':'div'} class="tasay" ${t.a}><small>${h(N[other()])}${t.s?`，${t.s}`:''}</small><b>${h(t.t)}</b></${t.a?'button':'div'}>`:`<p>戳一下${h(N[other()])}</p>`}${pkBtns()}${(p=>p&&Date.now()-p.t<6e5?btn('pkoff','点错了，收回'+POKE[p.k][0],'','link'):'')(pokeOf(me))}</section>`;
+const taCard=t=>`<section class="ta">${t?`<${t.a?'button':'div'} class="tasay" ${t.a}><small>${h(N[other()])}${t.s?`，${t.s}`:''}</small><b>${h(t.t)}</b></${t.a?'button':'div'}>`:`<p>戳一下${h(N[other()])}</p>`}${pkBtns()}</section>`;
