@@ -14,9 +14,11 @@ const almaTop=(d,a,T)=>`<div class="ht"><${T}>${+d.slice(8)}</${T}><div><b>${a.l
 const almaCard=()=>{const d=today(),a=almanac(d),y=few(a.yi,2),j=few(a.ji,2),jq=a.jq||jqSay(a,d);return`<button class="alma1" data-a="almanac" aria-label="今天的黄历"><b>${a.lun}${decoNow()}</b>${y.length?`<span>宜 ${y.join(' ')}</span>`:`<span>${jq}</span>`}${j.length?`<span class="ji">忌 ${j.join(' ')}</span>`:''}</button>`};
 // 在一起多少天，下面带一句下一个日子；半个月内的日子单独提一句
 const comingDays=()=>{const t=today();return allDays().map(d=>[d,nextOf(d)]).filter(([d,n])=>n>=t&&(isYear(d)||d.date>=t)).sort((a,b)=>a[1]<b[1]?-1:1)};
-const soonCard=()=>{const L=comingDays().filter(([,n])=>diff(n)<=14).slice(0,2);return L.length?`<button class="soon" data-a="go" data-v="days" data-s="0">${L.map(([d,n])=>{const k=diff(n);return`<span><em>${h(yearN(d,n))}</em><small>${k===0?'就是今天':k===1?'明天':`再过 ${k} 天`}</small></span>`}).join('')}</button>`:''};
-const daysCard=()=>{const s=since(),x=comingDays().find(([,n])=>diff(n)>14);if(!s&&!x)return'';const nx=x?`<small>${md(x[1])}，${h(yearN(...x))}</small>`:'';
-return`<button class="near" data-a="go" data-v="days" data-s="0">${s?`<span class="tog">${MET.test(s.name)?'在一起':h(s.name)}<br><b>${1-diff(s.date)}</b> 天</span>`:'<span class="tog">下一个日子</span>'}${nx}</button>`};
+// 首页最上面：在一起多久了。底色跟着四季走
+const sinceS=d=>{const a=pd(d),b=pd(today());let y=b.getFullYear()-a.getFullYear(),m=b.getMonth()-a.getMonth(),n=b.getDate()-a.getDate();if(n<0){m--;n+=new Date(b.getFullYear(),b.getMonth(),0).getDate()}if(m<0){y--;m+=12}return[y&&`${y} 年`,m&&`${m} 个月`,n&&`${n} 天`].filter(Boolean).join(' ')};
+const togCard=()=>{const s=since();return s?`<button class="togc" data-a="go" data-v="days" data-s="0"><small>${MET.test(s.name)?'在一起':h(s.name)}</small><b>${1-diff(s.date)}<i>天</i></b><span>${sinceS(s.date)}</span></button>`:`<button class="togc" data-a="add" data-c="days"><small>从哪天开始在一起？</small><span>选一天</span></button>`};
+// 下一个日子
+const daysCard=()=>{const L=comingDays(),x=L[0];if(!x)return'';const k=diff(x[1]),y=L[1];return`<button class="near" data-a="go" data-v="days" data-s="0"><span class="tog">${h(yearN(...x))}<br>${k===0?'<b>今天</b>':k===1?'<b>明天</b>':`<b>${k}</b> 天后`}</span>${y?`<small>${md(y[1])}，${h(yearN(...y))}</small>`:''}</button>`};
 TITLE.huang='黄历';
 P.huang=()=>{const d=hday||today(),a=almanac(d),l=a.l,row=(t,v)=>v?`<div><dt>${t}</dt><dd>${v}</dd></div>`:'',D=dates(d);
 return`${stepper('hstep',d===today()?'今天':md(d),true)}<div class="alma full">${almaTop(d,a,'h2')}<div class="gz">${a.gz}</div>${[...D.map(x=>h(yearN(x,d))),...fest(d)].length?`<div class="fes">${[...D.map(x=>h(yearN(x,d))),...fest(d)].join('，')}</div>`:''}${yiji(a,true)}

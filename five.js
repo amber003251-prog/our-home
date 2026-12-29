@@ -16,10 +16,10 @@ return`<svg class="gmb" viewBox="0 0 ${W} ${W}" role="img" aria-label="棋盘，
 ${g.m.map((c,i)=>{const[x,y]=at(c);return`<g class="pc0${i===g.m.length-1?' last':''}${win&&!win.has(c)?' off':''}" data-c="${c}" transform="translate(${x} ${y})">${i===g.m.length-1&&!win?'<circle r="4.900" fill="#fff" opacity=".55"/>':''}<use href="#${i%2?'gf':'gh'}"/></g>`}).join('')}
 ${gPick!==null&&!g.w&&!g.m.includes(gPick)?(([x,y])=>`<g class="ghost" transform="translate(${x} ${y})"><circle r="4.900" fill="none" stroke="#c43d5d" stroke-width=".5" stroke-dasharray="1.500 1"/><use href="#${g.m.length%2?'gf':'gh'}" opacity=".55"/></g>`)(at(gPick)):''}</svg>`};
 const chess=(g,w)=>g.first===w?'爱心':'小鱼干';
-const gSay=g=>{const o=other(),w=gTurn(g);if(g.w==='draw')return'下满了，平手';if(g.w)return g.w===me?'你赢了':`${N[o]}赢了`;return w===me?gPick===null?'到你了':'再点一下放这':`等${N[o]}走`};
+const gSay=g=>{const o=other(),w=gTurn(g);if(g.w==='draw')return'下满了，平手';if(g.w)return g.w===me?'你赢了':`${N[o]}赢了`;return w===me?gPick===null?'到你啦':'再点一下放这':`等${N[o]}走`};
 TITLE.five='五子棋';
-P.five=()=>{const g=gm();if(g?.w)ls.set('our-home-gm',g.id);if(!g){if(!gBet)gBet=BETS[Math.floor(Math.random()*BETS.length)];
-return`<section class="box k3 bet"><h2>输的人</h2><div class="ptail"><input id="gbet" maxlength="30" value="${h(gBet)}" autocomplete="off" aria-label="输的人要做什么"><button class="dice" type="button" data-a="gmroll" aria-label="换一个">🎲</button></div>${btn('gmnew','开一局','','btn')}</section>${iouHtml(false)}`}
+P.five=()=>{const g=gm();if(g?.w)ls.set('our-home-gm',g.id);if(g?.t)ls.set(GSEEN,g.t);if(!g){if(!gBet)gBet=BETS[Math.floor(Math.random()*BETS.length)];
+return`<section class="box k3 bet"><h2>输的人</h2><div class="ptail"><input id="gbet" maxlength="30" value="${h(gBet)}" autocomplete="off" aria-label="输的人做什么"><button class="dice" type="button" data-a="gmroll" aria-label="换一个">🎲</button></div>${btn('gmnew','开一局','','btn')}</section>${iouHtml(false)}`}
 const o=other(),mine=!g.w&&gTurn(g)===me,back=!g.w&&g.m.length&&gWho(g,g.m.length-1)===me;
 return`<div class="gmtop"><b role="status">${h(gSay(g))}</b>${seenHtml()}</div><div class="gmw ${mine?'my':''}" id="gmw">${boardSvg(g)}</div><p class="gmleg">${h(N[me])}是${chess(g,me)}，${h(N[o])}是${chess(g,o)}。${g.bet?`输的人${h(g.bet)}`:''}</p>
 ${g.w?btn('gmover','再来一局','','btn wide'):`<div class="row two2">${back?btn('gmback','拿回这一步','','link'):''}${btn('gmquit','不下了','','link')}</div>`}${g.w&&g.w!=='draw'?iouHtml(false):''}`};
@@ -28,7 +28,7 @@ const catWalk=()=>{const w=$('gmw');if(!w||calm()||!DRESS()||w.querySelector('.g
 c.animate([{transform:`translateX(${W}px)`},{transform:'translateX(-120px)'}],{duration:T,easing:'linear'}).finished.finally(()=>c.remove());
 w.querySelectorAll('.pc0').forEach(p=>{const n=+p.dataset.c,px=(n%GN+.5)/GN*W,py=(Math.floor(n/GN)+.5)/GN*100;if(py<y+4||py>y+27)return;setTimeout(()=>{const u=p.querySelector('use');u.animate([{transform:'none'},{transform:`translate(${Math.random()*8-4}px,-9px) rotate(${Math.random()*80-40}deg)`,offset:.35},{transform:'none'}],{duration:620,easing:'ease-out'})},Math.max(0,(W-px+20)/(W+120)*T))})};
 const iouAll=()=>S.iou.filter(x=>x.text);
-const iouHtml=all=>{const L=iouAll().filter(x=>!x.done),D=all?iouAll().filter(x=>x.done).slice(0,20):[];return`${L.length?`<h2 class="s">欠条</h2><div class="ious">${L.map(x=>`<div class="iou" data-id="${h(x.id)}"><p>${h(N[x.by])}欠${h(N[x.to])}</p><b>${h(x.text)}</b><small>${dayS(x.d)}</small>${btn('tear','做到了，撕掉',`data-id="${h(x.id)}"`)}</div>`).join('')}</div>`:''}${D.length?`<h2 class="s">撕掉的</h2>${ul(D.map(x=>`<li class="done"><p class="t"><span>${h(N[x.by])}${h(x.text)}</span><small>${dayS(x.done)}</small></p></li>`))}`:''}`};
+const iouHtml=all=>{const L=iouAll().filter(x=>!x.done),D=all?iouAll().filter(x=>x.done).slice(0,20):[];return`${L.length?`<h2 class="s">欠条</h2><div class="ious">${L.map(x=>`<div class="iou" data-id="${h(x.id)}"><p>${h(N[x.by])}欠${h(N[x.to])}</p><b>${h(x.text)}</b><small>${dayS(x.d)}</small>${btn('tear','兑现了，撕掉',`data-id="${h(x.id)}"`)}</div>`).join('')}</div>`:''}${D.length?`<h2 class="s">撕掉的</h2>${ul(D.map(x=>`<li class="done"><p class="t"><span>${h(N[x.by])}${h(x.text)}</span><small>${dayS(x.done)}</small></p></li>`))}`:''}`};
 P.ious=()=>iouHtml(true)||none('');TITLE.ious='欠条';
 const gmPlace=c=>{const g=gm();if(!g||g.w||gTurn(g)!==me||g.m.includes(c))return;if(gPick!==c){gPick=c;return render()}
 gPick=null;const n={...g,m:[...g.m,c],t:Date.now()};if(five5(n.m)){n.w=me;if(n.bet&&!S.iou.some(x=>x.id==='q'+g.id))S.iou.unshift({id:'q'+g.id,by:other(),to:me,text:n.bet,d:today(),done:''})}else if(n.m.length===GN*GN)n.w='draw';S.set.gm=n;save();gSeen=n.m.length;render();
@@ -43,6 +43,6 @@ gmback(){const g=gm();if(!g||g.w||!g.m.length||gWho(g,g.m.length-1)!==me)return;
 tear(b){const x=one('iou',b.dataset.id),e=b.closest('.iou'),go=()=>act('撕掉了',()=>x.done=today());if(!x)return;if(calm()||!e)return go();e.classList.add('torn');setTimeout(go,650)}});
 // 没轮到自己或者刚打开时，猫也会来
 setInterval(()=>{if(view==='five'&&!document.hidden&&!$('dlg').open&&gm()&&!gm().w&&Math.random()<.35)catWalk()},24000);
-const gmNote=()=>{const g=gm(),o=other();if(!g)return null;if(g.w)return g.w===o&&(ls.get('our-home-gm')!==g.id)?{t:'下棋赢了你',s:g.bet?'你欠一张条':''}:null;return gTurn(g)===me&&(g.m.length||g.first!==me)?{t:g.m.length?'走了一步，到你了':'等你下棋',s:'五子棋'}:null};
+const gmNote=()=>{const g=gm(),o=other();if(!g)return null;if(g.w)return g.w===o&&(ls.get('our-home-gm')!==g.id)?{t:'下棋赢了你',s:g.bet?`你欠${N[o]}一次`:''}:null;return gTurn(g)===me&&(g.m.length||g.first!==me)?{t:g.m.length?'走了一步，到你啦':'等你下棋',s:'五子棋'}:null};
 // 一打开棋盘就先看一眼对方走了没有
 let gmOn=false;setInterval(()=>{const on=view==='five'&&!document.hidden;if(on&&!gmOn)sync();gmOn=on},500);

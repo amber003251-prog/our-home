@@ -24,7 +24,7 @@ setInterval(()=>{const e=$('reel');if(!e||calm()||document.hidden||root!==1||vie
 let tlCat=false,tlYear='';
 const tlAll=only=>{const L=album(only),seen=new Set(L.map(y=>y.x.id));for(const x of S.diary)if(!x.old&&!seen.has(x.id)&&x.text?.trim()&&x.d&&(!only||isCat('diary',x)))L.push({c:'diary',x,d:x.d});return L.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:!!a.x.dp-!!b.x.dp||(a.x.id<b.x.id?1:-1))};
 const timeBar=only=>{const Y=[...new Set(tlAll(only||tlCat).map(y=>y.d.slice(0,4)).filter(Boolean))];return`<div class="tbar">${only?'':`<div class="toggle">${[['','全部'],['1',N.p]].map(([v,t])=>btn('tlcat',h(t),`data-v="${v}" aria-pressed="${tlCat===!!v}"`,'')).join('')}</div>`}${Y.length>1?`<select id="tly" aria-label="看哪一年"><option value="">最近的</option>${Y.map(y=>`<option value="${y}" ${y===tlYear?'selected':''}>${y}年</option>`).join('')}</select>`:''}${btn('imp','放老照片')}</div>`};
-const tlSay=y=>y.c==='orders'?`${y.x.meal}，${y.x.name}`:y.c==='wishes'?'一起做到了：'+y.x.name:y.x.text||y.x.note||'';
+const tlSay=y=>y.c==='orders'?`${y.x.meal}，${y.x.name}`:y.c==='wishes'?'一起做过：'+y.x.name:y.x.text||y.x.note||'';
 const timeline=only=>{const A_=tlAll(only).filter(y=>!tlYear||y.d&&y.d.slice(0,4)<=tlYear),L=A_.slice(0,more),M_=new Map();for(const y of L){const k=mkey(y);if(!M_.has(k))M_.set(k,new Map());const D=M_.get(k),d=y.x.dp?'':y.d;D.set(d,[...(D.get(d)||[]),y])}const C=mCount(),all=only?'cat':'pics';
 return(L.length?[...M_].map(([k,D])=>`<section class="mon"><h2 class="s">${mname(k)}</h2>${[...D].map(([d,a])=>{const P_=a.filter(y=>pics(y.x).length);return`<div class="tday">${d?`<time>${+d.slice(8)}日 ${wk(d)}</time>`:''}${P_.length?`<div class="tph n${Math.min(P_.length,3)}">${P_.map(y=>`<button data-a="see" ${D_({c:y.c,id:y.x.id,all})} data-k="${all}/${h(y.x.id)}">${img(pics(y.x)[0],P_.length>2,'照片')}</button>`).join('')}</div>`:''}${a.map(y=>[y,tlSay(y)]).filter(q=>q[1]).map(([y,t])=>`<button class="tsay" data-a="${pics(y.x).length?'see':'peek'}" ${D_({c:y.c,id:y.x.id})}>${h(t)}${y.x.by&&y.c!=='wishes'&&y.c!=='orders'?`<small>${h(nm(y.x.by))}</small>`:''}</button>`).join('')}</div>`}).join('')}${k.length===7&&C[k]&&!only?`<button class="mlink" data-a="mopen" data-v="${k}">${+k.slice(5)}月的相册 ›</button>`:''}</section>`).join(''):`<p class="none">还没有照片。</p>`)+(A_.length>more?btn('more','看更早的','','btn alt wide'):'')};
 const born_=()=>S.days.find(d=>!d.noy&&d.name.includes(N.p)&&/生日|出生/.test(d.name))?.date;
@@ -38,8 +38,7 @@ const g=o.d?-diff(o.d):0;return{...o,n:A.length,t:i===0?ago(k)+'的今天':i===1
 // 首页的大照片：照片上写着当时说的话，没写过的可以补一句
 const heroHtml=()=>{const o=heroOf();if(o){const s=o.x.text||o.x.note||(o.c==='diary'||o.c==='catphoto'?'':o.x.name)||'',can=o.c==='diary'||o.c==='catphoto',age=isCat(o.c,o.x)&&o.d&&!o.x.dp&&ageAt(o.d);
 return`<div class="mem"><button class="shotb" data-a="see" ${D_({c:o.c,id:o.x.id})} aria-label="看完整的照片">${img(pics(o.x)[0],0,'以前的照片')}</button><div class="cap"><p>${s?`<em>${h(s)}</em>`:''}<small>${h(o.t)}${age?`，${h(N.p)}${age.replace(/^(?=\d)/,' ')}`:''}</small></p>${!s&&can?`<button class="say1" data-a="say1" ${D_({c:o.c,id:o.x.id})}>写一句</button>`:''}${o.n>1?`<button class="again" data-a="another" aria-label="换一张老照片">换一张</button>`:''}</div></div>`}
-const k=okPid(S.set.h)&&S.set.h;if(k)return`<div class="mem"><button class="shotb" data-a="homepic" aria-label="我们的照片">${framed(k)}</button></div>`;
-const[f,n,by]=artNow();return`<div class="mem"><button class="shotb" data-a="art" aria-label="看${n}"><img src="art/${f}.jpg" alt="${n}"></button><div class="cap"><p><em>${n}</em><small>${by}</small></p></div></div>`};
+return''};
 const CAM='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.500-2.500h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.500"/></svg>';
 const PLUS='<svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" aria-hidden="true"><path d="M13 5v16M5 13h16"/></svg>';
 // 今天放过的才有卡片，没放就什么都不显示
@@ -111,7 +110,7 @@ const mPage=m=>{const L=album().filter(y=>mkey(y)===m).reverse(),I=evenly(L,9),u
 T=S.diary.filter(x=>inM(x.d)&&!x.old&&x.text?.trim()&&x.text.length<=80&&!tagsOf(x).some(k=>['spend','kg','buy'].includes(k))).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.id<b.id?-1:1),
 D_y=Array.from({length:31},(_,i)=>m+'-'+p2(i+1)).filter(d=>ymd(pd(d))===d).flatMap(d=>dates(d).map(x=>{const y=yearsAt(x,d);return+d.slice(8)+'日，'+x.name+(y<1||!isYear(x)?'':/生日/.test(x.name)?`，${y} 岁`:`，${y} 周年`)})),
 W=S.wishes.filter(w=>w.done&&inM(w.on)).map(w=>w.name),end=ymd(new Date(+m.slice(0,4),+m.slice(5),0)),a=ageAt(end);
-return{I,rows:ROWS[I.length],q:evenly(T,5),used,ev:[...D_y,...(W.length?['一起做到了：'+W.slice(0,4).join('、')]:[]),...(a?[`${N.p}${a.replace(/^(?=\d)/,' ')}`]:[])]}};
+return{I,rows:ROWS[I.length],q:evenly(T,5),used,ev:[...D_y,...(W.length?['一起做过：'+W.slice(0,4).join('、')]:[]),...(a?[`${N.p}${a.replace(/^(?=\d)/,' ')}`]:[])]}};
 const mTitle=m=>`${m.slice(0,4)}年${+m.slice(5)}月`;
 TITLE.mpage='每月相册';
 P.mpage=()=>{const K=Object.keys(mCount()).sort();if(!K.length)return none('还没有照片。')+btn('imp','放老照片进来','','btn wide');if(!K.includes(MP))MP=K.at(-1);const i=K.indexOf(MP),g=mPage(MP);let n=0;
@@ -133,4 +132,3 @@ Object.assign(A,{tlcat(b){tlCat=!!b.dataset.v;tlYear='';more=60;render()},mopen(
 async mimg(b){const m=MP;b.disabled=true;b.textContent='正在拼…';try{const{b:f,miss}=await mDraw(m);zipFile=new File([f],`我们家-${mTitle(m)}.jpg`,{type:'image/jpeg'});if(view==='mpage'&&MP===m){open=null;const u=URL.createObjectURL(f);dlg(`<div class="view"><div class="big1"><img src="${u}" alt="${mTitle(m)}的一页"></div>${miss?`<p class="hot">有 ${miss} 张照片还没传过来，过一会儿再存更完整。</p>`:''}<div class="row">${btn('savezip','存到手机','','btn')}</div></div>`)}}catch(e){toast('没拼成，再试一次')}if(b.isConnected){b.disabled=false;b.textContent='存成一张图'}}});
 document.addEventListener('change',e=>{if(e.target.id==='tly'){tlYear=e.target.value;more=60;render()}});
 impLoad();
-boot().then(()=>{setTimeout(party,600);for(const t of[1500,4500])setTimeout(arrive,t)});

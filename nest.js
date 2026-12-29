@@ -14,7 +14,7 @@ const ART=[['starry','星月夜','梵高，1889 年','在圣雷米疗养院时�
 ['mona','蒙娜丽莎','达·芬奇，约 1503 年开始画','那个说不清的微笑，他改了很多年。原作在巴黎卢浮宫。']];
 let artN=0,tipN=0;
 const artNow=()=>ART[(dayNo(today())+artN)%ART.length];
-P.living=()=>`${pic('living')}${iouHtml(false)}<div class="lines one">${go_('wishes','','一起做的事','')}${go_('five','','五子棋','')}</div>${sportBox()}`;
+P.living=()=>`${pic('living')}${iouHtml(false)}<div class="lines one">${go_('wishes','','一起做的事','')}</div>${sportBox()}`;
 Object.assign(A,{artnext(b){const i=ART.findIndex(x=>x[0]===b.dataset.v);A.art({dataset:{v:ART[(i+1)%ART.length][0]}})},
 art(b){const[k,n,by,t]=ART.find(x=>x[0]===b?.dataset?.v)||artNow();open=null;dlg(`<div class="view"><div class="big1"><img src="art/${k}.jpg" alt="${n}"></div><h2 id="dt">${n}</h2><p class="dim">${by}</p><p style="text-align:left">${t}</p>${btn('artnext','换一幅',`data-v="${k}"`,'link')}</div>`)}});
 
@@ -32,9 +32,8 @@ const BOOKS=[['塔铺','1987','一群复读生挤在乡镇中学里准备高考�
 ['吃瓜时代的儿女们','2017','几个互不相识的人，被一件件热闹事连到了一起。','','#c96a4a',100],
 ['一日三秋','2021','花二娘到人的梦里要笑话听，延津人都得会讲两个。','','#6b5a93',84],
 ['咸的玩笑','2025','老师杜太白接连遇上变故，先去主持红白事，又到街头摆摊。','','#2f6c86',82]];
-const LINES=[['日子是过以后，不是过从前。','一句顶一万句'],['世上的人遍地都是，说得着的人千里难寻。','一句顶一万句'],['世上有许多玩笑，注定要流着泪开完。','咸的玩笑']];
 const baseStudy=P.study;
-P.study=()=>{const[q,b]=LINES[dayNo(today())%LINES.length];const shelf=`<div class="shelf"><div class="spines">${BOOKS.map(([n,,,,c,z],i)=>`<button data-a="book" data-v="${i}" style="--c:${c};height:${z}%" aria-label="${n}"><span>${[...n].map(x=>`<i>${x}</i>`).join('')}</span></button>`).join('')}</div></div><div class="slip"><p>${q}</p><small>刘震云《${b}》</small></div>`;return baseStudy().replace('<div class="lines">',shelf+'<div class="lines">')};
+P.study=()=>{const shelf=`<div class="shelf"><div class="spines">${BOOKS.map(([n,,,,c,z],i)=>`<button data-a="book" data-v="${i}" style="--c:${c};height:${z}%" aria-label="${n}"><span>${[...n].map(x=>`<i>${x}</i>`).join('')}</span></button>`).join('')}</div></div>`;return baseStudy().replace('<div class="lines">',`${bookPage()}<div class="row two2">${btn('lineadd','夹一句进去','','link')}${ownL().length?btn('go','夹过的','data-v="lines"','link'):''}</div>${shelf}<div class="lines">`)};
 A.book=b=>{const[n,y,t,f]=BOOKS[+b.dataset.v];open=null;dlg(`<div class="pad"><h2 id="dt">《${n}》</h2><p class="dim">刘震云，${y} 年</p><p>${t}</p>${f?`<p>${f}。</p>`:''}</div>`)};
 
 // ---------- 厨房的冰箱：打开就看到里面有什么，快过期的排前面；和“东西在哪”是同一份 ----------
@@ -58,13 +57,13 @@ foodout(b){const x=one('things',b.dataset.id),again=b.dataset.v;act2(again?'放�
 const SPORT=['走路','跑步','瑜伽','力量','骑车','游泳','跳操','打球','拉伸','爬山'];
 const sportSay=x=>x.k+(+x.min>0?`，${x.min} 分钟`:'');
 Object.assign(F,{sport:['运动',[['k','做了什么'],WHO,DAY,['min','多少分钟','','number',1],['say','写一句','','text',1]]]});
-Object.assign(ADD,{sport:'哪天动的？'});TITLE.sportlog='健身记录';
+Object.assign(ADD,{sport:'哪天动的？'});TITLE.sportlog='动一动';
 let spId='';
 const sportBox=()=>{const t=today(),old=S.sport.filter(x=>x.d<t),K=byUse([...new Set([...SPORT,...S.sport.map(x=>x.k)])],old.slice(0,200).map(x=>x.k)).slice(0,16),mine=S.sport.filter(x=>x.d===t&&(x.who===me||x.who==='ab')),x=mine.find(y=>y.id===spId)||mine[0],R=byD(S.sport.filter(y=>y!==x&&y.d<=t)).slice(0,4);
 return`<section class="box k3"><h2>健身</h2><div class="opts">${K.map(k=>{const y=mine.find(z=>z.k===k);return`<button class="chip ${y?'on':''}" data-a="${y?'sportsee':'sport'}" data-v="${h(y?y.id:k)}" aria-pressed="${!!y}">${h(k)}</button>`}).join('')}<button class="chip" data-a="sportnew">＋ 别的</button></div>
 ${x?`<div class="spx"><p class="said">今天${h(sportSay(x))}${x.who==='ab'?'，两个人一起':''}</p>${x.say?`<p>${h(x.say)}</p>`:''}<div class="opts">${[20,30,45,60].map(n=>`<button class="chip ${+x.min===n?'on':''}" data-a="sportmin" data-id="${h(x.id)}" data-v="${n}" aria-pressed="${+x.min===n}">${n} 分钟</button>`).join('')}<button class="chip ${x.who==='ab'?'on':''}" data-a="sportab" data-id="${h(x.id)}" aria-pressed="${x.who==='ab'}">和${h(N[other()])}一起</button></div><div class="row two2">${btn('edit',x.say?'改一改':'写一句',D_({c:'sport',id:x.id}),'link')}</div></div>`:''}
 ${R.map(y=>`<p><b>${h(nm(y.who))}</b>${agoS(y.d)}${h(sportSay(y))}</p>`).join('')}<div class="row two2">${btn('late','补一次','data-c="sport"','link')}${S.sport.length?btn('go','以前的','data-v="sportlog"','link'):''}</div></section>`};
-P.sportlog=()=>`${ul(byD(S.sport).slice(0,more).map(x=>li('sport',x,'',h([nm(x.who),x.say].filter(Boolean).join('，')),`<span class="tag">${dayS(x.d)}</span>`,sportSay(x))))}${older(S.sport.length)}${btn('late','补上一次',D_({c:'sport'}),'btn alt wide')}`;
+P.sportlog=()=>`${ul(byD(S.sport).slice(0,more).map(x=>li('sport',x,'',h([nm(x.who),x.say].filter(Boolean).join('，')),`<span class="tag">${dayS(x.d)}</span>`,sportSay(x))))}${older(S.sport.length)}${btn('late','补一次',D_({c:'sport'}),'btn alt wide')}`;
 const sportNow=k=>act('记下啦',()=>{S.sport.unshift({id:uid(),by:me,who:me,k,d:today(),t:clock(),min:'',say:''});spId=S.sport[0].id});
 document.addEventListener('submit',e=>{if(e.target.id!=='spf')return;e.preventDefault();e.stopImmediatePropagation();const k=$('spn').value.trim();if(!k)return;close();sportNow(k)},true);
 Object.assign(A,{sport(b){sportNow(b.dataset.v)},sportsee(b){spId=b.dataset.v;render()},

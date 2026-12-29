@@ -31,7 +31,7 @@ const CFG='our-home-key',PEND='our-home-photos';
 const N={a:'我',b:'TA',p:'猫咪'},nm=w=>w==='ab'?'一起':N[w]||'';
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let M={},D=new Set(),shas={},S,C=ls.get(CFG),me=C?.w||'a';
-const shard=k=>{const i=k.indexOf('/'),c=k.slice(0,i);return DATED.includes(c)&&born(k.slice(i+1))||(/^set\/(on-|lamp-|gm$)/.test(k)?'live':'core')};
+const shard=k=>{const i=k.indexOf('/'),c=k.slice(0,i);return DATED.includes(c)&&born(k.slice(i+1))||(/^set\/(on-|lamp-|jk-|gm$|quilt$)/.test(k)?'live':'core')};
 const flat=()=>{const o={};for(const c of COLS)for(const x of S[c])o[c+'/'+x.id]=x;for(const k in S.set)if(S.set[k])o['set/'+k]=S.set[k];return o};
 const unflat=()=>{const o={set:{}};for(const c of COLS)o[c]=[];for(const k in M){const x=M[k][1];if(x===null)continue;const i=k.indexOf('/'),c=k.slice(0,i);if(c==='set')o.set[k.slice(i+1)]=x;else if(o[c])o[c].push(JSON.parse(JSON.stringify(x)))}
 for(const c of COLS)o[c].sort((a,b)=>{const x=a.id[0]==='0',y=b.id[0]==='0';return x!==y?x-y:(a.id<b.id?1:-1)*(x?-1:1)});N.a=o.set.a||(me==='b'?'TA':'我');N.b=o.set.b||(me==='b'?'我':'TA');N.p=o.set.p||'猫咪';return o};
@@ -81,16 +81,16 @@ const LC={},lunar=d=>LC[d]||(LC[d]=(()=>{const[a,b,c]=d.split('-').map(Number),l
 const lunOn=(d,ly)=>Lunar.fromYmd(ly,d.lm,Math.min(d.ld,LunarMonth.fromYm(ly,d.lm).getDayCount())).getSolar().toYmd();
 const lunSay=d=>'农历'+LM[d.lm-1]+'月'+LD[d.ld-1];
 const fest=d=>[lunar(plus(d,1)).k==='1-1'?'除夕':'',LFEST[lunar(d).k],FEST[d.slice(5)]].filter(Boolean);
-const state=()=>({off:'还没有开始同步，内容只在这台手机里。',ok:'已同步。两台手机会自动更新。',busy:'正在同步…',err:'连不上，内容先存在这台手机里，连上后会自动补上。'})[st];
+const state=()=>({off:'还没连上，内容先放在这台手机里。',ok:'已同步。两台手机会自动更新。',busy:'正在同步…',err:'连不上，内容先存在这台手机里，连上后会自动补上。'})[st];
 const label=()=>({off:'开始同步',ok:'已同步',busy:(n=>n>2?`还在传 ${Math.ceil(n/2)} 张`:'同步中')((ls.get(PEND)||[]).length),err:'没连上'})[st];
 const show=(s,w='')=>{st=s;why=w;const b=$('sync');if(b){b.className='sync '+s+((ls.get(PEND)||[]).length>2?' up':'');b.lastChild.textContent=label()}const y=$('why');if(y)y.textContent=w||state()};
 class Stop extends Error{}
-const bad=r=>new Stop(r.status===401?'钥匙失效了，需要重新做一把。':r.status===404||r.status===403?(r.headers.get('x-ratelimit-remaining')==='0'?'同步太频繁，过一会儿会自动再试。':'这把钥匙打不开存数据的仓库，或者没有写入权限。'):'GitHub 暂时出错了（'+r.status+'），会自动再试。');
+const bad=r=>new Stop(r.status===401?'钥匙过期了，要重新做一把。':r.status===404||r.status===403?(r.headers.get('x-ratelimit-remaining')==='0'?'同步太频繁，过一会儿会自动再试。':'这把钥匙打不开存数据的仓库，或者没有写入权限。'):'GitHub 暂时出错了（'+r.status+'），会自动再试。');
 // 一下子传太多，GitHub 会让歇一会儿，这不是钥匙坏了
 const badPut=async r=>{const w=+r.headers.get('retry-after')||0,t=[403,429].includes(r.status)?await r.text().catch(()=>''):'';if(w||r.status===429||/rate limit|abuse/i.test(t)){const e=new Stop('一次传得有点多，歇一会儿会自动接着传。');e.ms=Math.min(3600,w||90)*1000;return e}return bad(r)};
 const wait=ms=>new Promise(f=>setTimeout(f,ms));
 // 两个人都在棋盘前，几秒看一次；平时十五秒
-const pace=()=>view==='five'&&hereOn(other())?4000:15000;
+const pace=()=>(view==='five'||playing?.fast)&&hereOn(other())?4000:15000;
 let slow=0;const sync=async()=>{if(!C)return;if(busy){again=true;return}busy=true;again=false;clearTimeout(timer);if(st!=='ok'||(ls.get(PEND)||[]).length>2)show('busy');
 try{for(let n=0;;n++){if(n>6)throw new Stop('两边同时在改，过一会儿会自动再试。');if(n)await wait(300+Math.random()*900);
 // 1. 拿目录，只下载变过的文件
