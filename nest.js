@@ -14,7 +14,7 @@ const ART=[['starry','星月夜','梵高，1889 年','在圣雷米疗养院时�
 ['mona','蒙娜丽莎','达·芬奇，约 1503 年开始画','那个说不清的微笑，他改了很多年。原作在巴黎卢浮宫。']];
 let artN=0,tipN=0;
 const artNow=()=>ART[(dayNo(today())+artN)%ART.length];
-P.living=()=>`${pic('living')}${iouHtml(false)}<div class="lines one">${go_('wishes','','一起做的事','')}</div>${sportBox()}`;
+P.living=()=>`${pic('living')}${iouHtml(false)}${S.iou.some(x=>x.done)?btn('go','撕掉的欠条','data-v="ious"','link'):''}<div class="lines one">${go_('wishes','','一起做的事','')}</div>${sportBox()}`;
 Object.assign(A,{artnext(b){const i=ART.findIndex(x=>x[0]===b.dataset.v);A.art({dataset:{v:ART[(i+1)%ART.length][0]}})},
 art(b){const[k,n,by,t]=ART.find(x=>x[0]===b?.dataset?.v)||artNow();open=null;dlg(`<div class="view"><div class="big1"><img src="art/${k}.jpg" alt="${n}"></div><h2 id="dt">${n}</h2><p class="dim">${by}</p><p style="text-align:left">${t}</p>${btn('artnext','换一幅',`data-v="${k}"`,'link')}</div>`)}});
 

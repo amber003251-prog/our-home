@@ -5,11 +5,22 @@ const FACE_BG='#fffdf8',FS=512;
 const faceOf=w=>{const f=S.set['face-'+w];return f&&okPid(f.k)?f:okPid(S.set.h)?{k:S.set.h,v:S.set.hp,h:1}:null};
 const beardOf=w=>{const b=S.set['beard-'+w];return b&&Array.isArray(b.p)&&b.p.length?b:null};
 const beardSvg=w=>{const b=beardOf(w);return b?`<svg viewBox="0 0 100 100" aria-hidden="true">${b.p.map(l=>`<polyline points="${l.map(Number).join(' ')}"/>`).join('')}</svg>`:''};
-const facePic=w=>{const f=faceOf(w);return`<span class="fpic">${f?img(f.k,0,N[w]).replace('<img','<img draggable="false" style="'+cropCss(cropOf(f.v))+'"'):`<b aria-hidden="true">${w==='a'?'👩🏻':'👨🏻'}</b>`}${beardSvg(w)}</span>`};
+// 亲在脸上的唇印：只留当天的
+const lipOf=w=>{const l=S.set['lip-'+w];return l&&Array.isArray(l.p)&&l.p.length&&l.d===today()?l:null};
+const lipSvg=w=>{const l=lipOf(w);return l?`<svg class="lips" viewBox="0 0 100 100" aria-hidden="true">${l.p.map((q,i)=>`<g transform="translate(${num(q[0],0,100)} ${num(q[1],0,100)}) rotate(${(i*37+Number(q[0]))%50-25}) scale(${.088+i%3*.012})"><path d="M-138 4C-104-30-66-66-34-64C-16-63-8-50 0-48C8-50 16-63 34-64C66-66 104-30 138 4C96-2 52-12 26-10C14-9 8-4 0-4C-8-4-14-9-26-10C-52-12-96-2-138 4ZM-126 14C-88 8-50 6-26 9C-12 11-8 14 0 14C8 14 12 11 26 9C50 6 88 8 126 14C98 58 52 86 0 86C-52 86-98 58-126 14Z"/></g>`).join('')}</svg>`:''};
+const lipNew=()=>{const l=lipOf(me);return!!l&&l.by===other()&&(ls.get('our-home-lip')||0)<l.t};
+// 首页的头像：点哪里亲哪里，按住就放大
+let fpT=0,fpAt=null,fpBig=false;
+document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('.tface');clearTimeout(fpT);fpAt=null;if(!b)return;const r=b.getBoundingClientRect();fpBig=false;fpAt=[(e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100,e.clientX,e.clientY];fpT=setTimeout(()=>{fpBig=true;faceMake()},420)},true);
+for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>clearTimeout(fpT),true);
+document.addEventListener('pointermove',e=>{if(fpAt&&Math.hypot(e.clientX-fpAt[2],e.clientY-fpAt[3])>10)clearTimeout(fpT)},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.tface'))e.preventDefault()});
+const kissFace=()=>{if(fpBig){fpBig=false;return}const w=other(),l=lipOf(w),q=(fpAt||[50,62]).slice(0,2).map(v=>Math.round(num(v,8,92)));S.set['lip-'+w]={p:[...(l?.p||[]),q].slice(-14),by:me,d:today(),t:Date.now()};ls.set('our-home-kh',1);save();render();const g=document.querySelector('.tface .lips g:last-child path');if(g&&!calm())g.animate([{transform:'scale(2.4)',opacity:0},{transform:'scale(.9)',opacity:1,offset:.6},{transform:'none'}],{duration:320,easing:'ease-out'});const b=document.querySelector('.tface');if(b)puffs(b,['❤️'])};
+const facePic=w=>{const f=faceOf(w);return`<span class="fpic">${f?img(f.k,0,N[w]).replace('<img','<img draggable="false" style="'+cropCss(cropOf(f.v))+'"'):`<b aria-hidden="true">${w==='a'?'👩🏻':'🧑🏻'}</b>`}${beardSvg(w)}${lipSvg(w)}</span>`};
 // 照片画成一张方图，圆角白边；还没放照片的先用一张表情卡片
 const faceTex=async w=>{const c=document.createElement('canvas');c.width=c.height=FS;const x=c.getContext('2d'),f=faceOf(w);x.beginPath();x.roundRect?x.roundRect(0,0,FS,FS,70):x.rect(0,0,FS,FS);x.clip();const g=x.createLinearGradient(0,0,FS,FS);g.addColorStop(0,'#ffe9d6');g.addColorStop(1,'#ffc9c4');x.fillStyle=g;x.fillRect(0,0,FS,FS);
-const u=f&&await photo(f.k);if(u){const i=new Image();i.src=u;try{await i.decode();const[a,b,z]=cropOf(f.v),k=Math.max(FS/i.naturalWidth,FS/i.naturalHeight)*z,W=i.naturalWidth*k,H=i.naturalHeight*k;x.drawImage(i,(FS-W)*a/100,(FS-H)*b/100,W,H)}catch(e){}}else{x.font='330px "Apple Color Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(w==='a'?'👩🏻':'👨🏻',FS/2,FS/2+18)}
-x.lineWidth=22;x.strokeStyle='#fffdf8';x.beginPath();x.roundRect?x.roundRect(0,0,FS,FS,70):x.rect(0,0,FS,FS);x.stroke();return c};
+const u=f&&await photo(f.k);if(u){const i=new Image();i.src=u;try{await i.decode();const[a,b,z]=cropOf(f.v),k=Math.max(FS/i.naturalWidth,FS/i.naturalHeight)*z,W=i.naturalWidth*k,H=i.naturalHeight*k;x.drawImage(i,(FS-W)*a/100,(FS-H)*b/100,W,H)}catch(e){}}else{x.font='330px "Apple Color Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(w==='a'?'👩🏻':'🧑🏻',FS/2,FS/2+18)}
+lipOf(w)?.p.forEach((q,i)=>{x.save();x.translate(num(q[0],0,100)*FS/100,num(q[1],0,100)*FS/100);x.rotate(((i*37+Number(q[0]))%50-25)*Math.PI/180);x.globalAlpha=.9;const s=(.088+i%3*.012)*FS/100*320;x.drawImage(lipSprite(),-s/2,-s*.35,s,s*.75);x.restore()});x.lineWidth=22;x.strokeStyle='#fffdf8';x.beginPath();x.roundRect?x.roundRect(0,0,FS,FS,70):x.rect(0,0,FS,FS);x.stroke();return c};
 let quiltI=null;const quiltImg=()=>{if(!quiltI){quiltI=new Image();quiltI.src='data:image/svg+xml,'+encodeURIComponent(QUILT.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="450" height="276" '))}return quiltI};
 let catI=null;const catImg=()=>{if(!catI){catI=new Image();catI.src='art/cat3.webp'}return catI};
 const partAt=(x,y)=>y<.26?'脑袋':y>.8?'下巴':x<.2||x>.8?'耳朵':y>.44&&y<.64&&x>.38&&x<.62?'鼻子':'脸';
@@ -137,7 +148,7 @@ Object.assign(TITLE,{});
 document.addEventListener('submit',e=>{if(e.target.id!=='fsf')return;e.preventDefault();e.stopImmediatePropagation();const t=$('fsi').value.trim().replace(/^，?并/,'').slice(0,40);close();playing?.setTail?.(t)},true);
 Object.assign(A,{ftool(b){playing?.tool?.(b.dataset.v)},froll(b){playing?.roll?.();if(!calm())b.animate([{transform:'rotate(0)'},{transform:'rotate(360deg) scale(1.2)'},{transform:'rotate(720deg)'}],{duration:450,easing:'ease-out'})},fok(){playing?.ok?.()},
 fsay(){const t=playing?.tail?.()||'';open=null;dlg(`<form id="fsf"><h2 id="dt">后半句</h2><label>并<input id="fsi" maxlength="40" value="${h(t)}" autocomplete="off"></label><button class="btn">就这句</button></form>`)},
-wipe(){beardWipe()},
+wipe(){beardWipe()},kissface(){kissFace()},
 facepic(b){faceDlg(b?.dataset?.v||other())},facecrop(b){const w=b.dataset.v,f=S.set['face-'+w];f&&faceCrop(w,f.k,cropOf(f.v))},
 faceok(){const c=crop;if(!c?.face)return;if(c.k!==S.set['face-'+c.face]?.k)queue([c.k]);crop=null;close();act('换好啦',()=>{S.set['face-'+c.face]={k:c.k,v:c.v.map(n=>+n.toFixed(2)).join(' ')}});playing?.face?.reload()}});
 
@@ -156,4 +167,4 @@ A.quilt=()=>quiltPlay();
 // ---------- 红点：对方做了什么、还没看过的地方亮着，看过就没了 ----------
 const GSEEN='our-home-gmt';
 const gmDot=()=>{const g=gm();return!!g&&(g.w?g.w===other()&&ls.get('our-home-gm')!==g.id:gTurn(g)===me&&g.m.length>0&&(ls.get(GSEEN)||0)<g.t)};
-const dots=()=>{const n=[waiting().length||gmDot(),0,newNote()||quiltDot()];document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('dot',!!n[+b.dataset.v]))};
+const dots=()=>{const n=[waiting().length||gmDot()||lipNew(),0,newNote()||quiltDot()];document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('dot',!!n[+b.dataset.v]))};

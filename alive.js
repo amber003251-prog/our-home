@@ -41,11 +41,11 @@ return`<div class="house ${n?'night':''} ${DRESS()?'':'still'}"><img class="pic0
 
 // ---------- 走进房间：灯、窗帘、电视、冰箱都能点 ----------
 // 下面的位置都是房间图的百分比：左、上、宽、高。出图脚本会打印，换图要一起换
-const HOT={bedroom:{win:[78,19,17,58],bed:[33,62,28,33],wall:[39,8,22,24]},living:{lamp:[5,29,16,17],tv:[62,22,28,21],wall:[20,8,36,30],table:[33,76,27,20]},kitchen:{lamp:[18,20,38,14],fridge:[65,23,26,63]},bath:{lamp:[38,15,13,10],tub:[51,69,45,29]},study:{lamp:[85,51,13,15],pic:[71,15,27,25]},guest:{lamp:[66,54,12,18],pic:[23,8,27,22]},catroom:{lamp:[42,9,11,13]},attic:{lamp:[50,65,12,15]}};
+const HOT={bedroom:{win:[78,19,17,58],bed:[33,62,28,33],wall:[39,8,22,24]},living:{lamp:[5,29,16,17],tv:[62,22,28,21],wall:[20,8,36,30],table:[33,76,27,20],sofa:[12,54,40,20]},kitchen:{lamp:[18,20,38,14],fridge:[65,23,26,63]},bath:{lamp:[38,15,13,10],tub:[51,69,45,29]},study:{lamp:[85,51,13,15],pic:[71,15,27,25]},guest:{lamp:[66,54,12,18],pic:[23,8,27,22]},catroom:{lamp:[42,9,11,13]},attic:{lamp:[50,65,12,15]}};
 const WALL={living:[22.11,11.24,31.92,24.65],bedroom:[39.79,10.52,19.4,21.03]},TVP=[62.17,22.86,27.5,19.07],CURT=[72.48,10.8,26.1,84.16],NAP=[37.5,48,11,17];
 // 每间窗玻璃的位置，下雨下雪时窗外跟着下
 const WINS={bedroom:[80,20,12.6,57],bath:[58,18,22,37],guest:[75,7,17,42],catroom:[58,8,21,40]};
-const HOTN={lamp:'开灯关灯',win:'窗户',bed:'抢被子',tv:'电视',fridge:'打开冰箱',tub:'泡个澡',pic:'墙上的画',wall:'墙上的照片',table:'茶几'};
+const HOTN={lamp:'开灯关灯',win:'窗户',bed:'抢被子',tv:'电视',fridge:'打开冰箱',tub:'泡个澡',pic:'墙上的画',wall:'墙上的照片',table:'五子棋',sofa:'瘫一会儿'};
 let curtain=false,tvOn=false,tvN=0,fridgeOpen=false;
 const foggy=()=>seasonOf(dressDay())==='winter'||['a','b'].some(w=>felt(today(),w).some(m=>/雨|雪/.test(m?.wx||'')));
 const fogOf=()=>{const f=S.set.fog;return f&&f.d===today()&&Array.isArray(f.p)?f:null};
@@ -61,7 +61,14 @@ ${P0?`<span class="ours ${dm}" style="${box_(WALL[k])}">${P0}</span>`:''}${k==='
 ${propsOf(k)}${Object.entries(HOT[k]||{}).map(([a,r])=>`<button class="spt ${a}" data-a="hot" data-v="${a}" data-k_="${k}" aria-label="${HOTN[a]}" style="${box_(r)}">${tagOf(k,a)}</button>`).join('')}
 ${bed?['a','b'].map(w=>`<button class="spt la ${lampOut(w)?'out':''}" data-a="lamp" data-v="${w}" aria-label="${h(N[w])}的灯" style="${box_(LAMPS[w])}"></button>`).join(''):''}
 ${bed&&c==='bed'?`<button class="spt nap ${dm}" data-a="napcat" aria-label="${h(N.p)}睡着了" style="${box_(NAP)}"><i class="cs"></i></button><span class="zz">z<i>z</i><b>z</b></span>`:c===k?catEl('',`left:${PERCH[k][0]*100}%;top:${PERCH[k][1]*100}%`):''}</div>`};
-const pic=k=>k==='hall'?`<div class="stage hall"><img class="rp" src="${art((isNight()?'n4-':'d4-')+'hall')}.jpg" alt="">${eggsOf('hall')}</div>`:stage(k);
+// 往下滑时房间图留在最上面，跟着缩小一点；后面那张看不见的只用来占住原来的高度
+const pinIn=(s,sp)=>`<div class="pw">${sp}<div class="pin_">${s}</div></div>`;
+const pic=k=>k==='hall'?pinIn(`<div class="stage hall ${isNight()?'nt':''}"><img class="rp" src="${art((isNight()?'n4-':'d4-')+'hall')}.jpg" alt="">${MAT}${eggsOf('hall')}</div>`,'<div class="psp hall"></div>'):pinIn(stage(k),`<div class="psp" style="aspect-ratio:${PSH[k]}"></div>`);
+const PSH={attic:'959/679',bath:'959/954',bedroom:'959/481',catroom:'960/846',guest:'960/840',kitchen:'960/843',living:'960/777',study:'960/834'};
+const MAT='<svg class="mat" viewBox="0 0 400 74" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9aa98"/><stop offset=".12" stop-color="#d9ccba"/><stop offset="1" stop-color="#cbbba6"/></linearGradient><pattern id="mp" width="7" height="5" patternUnits="userSpaceOnUse"><path d="M0 2.5h7" stroke="#0002" stroke-width="1.6"/></pattern></defs><path d="M0 0h400v74H0z" fill="url(#mg)"/><path d="M0 1h400" stroke="#0003" stroke-width="4"/><path d="M0 0L-30 74M130 0L104 74M270 0L296 74" stroke="#a5957f66" stroke-width="1.500"/><path d="M84 13h232l26 50H58z" fill="#0003"/><path d="M84 11h232l25 49H59z" fill="#8f5a3c"/><path d="M84 11h232l25 49H59z" fill="url(#mp)"/><path d="M94 16h212l19 38H75z" fill="none" stroke="#e3c08f" stroke-width="2"/></svg>';
+const pinNow=()=>{const r=$('room'),w=r.querySelector('.pw'),b=r.querySelector('.body');if(!w||!b||r.hidden||!w.offsetWidth){r.classList.remove('pinned');return}const H=w.offsetHeight,W=w.offsetWidth,hh=r.querySelector('main').offsetTop-b.offsetTop-parseFloat(getComputedStyle(b).paddingTop),min=H*.66<150?1:.66,y=Math.max(0,r.scrollTop),B=hh+H*(1-min),p=min===1?0:Math.min(1,y/B),off=hh*(1-p)-Math.max(0,hh-y);
+r.classList.toggle('pinned',y>4);r.style.setProperty('--p',p.toFixed(4));r.style.setProperty('--po',Math.max(0,off).toFixed(1)+'px');r.style.setProperty('--pw_',(W*(1-p*(1-min))).toFixed(1)+'px');r.style.setProperty('--pe',Math.min(12,y).toFixed(1)+'px')};
+$('room').addEventListener('scroll',pinNow,{passive:true});addEventListener('resize',pinNow);
 setInterval(()=>{if(!tvOn||document.hidden||view!=='living'||$('dlg').open)return;const T=tvPics();if(T.length<2)return;tvN++;const e=document.querySelector('.stage .tvp');if(!e)return;e.innerHTML=img(T[tvN%T.length],0,'电视上的照片');hydrate();if(!calm())e.animate([{opacity:.2},{opacity:1}],{duration:600})},4000);
 // 到点换白天黑夜，猫挪地方
 let lifeKey='';
@@ -114,7 +121,7 @@ else if(v==='fridge'){fridgeOpen=true;render();setTimeout(()=>{fridgeOpen=false;
 else if(v==='tub'){if(!S.wash.some(x=>x.k==='洗澡'&&x.who===me&&x.d===today()&&just(x)))washNow('洗澡');const st_=document.querySelector('#room .stage');for(let i=0;i<14&&!calm();i++){const s=document.createElement('span');s.className='bub0';s.style.cssText=`left:${52+Math.random()*38}%;top:${74+Math.random()*6}%;--z:${8+Math.random()*16}px`;st_.append(s);s.animate([{transform:'translate(-50%,0) scale(.3)',opacity:0},{opacity:.95,offset:.15},{transform:`translate(${Math.random()*50-25}px,${-70-Math.random()*110}px) scale(1)`,opacity:0}],{duration:1600+Math.random()*1500,delay:Math.random()*500,easing:'ease-out',fill:'backwards'}).finished.finally(()=>s.remove())}}
 else if(v==='pic')A.art({dataset:{v:k==='study'?'wave':'apples'}});
 else if(v==='wall'){const p=k==='living'?wallPic():bedPic(),y=album().find(y=>pics(y.x).includes(p));if(y)A.see({dataset:{c:y.c,id:y.x.id,i:pics(y.x).indexOf(p)}});else A.homepic()}
-else if(v==='table'){const L=S.iou.filter(x=>x.text&&!x.done);L.length?enter('ious'):enter('five')}},
+else if(v==='table')enter('five');else if(v==='sofa')tiredMake()},
 fognew(){fogP=[];fogPaint()},fogok(){S.set.fog={d:today(),by:me,p:fogP};if(!fogP.length)delete S.set.fog;save();close();render()},
 fogcur(){curtain=true;close();render()},
 sticky(b){const t=b.dataset.v;act('贴上了',()=>S.notes.unshift({id:uid(),by:me,d:today(),t:clock(),text:t}))}});
@@ -135,12 +142,14 @@ c.onpointermove=e=>{if(!l)return;const p=pt(e),n=l.length;if(Math.hypot(p[0]-l[n
 document.addEventListener('submit',e=>{if(e.target.id!=='say1f')return;e.preventDefault();e.stopImmediatePropagation();const{c,id}=e.target.dataset,x=one(c,id),v=$('f-say1').value.trim();if(!x||!v)return;close();act('写上去了',()=>{x[c==='diary'?'text':'note']=v})},true);
 
 // ---------- 首页：对方最近留下的一样东西，上次什么时候来过，和几个小动作 ----------
-const taSay=()=>{const w=other(),n=S.notes.filter(x=>x.by===w&&!x.read),f=fogOf(),p=lastAct(w),g=gmNote(),m=felt(today(),w).filter(x=>x?.v).at(-1),liked=[...S.diary,...S.catphoto,...S.notes].some(x=>x.by===me&&S.set[likeKey(x.id,w)]===today());
+const taSay=()=>{const w=other(),lip=lipOf(me),n=S.notes.filter(x=>x.by===w&&!x.read),f=fogOf(),p=lastAct(w),g=gmNote(),m=felt(today(),w).filter(x=>x?.v).at(-1),liked=[...S.diary,...S.catphoto,...S.notes].some(x=>x.by===me&&S.set[likeKey(x.id,w)]===today());
 if(n.length)return{id:n[0].id,t:n[0].text,s:n.length>1?`留了 ${n.length} 张纸条`:'给你留了纸条',a:'data-a="go" data-v="notes"'};
 if(g)return{...g,a:'data-a="go" data-v="five"'};
+if(lip&&lip.by===w)return{t:`亲了你 ${lip.p.length>1?lip.p.length+' 下':'一下'}`,s:'',a:''};
 if(lampOut(w))return{t:'关灯睡了',s:'',a:'data-a="go" data-v="bedroom"'};
-if(p)return{t:actSay(p),s:'再看一遍',a:`data-a="replay" data-id="${h(p.id)}"`};
-if(f&&f.by===w)return{t:'在窗户上画了画',s:'去看看',a:'data-a="go" data-v="bedroom"'};
+if(p)return{t:actSay(p),s:'',a:`data-a="replay" data-id="${h(p.id)}"`};
+if(f&&f.by===w)return{t:'在窗户上画了画',s:'',a:'data-a="go" data-v="bedroom"'};
 if(liked)return{t:'给你点了爱心',s:'',a:'data-a="go" data-v="pics"'};
 return m?{t:'今天'+(MOOD[m.v]||m.v),s:'',a:''}:null};
-const taCard=t=>{const w=other(),n=waiting().length,b=beardOf(me);return`<section class="ta"><div class="tar"><button class="tface ${n?'dot':''}" data-a="${n?'nextact':'poke'}" aria-label="${n?`${h(N[w])}有 ${n} 个动作没看`:`逗逗${h(N[w])}`}">${facePic(w)}</button><div><span class="seenw">${seenHtml()}</span>${n?`<button class="tasay" data-a="nextact"><b>${h(N[w])}留了点东西给你</b></button>`:t?`<${t.a?'button':'div'} class="tasay" ${t.a}><small>${h(N[w])}${t.s?`，${h(t.s)}`:''}</small><b>${h(t.t)}</b></${t.a?'button':'div'}>`:''}<button class="miss" data-a="poke">想${N[w]==="TA"?"你":h(N[w])}啦</button></div></div>${b?`<button class="bwd" data-a="wipe" aria-label="${h(N[b.by]||'')}在你脸上画了画，擦掉"><span>${facePic(me)}</span><i aria-hidden="true">🧽</i></button>`:''}${playBtns()}</section>`};
+const taCard=t=>{const w=other(),n=waiting().length,b=beardOf(me),l=lipOf(me),nw=h(N[w]),dot=n||gmDot()||lipNew();if(lipNew())setTimeout(()=>{if(!document.hidden&&view==='home'&&root===0){ls.set('our-home-lip',Date.now());dots()}},4000);
+return`<section class="ta"><div class="tar"><div class="tfw"><button class="tface" data-a="kissface" aria-label="亲亲${nw}，按住放大">${facePic(w)}</button>${faceOf(w)?'':`<button class="tcam" data-a="facepic" data-v="${w}" aria-label="给${nw}放张照片">📷</button>`}</div><div>${n?`<button class="tasay dot" data-a="nextact"><b>${nw}留了点东西给你</b></button>`:t?`<${t.a?'button':'div'} class="tasay ${dot?'dot':''}" ${t.a}><b>${nw}${h(t.t)}</b>${t.s?`<small>${h(t.s)}</small>`:''}</${t.a?'button':'div'}>`:''}<span class="seenw">${seenHtml()}</span>${ls.get('our-home-kh')?'':`<small class="kh">点脸亲一下，按住放大</small>`}${!b&&l&&l.by===w?`<span class="lipd" role="img" aria-label="${nw}亲了你">${facePic(me)}</span>`:''}</div></div>${b?`<button class="bwd" data-a="wipe" aria-label="${h(N[b.by]||'')}在你脸上画了画，擦掉"><span>${facePic(me)}</span><i aria-hidden="true">🧽</i></button>`:''}</section>`};

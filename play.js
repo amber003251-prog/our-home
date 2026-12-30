@@ -1,17 +1,17 @@
 'use strict';
 // ---------- 两个人之间的小动作：抱抱、亲亲、拍一拍、烟花、累瘫了 ----------
 // 每一下都是 acts 里的一条。对方打开时按先后演一遍，看过的编号记在自己手机上。
-const PLAY={kiss:['亲亲','💋'],fire:['放烟花','🎆'],tired:['累瘫了','😮‍💨']},ACTK=['hug','kiss','pat','fire','tired','face'];
+const ACTK=['hug','kiss','pat','fire','tired','face'];
 const SEEN='our-home-acts',seenActs=()=>ls.get(SEEN)||[];
 const lastAct=w=>S.acts.filter(x=>x.by===w&&ACTK.includes(x.k)&&Date.now()-bornAt(x)<3*864e5).sort((a,b)=>bornAt(b)-bornAt(a))[0];
-const actSay=x=>x.k==='pat'?patSay(x):x.k==='face'?faceSay(x):({hug:'抱了抱你',kiss:`亲了你 ${x.p?.length>1?x.p.length+' 下':'一下'}`,fire:'给你放了烟花',tired:'今天累瘫了'})[x.k];
+const actSay=x=>x.k==='pat'?patSay(x):x.k==='face'?faceSay(x):({hug:'抱了抱你',kiss:`亲了你 ${x.p?.length>1?x.p.length+' 下':'一下'}`,fire:'给你'+KFX[Math.floor(num(x.p?.[0]?.[3],0,KFX.length-1))][1],tired:'今天累瘫了'})[x.k];
 const send=(k,o)=>{const x={id:uid(),by:me,k,d:today(),t:clock(),...o};S.acts.unshift(x);const ch=save();return{x,ch}};
 const num=(v,a,b)=>Math.max(a,Math.min(b,+v||0));
 
 // 全屏的一层。画布按屏幕大小铺满，关上时自己停
 let playing=null;
 const cover_=(cls,html)=>{playing?.end(true);const e=document.createElement('div');e.className='fun '+cls;e.innerHTML=`<canvas aria-hidden="true"></canvas>${html}<button class="ax" data-a="pkend" aria-label="关上">${CROSS}</button>`;document.body.append(e);
-const c=e.querySelector('canvas'),x=c.getContext('2d'),R=Math.min(2,devicePixelRatio||1),o={e,c,x,W:innerWidth,H:innerHeight,raf:0,dead:false,draw:null,done:null};c.width=o.W*R;c.height=o.H*R;x.scale(R,R);
+const c=e.querySelector('canvas'),x=c.getContext('2d'),R=Math.min(cls.startsWith('sky')?3:2,devicePixelRatio||1),o={e,c,x,W:innerWidth,H:innerHeight,raf:0,dead:false,draw:null,done:null};c.width=o.W*R;c.height=o.H*R;x.scale(R,R);
 let last=performance.now();const step=t=>{if(o.dead)return;const k=Math.min(3,(t-last)/16.7);last=t;o.draw?.(t,k);o.raf=requestAnimationFrame(step)};o.raf=requestAnimationFrame(step);
 o.say=t=>{const p=e.querySelector('p');if(p&&p.textContent!==t)p.textContent=t};
 o.end=quick=>{if(o.dead)return;o.dead=true;cancelAnimationFrame(o.raf);if(playing===o)playing=null;o.done?.();if(quick)return e.remove();e.animate([{opacity:1},{opacity:0}],{duration:DUR(),fill:'forwards'}).finished.finally(()=>{e.remove();setTimeout(arrive,300)})};
@@ -65,13 +65,16 @@ const tiredShow=x=>{const done=S.acts.some(y=>y.re===x.id),o=tiredScene(`${h(N[x
 o.e.addEventListener('click',e=>{if(e.target.closest('button')||on)return;on=true;o.e.querySelector('.hint2')?.remove();o.e.querySelector('.quilt').classList.add('on');o.say('盖好了');send('cover',{re:x.id});render();setTimeout(()=>o.end(),3200)})};
 
 // ---------- 烟花：点哪里炸哪里，隔多久点的也一起记下来 ----------
-const fireMake=(at)=>{const o=cover_('sky',`<p role="status"></p><div class="row fb" hidden>${btn('fireok',`给${h(N[other()])}`,'','btn')}</div>`),s=sky(o.x,o.W,o.H),P0=[];let t0=0;o.draw=(t,k)=>s.draw(k);
-o.e.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();const now=performance.now();if(!t0){t0=now;o.say('')}if(P0.length<40)P0.push([+(e.clientX/o.W).toFixed(3),+(e.clientY/o.H).toFixed(3),Math.round(Math.min(now-t0,60000))]);s.shoot(e.clientX,e.clientY,P0.length);o.e.querySelector('.fb').hidden=false});if(at){t0=performance.now();P0.push([...at,0]);s.shoot(at[0]*o.W,at[1]*o.H,1);o.e.querySelector('.fb').hidden=false}
+const fireMake=(at,k0=0)=>{const o=cover_('sky',`<p role="status"></p><div class="row fb"><button class="kdb" data-a="fxk"></button>${btn('fireok',`给${h(N[other()])}`,'','btn')}</div>`),s=sky(o.x,o.W,o.H),P0=[];let t0=0,kd=k0;o.draw=(t,k)=>s.draw(k);
+const kb=o.e.querySelector('.kdb'),face=()=>{const q=KFX[(kd+1)%KFX.length];kb.textContent=q[0];kb.setAttribute('aria-label','换一样')},put=(x,y)=>{const n=performance.now();if(!t0)t0=n;if(P0.length<40)P0.push([+x.toFixed(3),+y.toFixed(3),Math.round(Math.min(n-t0,60000)),kd]);s.shoot(x*o.W,y*o.H,P0.length,'',kd)};
+o.fxk=()=>{kd=(kd+1)%KFX.length;face();put(.3+Math.random()*.4,kd===1||kd===4?.5:.28)};face();put(...at||[.5,.27]);
+o.e.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();put(e.clientX/o.W,e.clientY/o.H)});
 o.ok=()=>{const r=send('fire',{p:P0});o.end();sentToast('💌',r)}};
-const fireShow=x=>{const P0=(Array.isArray(x.p)?x.p:[]).slice(0,40),o=cover_('sky got',`<p role="status">${h(N[x.by])}给你放了烟花</p>`),s=sky(o.x,o.W,o.H);let i=0,run=-500,extra=P0.length;
+const fireShow=x=>{const P0=(Array.isArray(x.p)?x.p:[]).slice(0,40),kOf=p=>Math.floor(num(p[3],0,KFX.length-1)),o=cover_('sky got',`<p role="status">${h(N[x.by])}${actSay(x)}</p>`),s=sky(o.x,o.W,o.H);let i=0,run=-500,extra=P0.length,idle=0;
 // 隔得太久的空当缩短一点，不让人干等
 let q=0,prev=0;const T=P0.map(p=>{q+=Math.min(1800,Math.max(0,num(p[2],0,60000)-prev));prev=num(p[2],0,60000);return q});
-o.draw=(t,k)=>{run+=k*16.7;while(i<P0.length&&T[i]<=run){s.shoot(num(P0[i][0],0,1)*o.W,num(P0[i][1],0,1)*o.H,i+1);i++}s.draw(k)};o.e.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(x.by===me||i<P0.length)return s.shoot(e.clientX,e.clientY,++extra);e.preventDefault();o.end(true);fireMake([+(e.clientX/o.W).toFixed(3),+(e.clientY/o.H).toFixed(3)])})};
+o.draw=(t,k)=>{run+=k*16.7;while(i<P0.length&&T[i]<=run){s.shoot(num(P0[i][0],0,1)*o.W,num(P0[i][1],0,1)*o.H,i+1,'',kOf(P0[i]));i++}s.draw(k);if(i>=P0.length&&s.empty){idle+=k*16.7;if(idle>3500)o.end()}else idle=0};
+o.e.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const kl=P0.length?kOf(P0.at(-1)):0;if(x.by===me||i<P0.length)return s.shoot(e.clientX,e.clientY,++extra,'',kl);e.preventDefault();o.end(true);fireMake([e.clientX/o.W,e.clientY/o.H],kl)})};
 
 // ---------- 拍一拍造句：谁 怎么了 谁的哪里，并怎么样 ----------
 const VERB={拍:['拍了拍','👋',''],戳:['戳了戳','👉',''],亲:['亲了','💋','一口'],抱:['抱了抱','🤗',''],捏:['捏了捏','🤏',''],咬:['咬了','🦷','一口'],踹:['踹了','🦶','一脚']};
@@ -115,12 +118,11 @@ const arrive=()=>{if(document.hidden||playing||FW||writing||drop||$('dlg').open|
 // 手势只留十天，之后只剩那句话，免得越存越大
 const thin=()=>{let n=0;for(const x of S.acts)if(x.k==='face'&&x.by===me&&x.s&&Date.now()-bornAt(x)>864e6){delete x.s;n++}if(n)save()};setTimeout(thin,20000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)arrT=0;else setTimeout(arrive,500)});
-const MAKE={face:()=>faceMake(),hug:hugMake,kiss:kissMake,fire:fireMake,tired:tiredMake,pat:()=>faceMake()};
-const playBtns=()=>`<div class="pks">${Object.entries(PLAY).map(([k,[t,e]])=>`<button data-a="play" data-v="${k}"><i aria-hidden="true">${e}</i>${t}</button>`).join('')}<button data-a="go" data-v="five" class="${gmDot()?'dot':''}"><i aria-hidden="true">🐟</i>五子棋</button></div>`;
+const MAKE={face:()=>faceMake(),hug:hugMake,kiss:kissMake,fire:()=>fireMake(),tired:tiredMake,pat:()=>faceMake()};
 Object.assign(A,{
 play(b){const k=b.dataset.v;playing?.end(true);if($('dlg').open){$('dlg').addEventListener('close',()=>MAKE[k](),{once:true});close()}else MAKE[k]()},
 poke(){if($('dlg').open)close();faceMake()},nextact(){const x=waiting()[0];x?showAct(x):faceMake()},
-pkend(){playing?.end()},kissback(){playing?.undo?.()},kissok(){playing?.ok?.()},fireok(){playing?.ok?.()},
+pkend(){playing?.end()},kissback(){playing?.undo?.()},kissok(){playing?.ok?.()},fireok(){playing?.ok?.()},fxk(){playing?.fxk?.()},
 replay(b){const x=one('acts',b.dataset.id);if(x&&SHOW[x.k])SHOW[x.k]?.(x)},
 patset(b){const{k_:k,v}=b.dataset;PT.tail=$('patt').value;PT[k]=v;if(k==='w'){if(v==='c'&&PT.to==='c')PT.to=other();if(v!=='c'&&PT.to===me)PT.to=other();if(!PT.own)rollTail()}patPaint()},
 patroll(b){rollTail();$('patt').value=PT.tail;if(!calm())b.animate([{transform:'rotate(0)'},{transform:'rotate(360deg) scale(1.2)'},{transform:'rotate(720deg)'}],{duration:450,easing:'ease-out'})},
