@@ -35,11 +35,11 @@ for(let i=bits.length-1;i>=0;i--){const p=bits[i];p.x+=p.vx*k;p.y+=p.vy*k;p.vy+=
 const EVERY=75,HOLD=30000;
 const hugMake=()=>{const o=cover_('warm','<p role="status">按住屏幕，抱一抱</p>'),s=swarm(o,o.W/2,o.H/2);let t0=0,acc=0,sent=false;
 o.draw=(t,k)=>{if(t0&&!sent){acc+=k*16.7;while(acc>EVERY){acc-=EVERY;s.add()}if(t-t0>HOLD)up()}s.draw(t,k)};
-const up=()=>{if(!t0||sent)return;const ms=Math.min(HOLD,performance.now()-t0);if(ms<450){t0=0;o.say('按久一点，松手才发出去');return}sent=true;const r=send('hug',{ms:Math.round(ms)});s.leave();o.say(`${N[other()]}会看到的`);setTimeout(()=>{o.end();sentToast(`${N[other()]}会看到的`,r)},1700)};
+const up=()=>{if(!t0||sent)return;const ms=Math.min(HOLD,performance.now()-t0);if(ms<450){t0=0;o.say('按久一点，松手才发出去');return}sent=true;const r=send('hug',{ms:Math.round(ms)});s.leave();o.say('');setTimeout(()=>{o.end();sentToast('💌',r)},1700)};
 o.e.onpointerdown=e=>{if(e.target.closest('button')||sent)return;e.preventDefault();try{o.e.setPointerCapture(e.pointerId)}catch(x){}t0=performance.now();acc=EVERY;s.at(e.clientX,e.clientY);o.say('松手就发出去')};o.e.onpointermove=e=>t0&&s.at(e.clientX,e.clientY);o.e.onpointerup=o.e.onpointercancel=up};
-const hugShow=x=>{const o=cover_('warm got',`<p role="status">${h(N[x.by])}抱了抱你</p><div class="row fb">${btn('pkend','收下','','btn')}</div>`),s=swarm(o,o.W/2,o.H*.62),ms=num(x.ms,450,HOLD);let run=0,acc=0,n=0;const mine=x.by===me||S.acts.some(y=>y.re===x.id);
+const hugShow=x=>{const o=cover_('warm got',`<p role="status">${h(N[x.by])}抱了抱你</p>`),s=swarm(o,o.W/2,o.H*.62),ms=num(x.ms,450,HOLD);let run=0,acc=0,n=0;const mine=x.by===me||S.acts.some(y=>y.re===x.id);
 o.draw=(t,k)=>{run+=k*16.7;if(run<ms){acc+=k*16.7;while(acc>EVERY){acc-=EVERY;s.add()}}s.draw(t,k)};
-o.e.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(s.pop(e.clientX,e.clientY)){n++;if(!mine)o.say(`戳破了 ${n} 颗`)}});
+o.e.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(s.pop(e.clientX,e.clientY)){n++;if(!mine)o.say(`${n}`)}});
 o.done=()=>{if(n&&!mine){send('pop',{re:x.id,n});render()}}};
 
 // 亲亲：点哪里，唇印就留在哪里
@@ -48,28 +48,30 @@ const lipSprite=()=>{if(lsp)return lsp;const c=document.createElement('canvas');
 const up=new Path2D('M-138 4C-104-30-66-66-34-64C-16-63-8-50 0-48C8-50 16-63 34-64C66-66 104-30 138 4C96-2 52-12 26-10C14-9 8-4 0-4C-8-4-14-9-26-10C-52-12-96-2-138 4Z'),lo=new Path2D('M-126 14C-88 8-50 6-26 9C-12 11-8 14 0 14C8 14 12 11 26 9C50 6 88 8 126 14C98 58 52 86 0 86C-52 86-98 58-126 14Z');x.fill(up);x.fill(lo);
 // 唇纹：顺着嘴唇擦掉一些细线，边上再淡一点
 x.globalCompositeOperation='destination-out';x.lineCap='round';for(let i=-15;i<=15;i++){const X=i*8.4,q=1-Math.abs(i)/17;x.globalAlpha=.32+((i*7)&3)*.13;x.lineWidth=1.3+((i*5)&3)*.8;x.beginPath();x.moveTo(X*.72,-7);x.quadraticCurveTo(X*.9,-26*q,X*1.05,-58*q);x.stroke();x.beginPath();x.moveTo(X*.76,18);x.quadraticCurveTo(X*.95,42*q,X*.92,12+70*q);x.stroke()}x.globalAlpha=1;return lsp=c};
-const kissDraw=(o,L,t)=>{o.x.clearRect(0,0,o.W,o.H);for(const p of L){const a=Math.min(1,(t-p.t0)/220);if(a<=0)continue;const s=(1.5-.5*a)*p.s;o.x.save();o.x.globalAlpha=a*.94;o.x.translate(p.x*o.W,p.y*o.H);o.x.rotate(p.r);o.x.drawImage(lipSprite(),-s/2,-s*.375,s,s*.75);o.x.restore()}};
-const kissAt=(p,i,t0)=>({x:num(p[0],0,1),y:num(p[1],0,1),r:((i*37)%70-35)*Math.PI/180,s:112+(i*29)%46,t0});
-const kissMake=()=>{const o=cover_('warm kissy',`<p role="status">想亲哪里就点哪里</p><div class="row fb" hidden>${btn('kissback','少亲一下','','btn alt')}${btn('kissok',`给${h(N[other()])}`,'','btn')}</div>`),L=[],P0=[];o.draw=t=>kissDraw(o,L,t);const foot=()=>o.e.querySelector('.fb').hidden=!L.length;
+const kissDraw=(o,L,t)=>{o.x.clearRect(0,0,o.W,o.H);for(const p of L){const a=Math.min(1,(t-p.t0)/220);if(a<=0)continue;const s=(1.5-.5*a)*p.s;o.x.save();o.x.globalAlpha=a*.94;o.x.translate(p.x*o.W,p.y*o.H);o.x.rotate(p.r);if(p.paw){o.x.font=`${s*.62}px "Apple Color Emoji","Noto Color Emoji",sans-serif`;o.x.textAlign='center';o.x.textBaseline='middle';o.x.fillText('🐾',0,0)}else o.x.drawImage(lipSprite(),-s/2,-s*.375,s,s*.75);o.x.restore()}};
+const kissAt=(p,i,t0)=>({x:num(p[0],0,1),y:num(p[1],0,1),r:((i*37)%70-35)*Math.PI/180,s:112+(i*29)%46,t0,paw:i>0&&(Math.round(p[0]*1000)*7+Math.round(p[1]*1000)*3)%9===0});
+const kissMake=(at)=>{const o=cover_('warm kissy',`<p role="status"></p><div class="row fb" hidden>${btn('kissback','少亲一下','','btn alt')}${btn('kissok',`给${h(N[other()])}`,'','btn')}</div>`),L=[],P0=[];o.draw=t=>kissDraw(o,L,t);const foot=()=>o.e.querySelector('.fb').hidden=!L.length;
 o.e.addEventListener('pointerdown',e=>{if(e.target.closest('button')||L.length>=24)return;e.preventDefault();const p=[+(e.clientX/o.W).toFixed(3),+(e.clientY/o.H).toFixed(3)];P0.push(p);L.push(kissAt(p,L.length,performance.now()));foot()});
-o.undo=()=>{L.pop();P0.pop();foot()};o.ok=()=>{if(!P0.length)return;const r=send('kiss',{p:P0});o.end();sentToast(`${N[other()]}会看到的`,r)}};
-const kissShow=x=>{const P0=(Array.isArray(x.p)?x.p:[]).slice(0,24),o=cover_('warm kissy got',`<p role="status">${h(N[x.by])}${actSay(x)}</p><div class="row fb">${x.by===me?'':btn('play','亲回去','data-v="kiss"','btn alt')}${btn('pkend','收下','','btn')}</div>`),t0=performance.now()+500,L=P0.map((p,i)=>kissAt(p,i,t0+i*420));o.draw=t=>kissDraw(o,L,t)};
+if(at){P0.push(at);L.push(kissAt(at,0,performance.now()));foot()}o.undo=()=>{L.pop();P0.pop();foot()};o.ok=()=>{if(!P0.length)return;const r=send('kiss',{p:P0});o.end();sentToast('💌',r)}};
+const kissShow=x=>{const P0=(Array.isArray(x.p)?x.p:[]).slice(0,24),o=cover_('warm kissy got',`<p role="status">${h(N[x.by])}${actSay(x)}</p>`),t0=performance.now()+500,L=P0.map((p,i)=>kissAt(p,i,t0+i*420));o.draw=t=>kissDraw(o,L,t);
+// 看完了，点哪里就亲回哪里
+if(x.by!==me)o.e.addEventListener('pointerdown',e=>{if(e.target.closest('button')||performance.now()<t0+L.length*420)return;e.preventDefault();o.end(true);kissMake([+(e.clientX/o.W).toFixed(3),+(e.clientY/o.H).toFixed(3)])})};
 
 // 累瘫了：屋里暗下来，猫睡在旁边打呼噜；对方点一下，盖上被子
 const QUILT=(()=>{let s='';for(let y=0;y<5;y++)for(let x=0;x<9;x++)s+=`<rect x="${x*50}" y="${y*50+26}" width="50" height="50" fill="${['#c9636f','#f1d9c4','#8f3d4c','#e6b08f'][(x*2+y*3+(x*y)%2)%4]}"/><path d="M${x*50+6} ${y*50+32}h38v38h-38z" fill="none" stroke="#fff6" stroke-width="1.6" stroke-dasharray="4 4"/>`;return`<svg viewBox="0 0 450 276" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="qc"><path d="M0 34C60 6 120 30 190 20S330 4 450 30V276H0Z"/></clipPath></defs><g clip-path="url(#qc)">${s}<path d="M0 34C60 6 120 30 190 20S330 4 450 30V58C330 32 250 48 190 48S60 34 0 62Z" fill="#fff4e6"/></g></svg>`})();
 const tiredScene=(p,foot,on)=>{const o=cover_('sleepy',`<div class="bedn"><i class="cs" aria-hidden="true"></i><span class="zz2" aria-hidden="true"><i>呼</i><i>噜</i><i>呼</i><i>噜</i></span><div class="quilt${on?' on':''}">${QUILT}</div></div><p role="status">${p}</p>${foot}`);return o};
-const tiredMake=()=>{const r=send('tired',{}),o=tiredScene(`${h(N[other()])}会看到的，歇着吧`,'');render();toast('歇着吧',()=>{revert(r.ch);playing?.end();toast('收回来了')});setTimeout(()=>o.end(),7000)};
+const tiredMake=()=>{const r=send('tired',{}),o=tiredScene(`歇着吧`,'');render();toast('💤',()=>{revert(r.ch);playing?.end();toast('收回来了')});setTimeout(()=>o.end(),7000)};
 const tiredShow=x=>{const done=S.acts.some(y=>y.re===x.id),o=tiredScene(`${h(N[x.by])}今天累瘫了`,done||x.by===me?'':'<span class="hint2">点一下，盖上被子</span>',done);if(done||x.by===me)return;let on=false;
 o.e.addEventListener('click',e=>{if(e.target.closest('button')||on)return;on=true;o.e.querySelector('.hint2')?.remove();o.e.querySelector('.quilt').classList.add('on');o.say('盖好了');send('cover',{re:x.id});render();setTimeout(()=>o.end(),3200)})};
 
 // ---------- 烟花：点哪里炸哪里，隔多久点的也一起记下来 ----------
-const fireMake=()=>{const o=cover_('sky',`<p role="status">点哪里，哪里就开花</p><div class="row fb" hidden>${btn('fireok',`给${h(N[other()])}也放一遍`,'','btn')}</div>`),s=sky(o.x,o.W,o.H),P0=[];let t0=0;o.draw=(t,k)=>s.draw(k);
-o.e.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();const now=performance.now();if(!t0){t0=now;o.say('')}if(P0.length<40)P0.push([+(e.clientX/o.W).toFixed(3),+(e.clientY/o.H).toFixed(3),Math.round(Math.min(now-t0,60000))]);s.shoot(e.clientX,e.clientY,P0.length);o.e.querySelector('.fb').hidden=false});
-o.ok=()=>{const r=send('fire',{p:P0});o.end();sentToast(`${N[other()]}会看到的`,r)}};
-const fireShow=x=>{const P0=(Array.isArray(x.p)?x.p:[]).slice(0,40),o=cover_('sky got',`<p role="status">${h(N[x.by])}给你放了烟花</p><div class="row fb">${x.by===me?'':btn('play','也放几朵','data-v="fire"','btn alt')}${btn('pkend','看完了','','btn')}</div>`),s=sky(o.x,o.W,o.H);let i=0,run=-500,extra=P0.length;
+const fireMake=(at)=>{const o=cover_('sky',`<p role="status"></p><div class="row fb" hidden>${btn('fireok',`给${h(N[other()])}`,'','btn')}</div>`),s=sky(o.x,o.W,o.H),P0=[];let t0=0;o.draw=(t,k)=>s.draw(k);
+o.e.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();const now=performance.now();if(!t0){t0=now;o.say('')}if(P0.length<40)P0.push([+(e.clientX/o.W).toFixed(3),+(e.clientY/o.H).toFixed(3),Math.round(Math.min(now-t0,60000))]);s.shoot(e.clientX,e.clientY,P0.length);o.e.querySelector('.fb').hidden=false});if(at){t0=performance.now();P0.push([...at,0]);s.shoot(at[0]*o.W,at[1]*o.H,1);o.e.querySelector('.fb').hidden=false}
+o.ok=()=>{const r=send('fire',{p:P0});o.end();sentToast('💌',r)}};
+const fireShow=x=>{const P0=(Array.isArray(x.p)?x.p:[]).slice(0,40),o=cover_('sky got',`<p role="status">${h(N[x.by])}给你放了烟花</p>`),s=sky(o.x,o.W,o.H);let i=0,run=-500,extra=P0.length;
 // 隔得太久的空当缩短一点，不让人干等
 let q=0,prev=0;const T=P0.map(p=>{q+=Math.min(1800,Math.max(0,num(p[2],0,60000)-prev));prev=num(p[2],0,60000);return q});
-o.draw=(t,k)=>{run+=k*16.7;while(i<P0.length&&T[i]<=run){s.shoot(num(P0[i][0],0,1)*o.W,num(P0[i][1],0,1)*o.H,i+1);i++}s.draw(k)};o.e.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))s.shoot(e.clientX,e.clientY,++extra)})};
+o.draw=(t,k)=>{run+=k*16.7;while(i<P0.length&&T[i]<=run){s.shoot(num(P0[i][0],0,1)*o.W,num(P0[i][1],0,1)*o.H,i+1);i++}s.draw(k)};o.e.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(x.by===me||i<P0.length)return s.shoot(e.clientX,e.clientY,++extra);e.preventDefault();o.end(true);fireMake([+(e.clientX/o.W).toFixed(3),+(e.clientY/o.H).toFixed(3)])})};
 
 // ---------- 拍一拍造句：谁 怎么了 谁的哪里，并怎么样 ----------
 const VERB={拍:['拍了拍','👋',''],戳:['戳了戳','👉',''],亲:['亲了','💋','一口'],抱:['抱了抱','🤗',''],捏:['捏了捏','🤏',''],咬:['咬了','🦷','一口'],踹:['踹了','🦶','一脚']};
@@ -123,7 +125,7 @@ replay(b){const x=one('acts',b.dataset.id);if(x&&SHOW[x.k])SHOW[x.k]?.(x)},
 patset(b){const{k_:k,v}=b.dataset;PT.tail=$('patt').value;PT[k]=v;if(k==='w'){if(v==='c'&&PT.to==='c')PT.to=other();if(v!=='c'&&PT.to===me)PT.to=other();if(!PT.own)rollTail()}patPaint()},
 patroll(b){rollTail();$('patt').value=PT.tail;if(!calm())b.animate([{transform:'rotate(0)'},{transform:'rotate(360deg) scale(1.2)'},{transform:'rotate(720deg)'}],{duration:450,easing:'ease-out'})},
 patback(b){const v=b.dataset.v;playing?.end(true);patMake(v)}});
-document.addEventListener('submit',e=>{if(e.target.id!=='patf')return;e.preventDefault();e.stopImmediatePropagation();const t=$('patt').value.trim().replace(/^，?并/,'').slice(0,40),r=send('pat',{w:PT.w,v:PT.v,to:PT.to,at:PT.at,tail:t,own:!!t&&!TAIL.includes(t)&&!CATTAIL.includes(t)});close();setTimeout(()=>{patShow(r.x);sentToast(`${N[other()]}会看到的`,r)},DUR())},true);
+document.addEventListener('submit',e=>{if(e.target.id!=='patf')return;e.preventDefault();e.stopImmediatePropagation();const t=$('patt').value.trim().replace(/^，?并/,'').slice(0,40),r=send('pat',{w:PT.w,v:PT.v,to:PT.to,at:PT.at,tail:t,own:!!t&&!TAIL.includes(t)&&!CATTAIL.includes(t)});close();setTimeout(()=>{patShow(r.x);sentToast('💌',r)},DUR())},true);
 
 // ---------- 对方上次来的时间 ----------
 // 开着的时候几分钟记一次，存在单独的小文件里，不用每次传全部记录
