@@ -107,4 +107,4 @@ dial(){open=null;KD={step:0,v:+(+(kg(me).at(-1)?.kg||60)).toFixed(1)};dialShow()
 dialcat(){KD={step:1,mine:KD.v,v:+(KD.v+ +(kg('c').at(-1)?.kg||5)).toFixed(1)};dialShow()},
 dialok(){const k=KD;if(k.step){const c=+(k.v-k.mine).toFixed(1);if(!(c>0&&c<30)){$('kdc').textContent='这个数不对，再拨拨';return}close();act(`${N.p} ${c} 公斤，记下啦`,()=>{setKg('c',today(),c);setKg(me,today(),k.mine)})}else{close();act('记下啦',()=>setKg(me,today(),k.v))}}});
 // 所有文件都到齐了再打开
-boot().then(()=>{setTimeout(party,600);for(const t of[1500,4500])setTimeout(arrive,t)});
+boot().then(()=>{lvStart();intro();setTimeout(party,600);for(const t of[1500,4500])setTimeout(arrive,t)});

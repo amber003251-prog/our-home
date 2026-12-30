@@ -17,7 +17,6 @@ const cakeFor=()=>dates(today()).some(x=>S.kin.some(k=>x.name===k.name+'的生�
 const mirSee=()=>{const m=S.set['mir-'+other()];return m&&Array.isArray(m.p)&&S.wash.some(x=>x.k==='洗澡'&&x.who===me&&x.d===today())?m:null};
 const eggsOf=k=>{let o='';
 if(k==='hall')for(const[w,c,d,i,x]of[['b','#4f7fa8','#5f8db3','#b9c9d6',29],['a','#d8748c','#e08aa0','#f0cdd4',54]])if(cameIn(w))o+=`<button class="slp" data-a="slp" aria-label="${h(N[w])}的拖鞋" style="left:${x}%">${slip(c,d,i)}</button>`;
-if(k==='living'&&fireN)o+=`<span class="glow" style="opacity:${.35+fireN*.2}"></span><span class="fire2" style="${cut(k,[68,62,17,18])};--s:${1+fireN*.13}"></span>`;
 if(k==='study'){const a=tiltNow();if(a)o+=`<span class="patch" style="${box_([70.6,13.8,27.8,26])}"></span><span class="cutp tilt" style="${cut(k,[71.2,14.6,26.6,24.4])};transform:rotate(${a}deg)"></span>`}
 if(k==='guest'&&cakeFor())o+=`<button class="cake" data-a="cake" aria-label="蛋糕">${CAKE}</button>`;
 if(k==='bedroom'&&bothOut())o+=`<span class="torch" style="background-image:url(${art('n4-bedroom')}.jpg)"></span><span class="eyes" aria-hidden="true"><i></i><i></i></span>`;
