@@ -245,7 +245,7 @@ const openDrop=org=>{fresh=null;drop=true;fresh0();$('drop').hidden=false;$('dro
 const shutDrop=()=>{if(!drop)return;drop=false;fresh0();$('p0').inert=root!==0;render();DR.hide(()=>{$('drop').hidden=true;$('drop').innerHTML='';$('drop')._t=''})};
 const fresh0=()=>{wxO=null;day=today();month=day.slice(0,7);slot=null;more=60;find='';cat='全部'};
 const fade=()=>$('room').querySelector('.body').animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:DUR(),easing:EASE});
-const enter=(v,s,keepDay)=>{const org=$('dlg').open&&!DL.closing?DL.org:drop?DR.org:tapped;if($('dlg').open)close();const was=view!=='home'&&!RM.closing;if(drop)shutDrop();if(!keepDay)fresh0();if(was)path.push([view,sub[view]]);else path=[];view=v;if(s!==undefined)sub[v]=+s;roll=0;$('room').hidden=false;$('room')._t='';render();$('room').scrollTop=0;$('app').classList.add('in');if(was)fade();else RM.show(org);if(v==='notes')readNotes();toyMaybe()};
+const enter=(v,s,keepDay)=>{const org=$('dlg').open&&!DL.closing?DL.org:drop?DR.org:tapped;if($('dlg').open)close();const was=view!=='home'&&!RM.closing;if(drop)shutDrop();if(!keepDay)fresh0();if(was)path.push([view,sub[view]]);else path=[];view=v;if(s!==undefined)sub[v]=+s;roll=0;$('room').hidden=false;$('room')._t='';render();$('room').scrollTop=0;$('app').classList.add('in');if(was)fade();else RM.show(org);if(v==='notes')readNotes();toyMaybe();hidSniff()};
 const leave_=()=>{const b=path.pop();if(b){fresh0();[view,sub[b[0]]]=b;render();$('room').scrollTop=0;return fade()}view='home';fresh0();$('app').classList.remove('in');RM.hide(()=>{$('room').hidden=true;$('room').innerHTML='';$('room')._t=''});render()};
 // ---------- 填写表单 ----------
 // [字段, 名称, 选项, 类型, 可不填]

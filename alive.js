@@ -144,12 +144,12 @@ document.addEventListener('submit',e=>{if(e.target.id!=='say1f')return;e.prevent
 // ---------- 首页：对方最近留下的一样东西，上次什么时候来过，和几个小动作 ----------
 const taSay=()=>{const w=other(),lip=lipOf(me),n=S.notes.filter(x=>x.by===w&&!x.read),f=fogOf(),p=lastAct(w),g=gmNote(),m=felt(today(),w).filter(x=>x?.v).at(-1),liked=[...S.diary,...S.catphoto,...S.notes].some(x=>x.by===me&&S.set[likeKey(x.id,w)]===today());
 if(n.length)return{id:n[0].id,t:n[0].text,s:n.length>1?`留了 ${n.length} 张纸条`:'给你留了纸条',a:'data-a="go" data-v="notes"'};
-if(g)return{...g,a:'data-a="go" data-v="five"'};
+if(g)return{...g,a:'data-a="go" data-v="five"'};const du=duoNote();if(du)return du;
 if(lip&&lip.by===w)return{t:`亲了你 ${lip.p.length>1?lip.p.length+' 下':'一下'}`,s:'',a:''};
 if(lampOut(w))return{t:'关灯睡了',s:'',a:'data-a="go" data-v="bedroom"'};
 if(p)return{t:actSay(p),s:'',a:`data-a="replay" data-id="${h(p.id)}"`};
 if(f&&f.by===w)return{t:'在窗户上画了画',s:'',a:'data-a="go" data-v="bedroom"'};
 if(liked)return{t:'给你点了爱心',s:'',a:'data-a="go" data-v="pics"'};
-return m?{t:'今天'+(MOOD[m.v]||m.v),s:'',a:''}:null};
+const hh=hidHint();if(hh)return hh;return m?{t:'今天'+(MOOD[m.v]||m.v),s:'',a:''}:null};
 const taCard=t=>{const w=other(),n=waiting().length,b=beardOf(me),l=lipOf(me),nw=h(N[w]),dot=n||gmDot()||lipNew();if(lipNew())setTimeout(()=>{if(!document.hidden&&view==='home'&&root===0){ls.set('our-home-lip',Date.now());dots()}},4000);
 return`<section class="ta"><div class="tar"><div class="tfw"><button class="tface" data-a="kissface" aria-label="亲亲${nw}，按住放大">${facePic(w)}</button>${faceOf(w)?'':`<button class="tcam" data-a="facepic" data-v="${w}" aria-label="给${nw}放张照片">📷</button>`}</div><div>${n?`<button class="tasay dot" data-a="nextact"><b>${nw}留了点东西给你</b></button>`:t?`<${t.a?'button':'div'} class="tasay ${dot?'dot':''}" ${t.a}><b>${nw}${h(t.t)}</b>${t.s?`<small>${h(t.s)}</small>`:''}</${t.a?'button':'div'}>`:''}<span class="seenw">${seenHtml()}</span>${ls.get('our-home-kh')?'':`<small class="kh">点脸亲一下，按住放大</small>`}${!b&&l&&l.by===w?`<span class="lipd" role="img" aria-label="${nw}亲了你">${facePic(me)}</span>`:''}</div></div>${b?`<button class="bwd" data-a="wipe" aria-label="${h(N[b.by]||'')}在你脸上画了画，擦掉"><span>${facePic(me)}</span><i aria-hidden="true">🧽</i></button>`:''}</section>`};

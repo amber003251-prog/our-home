@@ -16,7 +16,7 @@ for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>clea
 document.addEventListener('pointermove',e=>{if(fpAt&&Math.hypot(e.clientX-fpAt[2],e.clientY-fpAt[3])>10)clearTimeout(fpT)},true);
 document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.tface'))e.preventDefault()});
 const kissFace=()=>{if(fpBig){fpBig=false;return}const w=other(),l=lipOf(w),q=(fpAt||[50,62]).slice(0,2).map(v=>Math.round(num(v,8,92)));S.set['lip-'+w]={p:[...(l?.p||[]),q].slice(-14),by:me,d:today(),t:Date.now()};ls.set('our-home-kh',1);save();render();const g=document.querySelector('.tface .lips g:last-child path');if(g&&!calm())g.animate([{transform:'scale(2.4)',opacity:0},{transform:'scale(.9)',opacity:1,offset:.6},{transform:'none'}],{duration:320,easing:'ease-out'});const b=document.querySelector('.tface');if(b)puffs(b,['❤️'])};
-const facePic=w=>{const f=faceOf(w);return`<span class="fpic">${f?img(f.k,0,N[w]).replace('<img','<img draggable="false" style="'+cropCss(cropOf(f.v))+'"'):`<img class="toon" draggable="false" src="art/face-${w}.webp" alt="">`}${beardSvg(w)}${lipSvg(w)}</span>`};
+const facePic=w=>{const f=faceOf(w);return`<span class="fpic">${f?img(f.k,0,N[w]).replace('<img','<img draggable="false" style="'+cropCss(cropOf(f.v))+'"'):`<img class="toon" draggable="false" src="art/face-${w}.webp" alt="">`}${beardSvg(w)}${lipSvg(w)}${decoOf(w)}</span>`};
 // 照片画成一张方图，圆角白边；还没放照片的先用一张表情卡片
 const faceTex=async w=>{const c=document.createElement('canvas');c.width=c.height=FS;const x=c.getContext('2d'),f=faceOf(w);x.beginPath();x.roundRect?x.roundRect(0,0,FS,FS,70):x.rect(0,0,FS,FS);x.clip();const g=x.createLinearGradient(0,0,FS,FS);g.addColorStop(0,'#ffe9d6');g.addColorStop(1,'#ffc9c4');x.fillStyle=g;x.fillRect(0,0,FS,FS);
 const u=f&&await photo(f.k);if(u){const i=new Image();i.src=u;try{await i.decode();const[a,b,z]=cropOf(f.v),k=Math.max(FS/i.naturalWidth,FS/i.naturalHeight)*z,W=i.naturalWidth*k,H=i.naturalHeight*k;x.drawImage(i,(FS-W)*a/100,(FS-H)*b/100,W,H)}catch(e){}}else{const i=new Image();i.src=`art/face-${w}.webp`;try{await i.decode();x.drawImage(i,FS*.12,FS*.12,FS*.76,FS*.76)}catch(e){}}
@@ -166,5 +166,5 @@ A.quilt=()=>quiltPlay();
 
 // ---------- 红点：对方做了什么、还没看过的地方亮着，看过就没了 ----------
 const GSEEN='our-home-gmt';
-const gmDot=()=>{const g=gm();return!!g&&(g.w?g.w===other()&&ls.get('our-home-gm')!==g.id:gTurn(g)===me&&g.m.length>0&&(ls.get(GSEEN)||0)<g.t)};
-const dots=()=>{const n=[waiting().length||gmDot()||lipNew(),0,newNote()||quiltDot()];document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('dot',!!n[+b.dataset.v]))};
+const gmDot=()=>{const g=gm();return fistDot()||!!g&&(g.w?g.w===other()&&ls.get('our-home-gm')!==g.id:gTurn(g)===me&&g.m.length>0&&(ls.get(GSEEN)||0)<g.t)};
+const dots=()=>{const n=[waiting().length||gmDot()||lipNew(),0,newNote()||quiltDot()||hidDot()||picNew()];document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('dot',!!n[+b.dataset.v]))};
