@@ -203,3 +203,4 @@ label{display:grid;gap:6px;font-size:15px;color:var(--mute)}label input,label se
 @media(prefers-reduced-motion:reduce){.steam i,.qh.cold{animation:none}}
 .ftl button{text-align:center}.stage .spt.scale em,.stage .spt.wand em{bottom:auto;top:-15px}.stage .spt.litter em{bottom:auto;top:-10px}.lines>.line:only-child{grid-column:1/-1;min-height:92px}.bh{display:flex;align-items:center;gap:4px}.bh h2{flex:1;margin:0}.bh .link{min-height:44px;padding:0 8px}.box .ws:not(:has(p)){display:none}
 .stage .spt.env em{top:auto;bottom:10%;left:auto;right:calc(100% - 22px);transform:none}.fpic img:not([src]),.fpic img[src=""]{visibility:hidden}
+.gmok{margin:10px 0 0;text-align:center;font-size:14px;min-height:20px;color:var(--mute)}
