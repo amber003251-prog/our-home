@@ -9,7 +9,7 @@ const isLate=()=>{const x=hourNow();return x>=23||x<6};
 // 每间在大图里的精确位置（百分比）：左、上、宽、高
 const LIT={attic:[35.2,6.7,29.55,13.95],bedroom:[6.77,22.25,55.96,18.67],bath:[64.73,22.25,28.17,18.67],study:[7.13,42.18,27.43,15.89],guest:[36.34,42.18,27.24,15.89],catroom:[65.55,42.18,27.04,15.89],living:[7.43,59.31,34.68,18.72],kitchen:[60.29,59.31,31.94,18.72],hall:[40.32,60.91,21.65,17.66]};
 const at=(k,x,y)=>`left:${(LIT[k][0]+LIT[k][2]*x).toFixed(2)}%;top:${(LIT[k][1]+LIT[k][3]*y).toFixed(2)}%`;
-const art=n=>`art/${n}`;
+const art=n=>`art/${n}`,rsrc=n=>/-(bedroom|bath|guest|catroom|la|lb|sleep)$/.test(n)?art(n.replace('4','6')+'.webp'):art(n+'.jpg');
 
 // ---------- 灯：只记在自己手机上，过一天就都亮回来 ----------
 const lampsOff=()=>{const o=ls.get('our-home-lamps');return o?.d===today()?o.off:[]};
@@ -35,16 +35,16 @@ const dimOf=k=>!isNight()?'':k==='bedroom'?bothOut()?'dim3':lampOut('a')||lampOu
 // 过节时门口挂灯笼，好日子拴气球
 const decor=()=>{if(!DRESS())return'';const d=dressDay(),f=festOf(d),k=['newyear','eve','cny','lantern','moon','nation'].includes(f)?'lantern':['love','seven','child'].includes(f)||dates(d).length?'balloon':'';return k?`<span class="deck ${k}" aria-hidden="true"><img src="${art(k)}.webp" alt=""><img src="${art(k)}.webp" alt=""></span>`:''};
 const houseHtml=()=>{const n=isNight(),l=isLate(),out=n&&bothOut(),c=catAt(),v=villa(),off=lampsOff();
-const lit=n?Object.keys(LIT).filter(k=>k==='bedroom'?true:!out&&!l&&!off.includes(k)).map(k=>`<span class="lit ${k}" style="${box_([0,0,100,100],LIT[k])}"><img src="${art(k==='bedroom'?bedImg():'n4-'+k)}.jpg" alt="" decoding="async"></span>`).join(''):'';
+const lit=n?Object.keys(LIT).filter(k=>k==='bedroom'?true:!out&&!l&&!off.includes(k)).map(k=>`<span class="lit ${k}" style="${box_([0,0,100,100],LIT[k])}"><img src="${rsrc(k==='bedroom'?bedImg():'n4-'+k)}" alt="" decoding="async"></span>`).join(''):'';
 const W=['living','bedroom'].map(k=>(p=>p?`<span class="ours ${dimOf(k)||(out?'dim2':'')}" style="${box_(WALL[k],LIT[k])}">${p}</span>`:'')(hung(k,1))).join('');
-return`<div class="house ${n?'night':''} ${DRESS()?'':'still'}"><img class="pic0" src="${art((n?'k4-':'v4-')+v)}.webp" alt="" width="1170" height="1755" decoding="async">${lit}${W}${Object.keys(SPOT).map(room).join('')}${decor()}${c==='bed'?'':c==='lawn'?catEl('walk stroll',''):catEl('',at(c,...(c==='catroom'?[.68,.75]:PERCH[c])))}${toyHouse()}</div>`};
+return`<div class="house ${n?'night':''} ${DRESS()?'':'still'}"><img class="pic0" src="${art((n?'k6-':'v6-')+v)}.webp" alt="" width="1170" height="1755" decoding="async">${lit}${W}${Object.keys(SPOT).map(room).join('')}${decor()}${c==='bed'?'':c==='lawn'?catEl('walk stroll',''):catEl('',at(c,...(c==='catroom'?[.68,.75]:PERCH[c])))}${toyHouse()}</div>`};
 
 // ---------- 走进房间：灯、窗帘、电视、冰箱都能点 ----------
 // 下面的位置都是房间图的百分比：左、上、宽、高。出图脚本会打印，换图要一起换
-const HOT={bedroom:{win:[78,19,17,58],bed:[33,62,28,33],wall:[39,8,22,24]},living:{lamp:[5,29,16,17],tv:[62,22,28,21],wall:[20,8,36,30],table:[33,76,27,20],sofa:[12,54,40,20]},kitchen:{lamp:[18,20,38,14],fridge:[65,23,26,63]},bath:{lamp:[38,15,13,10],tub:[51,69,45,29]},study:{lamp:[85,51,13,15],pic:[71,15,27,25]},guest:{lamp:[66,54,12,18],pic:[23,8,27,22]},catroom:{lamp:[42,9,11,13]},attic:{lamp:[50,65,12,15]}};
-const WALL={living:[22.11,11.24,31.92,24.65],bedroom:[39.79,10.52,19.4,21.03]},TVP=[62.17,22.86,27.5,19.07],CURT=[72.48,10.8,26.1,84.16],NAP=[37.5,48,11,17];
+const HOT={bedroom:{win:[75,19,21,60],bed:[33,62,28,33],wall:[39,8,22,24]},living:{lamp:[5,29,16,17],tv:[62,22,28,21],wall:[20,8,36,30],table:[33,76,27,20],sofa:[12,54,40,20]},kitchen:{lamp:[18,20,38,14],fridge:[65,23,26,63]},bath:{lamp:[38,15,13,10],tub:[51,69,45,29]},study:{lamp:[85,51,13,15],pic:[71,15,27,25]},guest:{lamp:[41,5,12,17],pic:[23,8,27,22]},catroom:{lamp:[42,9,11,13],win:[45,30,40,32]},attic:{lamp:[50,65,12,15]}};
+const WALL={living:[22.11,11.24,31.92,24.65],bedroom:[39.79,10.52,19.4,21.03]},TVP=[62.17,22.86,27.5,19.07],CURT=[70.57,10.8,28.01,84.16],NAP=[37.5,48,11,17];
 // 每间窗玻璃的位置，下雨下雪时窗外跟着下
-const WINS={bedroom:[80,20,12.6,57],bath:[58,18,22,37],guest:[75,7,17,42],catroom:[58,8,21,40]};
+const WINS={bedroom:[75.8,19.6,20.6,74],bath:[55.4,20.2,29.6,30.2],guest:[63.4,6.6,28,57],catroom:[43.4,29.2,41,37.6]};
 const HOTN={lamp:'开灯关灯',win:'窗户',bed:'抢被子',tv:'电视',fridge:'打开冰箱',tub:'泡个澡',pic:'墙上的画',wall:'墙上的照片',table:'五子棋',sofa:'瘫一会儿'};
 let curtain=false,tvOn=false,tvN=0,fridgeOpen=false;
 const foggy=()=>seasonOf(dressDay())==='winter'||['a','b'].some(w=>felt(today(),w).some(m=>/雨|雪/.test(m?.wx||'')));
@@ -53,10 +53,8 @@ const fogSvg=f=>`<svg viewBox="0 0 100 130" preserveAspectRatio="none" aria-hidd
 const tvPics=()=>album().slice(0,40).map(y=>pics(y.x)[0]);
 const LAMPS={a:[23,58,9,17],b:[68.5,58,9,17]};
 const stage=k=>{const n=isNight(),l=isLate(),bed=k==='bedroom',c=catAt(),off=lampOff(k),src=bed?bedImg():(n?'n4-':'d4-')+(k==='kitchen'&&fridgeOpen?'fridge':k),T=tvPics(),tv=k==='living'&&tvOn&&T.length?T[tvN%T.length]:'',f=bed&&!curtain&&foggy(),w=wxNow(),P0=WALL[k]?hung(k,0):'',dm=bed?dimOf(k):'';
-return`<div class="stage ${k} ${off&&!bed?n?'dark':'shade':''} ${DRESS()?'':'still'}" data-room="${k}"><img class="rp" src="${art(src)}.jpg" alt="" decoding="async">
-${WINS[k]&&w&&DRESS()&&!calm()&&!(bed&&curtain)?`<span class="wxw" style="${box_(WINS[k])}">${wxFall(w,9)}</span>`:''}
-${f?`<span class="fog ${n?'n':''}" style="${box_(WINS.bedroom)}">${fogOf()?fogSvg(fogOf()):''}</span>`:''}
-${bed&&curtain?`<img class="cur ${dm}" src="${art(n?'n4-cur':'d4-cur')}.jpg" alt="" style="${box_(CURT)}">`:''}
+return`<div class="stage ${k} ${off&&!bed?n?'dark':'shade':''} ${DRESS()?'':'still'}" data-room="${k}">${outOf(k,n,w,f)}<img class="rp" src="${rsrc(src)}" alt="" decoding="async">
+${bed&&curtain?`<img class="cur ${dm}" src="${art(n?'n6-cur':'d6-cur')}.jpg" alt="" style="${box_(CURT)}">`:''}
 ${P0?`<span class="ours ${dm}" style="${box_(WALL[k])}">${P0}</span>`:''}${k==='living'&&S.iou.some(x=>x.text&&!x.done)?'<span class="iouP" aria-hidden="true">欠条</span>':''}${tv?`<span class="ours tvp" style="${box_(TVP)}">${img(tv,0,'电视上的照片')}</span>`:''}
 ${propsOf(k)}${Object.entries(HOT[k]||{}).map(([a,r])=>`<button class="spt ${a}" data-a="hot" data-v="${a}" data-k_="${k}" aria-label="${HOTN[a]}" style="${box_(r)}">${tagOf(k,a)}</button>`).join('')}
 ${bed?['a','b'].map(w=>`<button class="spt la ${lampOut(w)?'out':''}" data-a="lamp" data-v="${w}" aria-label="${h(N[w])}的灯" style="${box_(LAMPS[w])}"></button>`).join(''):''}

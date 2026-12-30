@@ -4,7 +4,7 @@ Object.assign(HOT.living,{fire:[66,58,21,24]});Object.assign(HOT.attic,{trunk:[1
 Object.assign(HOTN,{fire:'壁炉',trunk:'旧箱子',mir:'镜子',yarn:'毛线球'});
 const V4=(b,s)=>`<svg viewBox="${b}" aria-hidden="true">${s}</svg>`;
 // 从房间图里剪一块下来单独动
-const cut=(k,r)=>`${box_(r)};background-image:url(${art((isNight()?'n4-':'d4-')+k)}.jpg);background-size:${1e4/r[2]}% ${1e4/r[3]}%;background-position:${r[0]/(100-r[2])*100}% ${r[1]/(100-r[3])*100}%`;
+const cut=(k,r)=>`${box_(r)};background-image:url(${rsrc((isNight()?'n4-':'d4-')+k)});background-size:${1e4/r[2]}% ${1e4/r[3]}%;background-position:${r[0]/(100-r[2])*100}% ${r[1]/(100-r[3])*100}%`;
 const slip=(c,d,i)=>V4('0 0 84 46',[2,43].map((x,n)=>`<g transform="translate(${x} ${n?1:0}) rotate(${n?4:-4} 19 23)"><ellipse cx="20" cy="41" rx="20" ry="4" fill="#0005"/><path d="M4 14C6 4 13 1 19 1s13 3 15 13c2 12 0 27-15 27S2 26 4 14z" fill="${d}"/><path d="M8 13C10 6 14 4 19 4s9 2 11 9c1 7 0 11-11 11S7 20 8 13z" fill="${i}"/><path d="M4 22c4-7 26-7 30 0 1 11-2 19-15 19S3 33 4 22z" fill="${c}"/><path d="M8 24c5-4 17-4 22 0" fill="none" stroke="#fff5" stroke-width="2" stroke-linecap="round"/></g>`).join(''));
 const YARN=V4('0 0 60 60','<ellipse cx="30" cy="56" rx="22" ry="3.500" fill="#0004"/><defs><radialGradient id="yg" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ff8a78"/><stop offset="1" stop-color="#b8261f"/></radialGradient></defs><circle cx="30" cy="31" r="24" fill="url(#yg)"/><g fill="none" stroke="#ffc2b5" stroke-opacity=".7" stroke-width="1.700"><path d="M9 22c14-8 32-6 43 6M7 31c15-10 34-7 46 4M10 41c12-9 28-8 38 4M20 10c-8 14-6 32 6 44M31 8c-9 14-7 33 6 45M42 11c-8 12-6 27 5 36"/></g><path d="M50 46c8 6 2 11 9 10" fill="none" stroke="#c9352b" stroke-width="2.400" stroke-linecap="round"/>');
 const LOG=V4('0 0 90 34','<rect x="8" y="6" width="74" height="22" rx="11" fill="#7a4a2a"/><path d="M20 10h44M26 17h48M18 23h40" stroke="#5a3218" stroke-width="2" stroke-linecap="round"/><ellipse cx="78" cy="17" rx="8" ry="11" fill="#d9a870"/><ellipse cx="78" cy="17" rx="4.500" ry="6.500" fill="none" stroke="#a87444" stroke-width="1.500"/>');
@@ -19,7 +19,7 @@ const eggsOf=k=>{let o='';
 if(k==='hall')for(const[w,c,d,i,x]of[['b','#4f7fa8','#5f8db3','#b9c9d6',29],['a','#d8748c','#e08aa0','#f0cdd4',54]])if(cameIn(w))o+=`<button class="slp" data-a="slp" aria-label="${h(N[w])}的拖鞋" style="left:${x}%">${slip(c,d,i)}</button>`;
 if(k==='study'){const a=tiltNow();if(a)o+=`<span class="patch" style="${box_([70,13.9,28.75,26.5])};background-image:url(${art(isNight()?'n5':'d5')}-wall.webp)"></span><span class="cutp tilt" style="${cut(k,[71.2,14.6,26.6,24.4])};transform:rotate(${a}deg)"></span>`}
 if(k==='guest'&&cakeFor())o+=`<button class="cake" data-a="cake" aria-label="蛋糕">${CAKE}</button>`;
-if(k==='bedroom'&&bothOut())o+=`<span class="torch" style="background-image:url(${art('n4-bedroom')}.jpg)"></span><span class="eyes" aria-hidden="true"><i></i><i></i></span>`;
+if(k==='bedroom'&&bothOut())o+=`<span class="torch" style="background-image:url(${rsrc('n4-bedroom')})"></span><span class="eyes" aria-hidden="true"><i></i><i></i></span>`;
 const y=S.set.yarn;if(y&&y.k===k&&YP[k])o+=`<button class="yarn" data-a="yarn" aria-label="毛线球" style="left:${YP[k][0]}%;top:${YP[k][1]}%">${YARN}</button>`;return o+toysOf(k)};
 const mirFog=()=>{const m=mirSee();return m?fogSvg(m):''};
 const hotE=A.hot;A.hot=b=>{const v=b.dataset.v,k=b.dataset.k_;

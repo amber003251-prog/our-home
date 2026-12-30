@@ -1,0 +1,23 @@
+'use strict';
+// ---------- 窗外：玻璃是透明的，后面垫一张当季的花园。雨雪、花瓣、落叶都下在窗框后面 ----------
+// 每扇窗看出去的地方：窗的宽高（像素比）、看到图里横向哪儿、从多高到多高
+const OUTV={bedroom:[1.98,3.56,.3,.13,.86],guest:[2.69,4.79,.63,.1,.8],catroom:[3.94,3.18,.43,.4,.83],bath:[2.84,2.88,.7,.18,.72]};
+const outBox=k=>{const[w,h_,u,a,b]=OUTV[k],s=h_/(b-a);return{w:s/w*100,l:-(u*s-w/2)/w*100,t:-a/(b-a)*100,s,h:h_,W:w}};
+const outSea=()=>{const v=villa();return v==='xmas'?'winter':v};
+// 花园里那两串灯在图里的位置，按画图时的镜头算
+const outBulb=k=>{const o=outBox(k),B=WINS[k],r=3.5*Math.PI/180,L=[];for(const[x0,x1,z,y]of[[-6,-.3,2.75,7],[-.3,5.9,2.85,7.1]])for(let i=0;i<20;i++){const u=i/19,x=x0+(x1-x0)*u,Z=z-.62*4*u*(1-u)-1.75,Y=y+3,f=Y*Math.cos(r)+Z*Math.sin(r),U=.5+x/f*34/36,V=.5-(Z*Math.cos(r)-Y*Math.sin(r))/f*34/36,p=o.l+U*o.w,q=o.t+V*o.s/o.h*100;if(p>4&&p<96&&q>4&&q<96)L.push([B[0]+p*B[2]/100,B[1]+q*B[3]/100])}return L};
+const petals=s=>s==='spring'||s==='autumn'?Array.from({length:7},(_,i)=>`<i class="pt ${s}" style="left:${(i*37+9)%100}%;animation-duration:${(6+i%4*1.3).toFixed(1)}s;animation-delay:-${(i*1.9).toFixed(1)}s"></i>`).join(''):'';
+const outOf=(k,n,w,f)=>{if(!WINS[k]||k==='bedroom'&&curtain)return'';const o=outBox(k),s=outSea(),mv=DRESS()&&!calm();return`<span class="out ${k} ${n?'n':''}" aria-hidden="true" style="${box_(WINS[k])}"><img src="${art(`o6-${s}-${n?'n':'d'}.webp`)}" alt="" decoding="async" style="width:${o.w.toFixed(1)}%;left:${o.l.toFixed(1)}%;top:${o.t.toFixed(1)}%">${mv&&k!=='bath'?w?`<span class="wxw">${wxFall(w,k==='bedroom'?12:9)}</span>`:petals(s):''}${f?`<span class="fog ${n?'n':''}">${fogOf()?fogSvg(fogOf()):''}</span>`:''}${k==='catroom'&&birdOk(n)?`<i class="bird" style="left:${birdX}%"><img src="${art('bird.webp')}" alt=""></i>`:''}</span>`};
+// ---------- 猫的窗外有只小鸟：自己蹦来蹦去，点一下就飞走，过会儿又回来 ----------
+let birdX=46,birdT=0,birdAway=0;const birdOk=n=>!n&&!/暴|台风|雷/.test(wxNow()||'')&&Date.now()>birdAway;
+const birdE=()=>document.querySelector('#room .out .bird'),birdDo=async(e,F,d,z='ease-in-out')=>{const a=e.animate(F,{duration:d,easing:z});await a.finished.catch(()=>{});a.cancel()};
+const birdHop=async()=>{const e=birdE();if(!e||calm()||document.hidden||e.dataset.b)return;const i=e.firstChild,r=Math.random();
+if(r<.45){const to=Math.max(8,Math.min(84,birdX+(Math.random()<.5?-1:1)*(9+Math.random()*8))),dir=to<birdX?1:-1,W=e.parentNode.clientWidth/100;i.style.transform=`scaleX(${dir})`;e.dataset.b=1;await birdDo(e,[{transform:'none'},{transform:`translate(${(to-birdX)*W*.5}px,-28%)`},{transform:`translate(${(to-birdX)*W}px,0)`}],340);if(e.dataset.b==='fly')return;birdX=to;if(e.isConnected){e.style.left=to+'%';delete e.dataset.b}}
+else if(r<.75)await birdDo(i,[{transform:i.style.transform||'none'},{transform:(i.style.transform||'')+' rotate(-24deg) translateY(8%)',offset:.3},{transform:(i.style.transform||'')+' rotate(-6deg)',offset:.5},{transform:(i.style.transform||'')+' rotate(-26deg) translateY(8%)',offset:.7},{transform:i.style.transform||'none'}],700);
+else i.style.transform=i.style.transform==='scaleX(-1)'?'scaleX(1)':'scaleX(-1)'};
+const birdFly=async()=>{const e=birdE();if(!e||e.dataset.b==='fly')return;e.getAnimations().forEach(x=>x.cancel());e.dataset.b='fly';birdAway=Date.now()+9000;const i=e.firstChild,H=e.parentNode.clientHeight,W=e.parentNode.clientWidth;i.style.transform='scaleX(-1)';if(!calm()){i.animate([{scale:'1 1'},{scale:'1 .72'},{scale:'1 1'}],{duration:130,iterations:9});await birdDo(e,[{transform:'none'},{transform:`translate(${W*.3}px,${-H*.45}px) scale(.8)`},{transform:`translate(${W*.95}px,${-H*1.1}px) scale(.45)`}],1050,'ease-in')}e.remove();clearTimeout(birdT);birdT=setTimeout(birdBack,9200)};
+const birdBack=async()=>{const o=document.querySelector('#room .out.catroom');if(!o||birdE()||!birdOk(isNight()))return;birdX=12+Math.random()*70;const e=document.createElement('i');e.className='bird';e.style.left=birdX+'%';e.innerHTML=`<img src="${art('bird.webp')}" alt="">`;e.dataset.b=1;o.append(e);if(!calm()){e.firstChild.animate([{scale:'1 1'},{scale:'1 .72'},{scale:'1 1'}],{duration:130,iterations:8});await birdDo(e,[{transform:`translate(${o.clientWidth*.9}px,${-o.clientHeight}px) scale(.45)`},{transform:'translate(20px,-30%) scale(.95)',offset:.8},{transform:'none'}],1100,'ease-out')}if(e.dataset.b==='fly')return;delete e.dataset.b;catSees()};
+// 猫在屋里就扭头看它
+const catSees=()=>{const c=catIn();if(!c||c.dataset.do||c.dataset.off||calm())return;catDo(c,'right');if(Math.random()<.5)murmur(c,pickNew('bird',['啾？','它又来了','我就看看']))};
+setInterval(()=>{if(view==='catroom'&&!document.hidden&&!$('dlg').open){birdE()?birdHop():birdBack()}},1700);
+const hotW=A.hot;A.hot=b=>{if(b.dataset.v==='win'&&b.dataset.k_==='catroom'){if(birdE()){birdFly();catSees()}else birdBack()}else hotW(b)};

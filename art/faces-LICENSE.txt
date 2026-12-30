@@ -21,3 +21,5 @@ face-a.webp, face-b.webp: Fluent Emoji 3D, https://github.com/microsoft/fluentui
     LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE
+
+art/bird.webp: "Bird" (3D) from Fluent Emoji, same MIT license, recoloured.
