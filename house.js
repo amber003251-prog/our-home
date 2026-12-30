@@ -18,6 +18,6 @@ for(const k in ROOMS){P[k]=inside(k);TITLE[k]=ROOMS[k][0]}
 P.hall=()=>{const t=today(),i=nowSlot(),m=felt(t,me)[i];return`${pic('hall')}
 <h2 class="s">外面天气</h2>${wxPick(m)}
 <h2 class="s">今天</h2><div class="works">${['a','b'].map(w=>`<div><span>${h(N[w])}</span><div class="toggle">${['上班','休'].map(v=>btn('work',v==='休'?'休息':v,`${D_({w,v:v==='休'?'休':'班'})} aria-pressed="${rest(t,w)===(v==='休')}"`,'')).join('')}</div></div>`).join('')}</div>
-<div class="lines"><button class="line k5" style="grid-column:1/-1;min-height:92px" data-a="cfg">${ic('cfg')}<b>设置和备份</b></button></div><div class="row" style="margin-top:8px">${btn('plain',DRESS()?'关掉装扮':'打开装扮','','link')}</div>`};
+<div class="lines"><button class="line k5" style="grid-column:1/-1;min-height:92px" data-a="cfg">${ic('cfg')}<b>设置和备份</b></button></div><div class="row" style="margin-top:8px">${btn('plain',DRESS()?'关掉装扮':'打开装扮','','link')}${btn('move',calm()?'打开动画':'关掉动画','','link')}</div>`};
 // 一整张立体别墅图，按季节换；十二月到元旦多一棵圣诞树
 const villa=()=>{const q=seasonOf(dressDay()),m=dressDay().slice(5);return q==='winter'&&DRESS()&&(m>='12-01'||m<='01-03')?'xmas':q};

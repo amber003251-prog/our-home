@@ -33,8 +33,9 @@ const wxFall=(w,n)=>{const r=RAIN[w]||0,s=SNOWS[w]||0,o=[];for(let i=0,k=Math.ro
 for(let i=0,k=Math.round([0,.6,1.1,2][s]*n);i<k;i++)o.push(`<i class="snow" style="left:${(i*61.8+11)%102}%;--z:${4+(i*3)%5+s}px;--t:${8-s*1.4+(i*7)%5}s;--w:${(i%2?1:-1)*(10+(i*11)%24)}px;animation-delay:-${(i*1.7)%9}s"></i>`);
 return o.join('')+(w==='雷阵雨'?'<b class="bolt"></b>':'')+(w==='雾'||w==='霾'?`<b class="mist ${w==='霾'?'h':''}"></b>`:'')};
 let fxKey='';
-const dress=()=>{const d=dressDay(),on=DRESS(),s=seasonOf(d),f=on&&FESTS[festOf(d)];document.documentElement.dataset.sea=on?s:'';const wx=on&&!calm()&&wxNow(),fall=wx?wxFall(wx,innerWidth<350?16:24):'',key=[on,s,festOf(d),wx].join();if(key!==fxKey){fxKey=key;const L=!on||calm()?[]:f?.fall||SEASON[s].fall,n=innerWidth<350?9:13;
-$('fx').innerHTML=fall||(L.length?Array.from({length:n},(_,i)=>{const e=L[i%L.length],t=11+(i*7)%9,z=e==='snow'?6+(i*5)%7:e==='glow'?5+i%4:12+(i*5)%8;return`<i class="${e==='snow'||e==='glow'?e:'em'}" style="left:${(i*37+9)%100}%;--z:${z}px;--t:${t}s;--w:${(i%2?1:-1)*(12+(i*11)%26)}px;animation-delay:-${(i*3.7)%t}s">${e==='snow'||e==='glow'?'':e}</i>`}).join(''):'');document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()}};
+const dress=()=>{const d=dressDay(),on=DRESS(),s=seasonOf(d),f=on&&FESTS[festOf(d)];document.documentElement.dataset.sea=on?s:'';const wx=on&&!calm()&&wxNow(),fall=wx?wxFall(wx,innerWidth<350?16:24):'',key=[on,s,festOf(d),wx].join();if(key!==fxKey){fxKey=key;const L=!on||calm()?[]:f?.fall||SEASON[s].fall,n=innerWidth<350?11:17;
+// 冬天院子里铺着雪，记了雨也照样飘雪，雨和雪一起下
+const mix=fall&&!SNOWS[wx]&&L.includes('snow');$('fx').innerHTML=(fall||'')+(!fall||mix?(L.length?Array.from({length:n},(_,i)=>{const e=L[i%L.length],t=11+(i*7)%9,z=e==='snow'?6+(i*5)%7:e==='glow'?5+i%4:12+(i*5)%8;return`<i class="${e==='snow'||e==='glow'?e:'em'}" style="left:${(i*37+9)%100}%;--z:${z}px;--t:${t}s;--w:${(i%2?1:-1)*(12+(i*11)%26)}px;animation-delay:-${(i*3.7)%t}s">${e==='snow'||e==='glow'?'':e}</i>`}).join(''):''):'');document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()}};
 
 // ---------- 节日烟花：自己放几秒就停，点屏幕再放一朵，随时能关。画法在 play.js 的 sky ----------
 let FW=null;
@@ -51,4 +52,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 // 点亮爱心时飘出几颗；两个人今天都点过，就放一次心形的
 const hearts=b=>{if(calm()||!DRESS())return;const r=b.getBoundingClientRect();for(let i=0;i<6;i++){const s=document.createElement('span');s.className='hfly';s.textContent='❤️';s.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+4}px;font-size:${13+i*2}px`;($('dlg').open?$('dlg'):document.body).append(s);s.animate([{transform:'translate(-50%,0) scale(.4)',opacity:.9},{transform:`translate(${(i-2.5)*17-8}px,${-70-(i%3)*26}px) scale(1.1)`,opacity:0}],{duration:900+i*110,easing:'ease-out'}).finished.finally(()=>s.remove())}
 const did=w=>Object.keys(S.set).some(k=>k.startsWith('v-')&&k.endsWith('-'+w)&&S.set[k]===today());if(did('a')&&did('b')&&ls.get('our-home-both')!==today()){ls.set('our-home-both',today());setTimeout(()=>{if(!$('dlg').open)fireworks('今天你们都点了爱心','love')},900)}};
-Object.assign(A,{plain(){ls.set('our-home-plain',DRESS()?1:0);fxKey='';dress();render();toast(DRESS()?'装扮打开了':'装扮关掉了')}});
+// 系统开了“减弱动态效果”时，样式里那些停下来的规则也不生效，除非在设置里关了动画
+const mvR=[];for(const t of document.styleSheets){try{for(const r of t.cssRules)if(r.media&&/reduced-motion/.test(r.media.mediaText))mvR.push(r)}catch(e){}}
+const moveCss=()=>mvR.forEach(r=>r.media.mediaText=calm()?'all':'not all');moveCss();
+Object.assign(A,{move(){localStorage.setItem('our-home-move',calm()?'1':'0');moveCss();fxKey='';dress();render();toast(calm()?'动画停了':'动画打开了')},plain(){ls.set('our-home-plain',DRESS()?1:0);fxKey='';dress();render();toast(DRESS()?'装扮打开了':'装扮关掉了')}});

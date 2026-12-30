@@ -65,7 +65,7 @@ const dayNo=d=>Math.round((Date.UTC(...d.split('-').map((x,i)=>i===1?x-1:+x)))/8
 const dishOf=d=>{const L=S.recipes.filter(r=>r.cat!=='甜点'&&!S.orders.some(o=>o.rid===r.id&&o.done&&diff(o.d)>-4));return L.length?L[(dayNo(d)*7+roll)%L.length]:null};
 // ---------- 动画：全软件只有这一套 ----------
 // 展开：从点的地方长出来，关上收回原处；走到一半反悔，就从那一刻往回走。
-const EASE='cubic-bezier(.22,.9,.24,1)',calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,DUR=()=>calm()?1:420;
+const EASE='cubic-bezier(.22,.9,.24,1)',sysCalm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,calm=()=>localStorage.getItem('our-home-move')==='0',DUR=()=>calm()?1:420;
 const selOf=b=>['a','v','s','c','id'].filter(k=>b.dataset[k]!==undefined).map(k=>`[data-${k}="${CSS.escape(b.dataset[k])}"]`).join('');
 const scope=()=>view!=='home'?$('room'):drop?$('drop'):$('p'+root);
 const spot=o=>{if(!o)return null;const e=o.el.isConnected?o.el:[...document.querySelectorAll('#pages .page:not(.l):not(.r) '+o.sel+',#room '+o.sel+',#drop '+o.sel+',#dock '+o.sel)][0],r=e?.getBoundingClientRect();return r&&r.width?{e,r}:null};
@@ -73,7 +73,8 @@ const OPEN='inset(0px 0px 0px 0px round 28px)';
 const path0=(p,s,wide)=>{const w=p.offsetWidth,H=p.offsetHeight,x=p.offsetLeft,y=p.offsetTop;if(wide&&s){const k=s.r.width/w;return[{transform:`translate(${s.r.left-x}px,${s.r.top-y}px) scale(${k})`,clipPath:`inset(0px 0px ${Math.max(0,H-s.r.height/k)}px 0px round ${22/k}px)`},{transform:'translate(0px,0px) scale(1)',clipPath:OPEN}]}
 const r=s?.r||{left:x+w/2-30,right:x+w/2+30,top:y+H-40,bottom:y+H},c=(v,m)=>Math.max(-1200,Math.min(v,m)),f=`inset(${c(r.top-y,H-10)}px ${c(x+w-r.right,w-10)}px ${c(y+H-r.bottom,H-10)}px ${c(r.left-x,w-10)}px round 20px)`;return[{clipPath:f,opacity:0},{opacity:1,offset:.22},{clipPath:OPEN,opacity:1}]};
 // 从整栋房子点进一间：镜头推到那间门口，再走进去；出来时退回整栋
-const zoomIn=(p,org,old)=>{if(calm()||!org?.el.closest?.('.house')&&!org?.sel?.includes?.('.rm'))return null;const e=document.querySelector('#pages .house'),r=org.el.isConnected?org.el:document.querySelector(org.sel),st=p.querySelector('.stage');if(!e||!r||!st||!r.closest('.house'))return null;if(old&&old.e===e)return old;const H=e.getBoundingClientRect(),a=r.getBoundingClientRect(),b=st.getBoundingClientRect(),k=b.width/a.width;return a.width&&b.width?{e,t:`translate(${b.left-H.left-(a.left-H.left)*k}px,${b.top-H.top-(a.top-H.top)*k}px) scale(${k})`}:null};
+// 手机开了“减弱动态效果”，就不推镜头，只淡入
+const zoomIn=(p,org,old)=>{if(calm()||sysCalm()||!org?.el.closest?.('.house')&&!org?.sel?.includes?.('.rm'))return null;const e=document.querySelector('#pages .house'),r=org.el.isConnected?org.el:document.querySelector(org.sel),st=p.querySelector('.stage');if(!e||!r||!st||!r.closest('.house'))return null;if(old&&old.e===e)return old;const H=e.getBoundingClientRect(),a=r.getBoundingClientRect(),b=st.getBoundingClientRect(),k=b.width/a.width;return a.width&&b.width?{e,t:`translate(${b.left-H.left-(a.left-H.left)*k}px,${b.top-H.top-(a.top-H.top)*k}px) scale(${k})`}:null};
 const layer=(p,shade)=>({p,shade,A:[],on:false,closing:false,
 // back 时从眼前这一刻的样子开始，慢慢落回原处
 go(back){const z=!shade&&zoomIn(p,this.org,this.hz);if(z){this.hz=z;const o={duration:DUR()*1.7,easing:'cubic-bezier(.45,.05,.25,1)',fill:'both'},now=back&&[getComputedStyle(p).opacity,getComputedStyle(z.e).transform],on=this.A.length;this.A.forEach(a=>a.cancel());z.e.style.transformOrigin='0 0';const a=p.animate(back?[{opacity:on?now[0]:1},{opacity:0,offset:.32},{opacity:0}]:[{opacity:0},{opacity:0,offset:.66},{opacity:1}],o),b=z.e.animate(back?[{transform:on?now[1]:z.t},{transform:'none'}]:[{transform:'none'},{transform:z.t,offset:.86},{transform:z.t}],o);z.e.classList.add('zoom');b.finished.finally(()=>{if(this.A[1]===b||!this.A.length)z.e.classList.remove('zoom')}).catch(()=>{});return this.A=[a,b]}
@@ -244,7 +245,7 @@ const openDrop=org=>{fresh=null;drop=true;fresh0();$('drop').hidden=false;$('dro
 const shutDrop=()=>{if(!drop)return;drop=false;fresh0();$('p0').inert=root!==0;render();DR.hide(()=>{$('drop').hidden=true;$('drop').innerHTML='';$('drop')._t=''})};
 const fresh0=()=>{wxO=null;day=today();month=day.slice(0,7);slot=null;more=60;find='';cat='全部'};
 const fade=()=>$('room').querySelector('.body').animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:DUR(),easing:EASE});
-const enter=(v,s,keepDay)=>{const org=$('dlg').open&&!DL.closing?DL.org:drop?DR.org:tapped;if($('dlg').open)close();const was=view!=='home'&&!RM.closing;if(drop)shutDrop();if(!keepDay)fresh0();if(was)path.push([view,sub[view]]);else path=[];view=v;if(s!==undefined)sub[v]=+s;roll=0;$('room').hidden=false;$('room')._t='';render();$('room').scrollTop=0;$('app').classList.add('in');if(was)fade();else RM.show(org);if(v==='notes')readNotes()};
+const enter=(v,s,keepDay)=>{const org=$('dlg').open&&!DL.closing?DL.org:drop?DR.org:tapped;if($('dlg').open)close();const was=view!=='home'&&!RM.closing;if(drop)shutDrop();if(!keepDay)fresh0();if(was)path.push([view,sub[view]]);else path=[];view=v;if(s!==undefined)sub[v]=+s;roll=0;$('room').hidden=false;$('room')._t='';render();$('room').scrollTop=0;$('app').classList.add('in');if(was)fade();else RM.show(org);if(v==='notes')readNotes();toyMaybe()};
 const leave_=()=>{const b=path.pop();if(b){fresh0();[view,sub[b[0]]]=b;render();$('room').scrollTop=0;return fade()}view='home';fresh0();$('app').classList.remove('in');RM.hide(()=>{$('room').hidden=true;$('room').innerHTML='';$('room')._t=''});render()};
 // ---------- 填写表单 ----------
 // [字段, 名称, 选项, 类型, 可不填]
