@@ -16,7 +16,9 @@ const almaCard=()=>{const d=today(),a=almanac(d),y=few(a.yi,2),j=few(a.ji,2),jq=
 const comingDays=()=>{const t=today();return allDays().map(d=>[d,nextOf(d)]).filter(([d,n])=>n>=t&&(isYear(d)||d.date>=t)).sort((a,b)=>a[1]<b[1]?-1:1)};
 // 首页最上面：在一起多久了。底色跟着四季走
 const sinceS=d=>{const a=pd(d),b=pd(today());let y=b.getFullYear()-a.getFullYear(),m=b.getMonth()-a.getMonth(),n=b.getDate()-a.getDate();if(n<0){m--;n+=new Date(b.getFullYear(),b.getMonth(),0).getDate()}if(m<0){y--;m+=12}return[y&&`${y} 年`,m&&`${m} 个月`,n&&`${n} 天`].filter(Boolean).join(' ')};
-const togCard=()=>{const s=since();return s?`<button class="togc" data-a="go" data-v="days" data-s="0"><small>${MET.test(s.name)?'在一起':h(s.name)}</small><b>${1-diff(s.date)}<i>天</i></b><span>${sinceS(s.date)}</span></button>`:`<button class="togc" data-a="add" data-c="days"><small>从哪天开始在一起？</small><span>选一天</span></button>`};
+// 下雪时，雪落在这张卡的底色上，字在雪前面
+const HSNOW=`<u class="hs" aria-hidden="true">${Array.from({length:14},(_,i)=>`<i style="left:${(i*61.8+6)%100}%;--z:${5+i*3%6}px;--t:${6+i*5%5}s;--w:${i%2?14:-14}px;animation-delay:-${i*1.7%9}s"></i>`).join('')}</u>`;
+const togCard=()=>{const s=since();return s?`<button class="togc" data-a="go" data-v="days" data-s="0">${HSNOW}<small>${MET.test(s.name)?'在一起':h(s.name)}</small><b>${1-diff(s.date)}<i>天</i></b><span>${sinceS(s.date)}</span></button>`:`<button class="togc" data-a="add" data-c="days">${HSNOW}<small>从哪天开始在一起？</small><span>选一天</span></button>`};
 // 下一个日子
 const daysCard=()=>{const L=comingDays(),x=L[0];if(!x)return'';const k=diff(x[1]),y=L[1];return`<button class="near" data-a="go" data-v="days" data-s="0"><span class="tog">${h(yearN(...x))}<br>${k===0?'<b>今天</b>':k===1?'<b>明天</b>':`<b>${k}</b> 天后`}</span>${y?`<small>${md(y[1])}，${h(yearN(...y))}</small>`:''}</button>`};
 TITLE.huang='黄历';

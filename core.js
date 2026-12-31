@@ -33,7 +33,9 @@ const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
 let M={},D=new Set(),shas={},S,C=ls.get(CFG),me=C?.w||'a';
 const shard=k=>{const i=k.indexOf('/'),c=k.slice(0,i);return DATED.includes(c)&&born(k.slice(i+1))||(/^set\/(on-|lamp-|jk-|gm$|quilt$)/.test(k)?'live':'core')};
 const flat=()=>{const o={};for(const c of COLS)for(const x of S[c])o[c+'/'+x.id]=x;for(const k in S.set)if(S.set[k])o['set/'+k]=S.set[k];return o};
-const unflat=()=>{const o={set:{}};for(const c of COLS)o[c]=[];for(const k in M){const x=M[k][1];if(x===null)continue;const i=k.indexOf('/'),c=k.slice(0,i);if(c==='set')o.set[k.slice(i+1)]=x;else if(o[c])o[c].push(JSON.parse(JSON.stringify(x)))}
+// 屏幕上这一份里有过哪些条目：没见过的，存的时候不能当成“删掉了”
+let had=new Set();
+const unflat=()=>{had=new Set();const o={set:{}};for(const c of COLS)o[c]=[];for(const k in M){const x=M[k][1];if(x===null)continue;had.add(k);const i=k.indexOf('/'),c=k.slice(0,i);if(c==='set')o.set[k.slice(i+1)]=x;else if(o[c])o[c].push(JSON.parse(JSON.stringify(x)))}
 for(const c of COLS)o[c].sort((a,b)=>{const x=a.id[0]==='0',y=b.id[0]==='0';return x!==y?x-y:(a.id<b.id?1:-1)*(x?-1:1)});N.a=o.set.a||(me==='b'?'TA':'我');N.b=o.set.b||(me==='b'?'我':'TA');N.p=o.set.p||'猫咪';return o};
 const stamp=k=>Math.max(Date.now(),(M[k]?.[0]||0)+1);
 
@@ -42,7 +44,7 @@ let dbp;const idb=()=>dbp||(dbp=new Promise((ok,no)=>{const q=indexedDB.open('ou
 const get=async(s,k)=>{const d=await idb();return new Promise((ok,no)=>{const q=d.transaction(s).objectStore(s).get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})};
 const put=async(s,k,v)=>{const d=await idb();return new Promise((ok,no)=>{const t=d.transaction(s,'readwrite');t.objectStore(s).put(v,k);t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error)})};
 const keep=()=>put('s','book',{M,D:[...D],shas}).then(()=>true,()=>{toast('这台手机存不下了，请先联网同步，别关掉软件');return false});
-const save=()=>{const now=flat(),ch=[];for(const k in now){const j=JSON.stringify(now[k]);if(!M[k]||JSON.stringify(M[k][1])!==j){ch.push([k,M[k]?M[k][1]:null]);M[k]=[stamp(k),JSON.parse(j)];D.add(k)}}for(const k in M)if(M[k][1]!==null&&!(k in now)){ch.push([k,M[k][1]]);M[k]=[stamp(k),null];D.add(k)}if(ch.length){keep();soon()}return ch};
+const save=()=>{const now=flat(),ch=[];for(const k in now){const j=JSON.stringify(now[k]);if(!M[k]||JSON.stringify(M[k][1])!==j){ch.push([k,M[k]?M[k][1]:null]);M[k]=[stamp(k),JSON.parse(j)];had.add(k);D.add(k)}}for(const k in M)if(M[k][1]!==null&&!(k in now)&&had.has(k)){ch.push([k,M[k][1]]);M[k]=[stamp(k),null];D.add(k)}if(ch.length){keep();soon()}return ch};
 const revert=ch=>{for(const[k,v]of ch){M[k]=[stamp(k),v];D.add(k)}S=unflat();keep();soon();render()};
 
 // ---------- 照片：原图 1600 像素，另存一张小图给相册用 ----------
@@ -96,11 +98,14 @@ try{for(let n=0;;n++){if(n>6)throw new Stop('两边同时在改，过一会儿�
 // 1. 拿目录，只下载变过的文件
 const r=await api('contents/data',{etag});let got=false,on=false;
 if(r.status!==304){if(!r.ok&&r.status!==404)throw bad(r);const L=r.ok?await r.json():[],seen=new Set();
-for(const f of L){const m=/^(core|live|\d{4}-\d\d)\.json$/.exec(f.name);if(!m)continue;seen.add(m[1]);if(shas[m[1]]===f.sha)continue;
-const b=await api('git/blobs/'+f.sha);if(!b.ok)throw bad(b);const d=JSON.parse(unb64((await b.json()).content)).M||{};
-for(const k in d){const e=d[k];if(!okKey(k,e)||forget(k,e))continue;if(newer(e,M[k])){M[k]=e;D.delete(k);if(k.startsWith('set/on-'))on=true;else got=true}else if(newer(M[k],e))D.add(k)}
-for(const k in M)if(!(k in d)&&shard(k)===m[1]&&!forget(k,M[k]))D.add(k);
-shas[m[1]]=f.sha}
+const in_=[];for(const f of L){const m=/^(core|live|fix\d|\d{4}-\d\d)\.json$/.exec(f.name);if(!m)continue;seen.add(m[1]);if(shas[m[1]]===f.sha)continue;
+const b=await api('git/blobs/'+f.sha);if(!b.ok)throw bad(b);in_.push([m[1],f.sha,JSON.parse(unb64((await b.json()).content)).M||{}])}
+// 先把变过的文件都拿全，再一口气并进去：中间停下来的话，别处一存就会把刚拿到的当成“删掉了”
+for(const[m1,sha,d]of in_){for(const k in d){const e=d[k];if(!okKey(k,e)||forget(k,e))continue;
+if(e[1]===null&&/^set\/face-/.test(k)&&M[k]?.[1]){if(e[0]>=M[k][0]){M[k]=[e[0]+1,M[k][1]];D.add(k)}continue}
+if(newer(e,M[k])){M[k]=e;D.delete(k);if(k.startsWith('set/on-'))on=true;else got=true;if(m1.startsWith('fix'))D.add(k)}else if(newer(M[k],e)&&!m1.startsWith('fix'))D.add(k)}
+for(const k in M)if(!(k in d)&&shard(k)===m1&&!forget(k,M[k]))D.add(k);
+shas[m1]=sha}
 for(const s in shas)if(!seen.has(s)){delete shas[s];for(const k in M)if(shard(k)===s)D.add(k)}
 etag=r.headers.get('etag')}
 const add=seed();if(got||add){S=unflat();undo=null;$('toast').hidden=true;redraw()}else if(on){S=unflat();seenPaint()}
