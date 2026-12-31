@@ -64,7 +64,7 @@ ${R.map(y=>`<p><b>${h(nm(y.who))}</b>${agoS(y.d)}${h(sportSay(y))}</p>`).join(''
 P.sportlog=()=>`${ul(byD(S.sport).slice(0,more).map(x=>li('sport',x,'',h([nm(x.who),x.say].filter(Boolean).join('，')),`<span class="tag">${dayS(x.d)}</span>`,sportSay(x))))}${older(S.sport.length)}${btn('late','补一次',D_({c:'sport'}),'btn alt wide')}`;
 const sportNow=k=>act('记下啦',()=>{S.sport.unshift({id:uid(),by:me,who:me,k,d:today(),t:clock(),min:'',say:''});spId=S.sport[0].id});
 document.addEventListener('submit',e=>{if(e.target.id!=='spf')return;e.preventDefault();e.stopImmediatePropagation();const k=$('spn').value.trim();if(!k)return;close();sportNow(k)},true);
-Object.assign(A,{sport(b){sportNow(b.dataset.v)},sportsee(b){spId=b.dataset.v;render()},
+Object.assign(A,{sport(b){const k=b.dataset.v;ask('记一次'+k,()=>sportNow(k),b)},sportsee(b){spId=b.dataset.v;render()},
 sportnew(){dlg(`<form id="spf"><h2 id="dt">做了什么？</h2><input id="spn" maxlength="10" required autocomplete="off" aria-label="做了什么" placeholder="比如 跳绳"><button class="btn">记下</button></form>`);$('spn').focus({preventScroll:true})},
 sportmin(b){const x=one('sport',b.dataset.id),n=+b.dataset.v;act('记下啦',()=>x.min=+x.min===n?'':n)},
 sportab(b){const x=one('sport',b.dataset.id);act('记下啦',()=>x.who=x.who==='ab'?me:'ab')}});

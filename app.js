@@ -11,7 +11,16 @@ let root=0,view='home',path=[],sub={eat:0,cat:0,care:0,days:0},find='',cat='全�
 const other=()=>me==='a'?'b':'a',one=(c,id)=>S[c].find(x=>x.id===id);
 const setOne=(c,id,o)=>{const x=one(c,id);if(x)Object.assign(x,o);else S[c].push({id,...o})};
 // 办成了的小事只打个勾，不念出来
-const OKS=['记下啦','天气记下啦','记住啦','加好了','放好啦','换好啦','换好了','夹好了','贴上了','写上去了','放进去了','收好了'],toast=(m,u)=>{const t=$('toast');undo=u;t.innerHTML=`${OKS.includes(m)?`<span class="ok" aria-label="${h(m)}">✓</span>`:`<span>${h(m)}</span>`}${u?'<button data-a="undo">撤销</button>':''}`;t.style.paddingRight=u?'':'16px';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,u?8000:4500)};
+const OKS=['记下啦','天气记下啦','记住啦','加好了','放好啦','换好啦','换好了','夹好了','贴上了','写上去了','放进去了','收好了'],toast=(m,u)=>{const t=$('toast'),k=m==='记下啦';
+// 刚记完还能撤销时，别的提示先等一等，不把“撤销”顶掉
+if(!u&&undo&&!t.hidden&&t._k&&Date.now()-t._t<6000){clearTimeout(t._q);t._q=setTimeout(()=>toast(m),6000-(Date.now()-t._t));return}
+undo=u;t._k=!!u&&k;t._t=Date.now();t.classList.toggle('low',k);if(k&&u)m='已记下';t.innerHTML=`${OKS.includes(m)?`<span class="ok" aria-label="${h(m)}">✓</span>`:`<span>${h(m)}</span>`}${u?'<button data-a="undo">撤销</button>':''}`;t.style.paddingRight=u?'':'16px';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,u?8000:4500)};
+// 点东西只是玩，不直接写记录：旁边冒出一个小按钮，点了它才记；点别处或过几秒就收起来
+let askT;const unask=()=>{clearTimeout(askT);document.querySelector('.askb')?.remove()};
+const ask=(t,f,at)=>{unask();const b=document.createElement('button');b.className='askb';b.textContent=t;b.onclick=e=>{e.stopPropagation();unask();f()};document.body.append(b);
+const r=at?.getBoundingClientRect(),w=b.offsetWidth,H=innerHeight;if(r?.width){b.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+'px';b.style.top=Math.max(64,Math.min(H-120,r.top-52))+'px'}else{b.style.left=(innerWidth-w)/2+'px';b.style.top=H-(view==='home'?172:96)+'px'}
+if(!calm())b.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.06)',opacity:1,offset:.7},{transform:'none'}],{duration:240,easing:'ease-out'});askT=setTimeout(unask,6000)};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('.askb'))unask()},true);for(const n of['scroll','popstate','visibilitychange'])addEventListener(n,unask,true);
 const act=(msg,f,from)=>{fresh=null;f();const ch=save();render(from);toast(msg,()=>revert(ch))};
 
 // 心情和天气：每人每天早、中、晚各记一次
@@ -324,7 +333,7 @@ gotit(b){const x=one('diary',b.dataset.id);act(x.got?'放回去了':'买到啦',
 drop(){drop?shutDrop():openDrop({el:document.querySelector('#p0 .date'),sel:'.date',r:null})},
 root(b){if(drop)shutDrop();setRoot(+b.dataset.v)},back(){leave_()},
 tap(b){const k=b.dataset.v;if(!$('dlg').open||DL.closing){pad={s:'',who:me,meal:mealNow()};scale=kg('c').at(-1)?.kg||0;scale=+(+scale).toFixed(1)}dlg(`<div class="pad quick" data-q="${k}">${QUICK[k]()}</div>`)},
-log(b){const v=b.dataset.v;act2('记下啦',()=>S.catlog.unshift({id:uid(),d:day,t:clock(),kind:v,by:me,note:''}))},
+log(b){const v=b.dataset.v,d=day,o=tapped?.r;close();ask('记一次'+v,()=>act('记下啦',()=>S.catlog.unshift({id:uid(),d,t:clock(),kind:v,by:me,note:''}),o))},
 catmood(b){const v=b.dataset.v;act2('记下啦',()=>setOne('catmood',day,{v:one('catmood',day)?.v===v?'':v,by:me,t:clock()}))},
 kg(b){scale=Math.min(20,Math.max(.5,+(scale+ +b.dataset.v).toFixed(1)));$('kgv').textContent=scale.toFixed(1)},
 kgok(){act2('记下啦',()=>S.weight.unshift({id:uid(),done:false,by:me,t:clock(),who:'c',kg:scale,d:day}))},
@@ -367,7 +376,7 @@ add(b){const{c,who,done,kid}=b.dataset;sheet(c,null,{...(who?{who}:{}),...(kid?{
 coin(b){sheet('coin',b.dataset.id)},refill(b){sheet('refill',b.dataset.id)},close,
 unph(b){open.ph.splice(+b.dataset.v,1);$('phs').innerHTML=phs();hydrate()},
 del(b){const{c,id}=b.dataset;close();act('拿掉了',()=>{const x=one(c,id);if(c==='diary')for(const k of['spend','weight'])S[k]=S[k].filter(y=>y.from!==id);const o=x?.from&&one('diary',x.from);if(o)o.tags=(o.tags||[]).filter(k=>k!==(c==='spend'?'spend':'kg'));S[c]=S[c].filter(x=>x.id!==id)})},
-undo(){$('toast').hidden=true;const u=undo;undo=null;u&&u()},pt(b){toast(b.dataset.v)},
+undo(){$('toast').hidden=true;clearTimeout($('toast')._q);const u=undo;undo=null;u&&u()},pt(b){toast(b.dataset.v)},
 recipe(b){const r=one('recipes',b.dataset.id);if(!r)return;const I=ings(r),T=stepsOf(r);dlg(`<div class="pad"><h2 id="dt" style="font-size:26px">${h(r.name)}</h2>${shots(r)}<p class="dim">${h([r.cat,r.mins&&r.mins+' 分钟'].filter(Boolean).join('，'))}</p><div class="row">${btn('order','想吃这道',D_({id:r.id}),'btn')}${btn('sheetedit','修改',D_({id:r.id}),'btn alt')}</div>${I.length?`<div><h2>食材</h2><p>${h(I.join('、'))}</p></div>${btn('ing','食材放进“要买的”',D_({id:r.id}),'btn alt')}`:''}${T.length?`<div><h2>做法</h2><ol>${T.map(s=>`<li>${h(s)}</li>`).join('')}</ol></div>`:''}${r.note?`<div><h2>心得</h2><p>${h(r.note)}</p></div>`:''}</div>`)},
 sheetedit(b){sheet('recipes',b.dataset.id)},
 order(b){const r=one('recipes',b.dataset.id);sheet('orders',null,{name:r.name,rid:r.id,...(b.dataset.d?{d:b.dataset.d}:{}),meal:new Date().getHours()<10?'午饭':'晚饭'})},

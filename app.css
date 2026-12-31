@@ -289,3 +289,7 @@ label{display:grid;gap:6px;font-size:15px;color:var(--mute)}label input,label se
 .pt{animation-iteration-count:3!important}
 @keyframes flk{to{transform:translate3d(var(--w),var(--h,calc(100dvh + 40px)),0)}}@keyframes sway{from{translate:-5px 0}to{translate:6px 0}}
 .snowy .page{background:none}
+
+.askb{position:fixed;z-index:8;min-height:44px;padding:0 18px;border-radius:22px;background:var(--acc);color:#fff;font-size:15px;font-weight:600;white-space:nowrap;box-shadow:0 4px 14px #3a241a40}
+#toast.low{inset:auto 0 calc(104px + env(safe-area-inset-bottom))}
+#app.in~#toast.low{bottom:calc(28px + env(safe-area-inset-bottom))}

@@ -4,8 +4,8 @@
 Object.assign(HOT.bath,{wc:[33,68,16,26],sink:[9,50,24,15],scale:[21,88,14,10]});
 Object.assign(HOT.catroom,{litter:[11,79,20,18],can:[83,78,9,18],wand:[62,90,20,10]});
 Object.assign(HOT.kitchen,{pot:[22,45,14,14]});Object.assign(HOT.bedroom,{env:[42,56,16,14]});Object.assign(HOT.study,{book:[82,60,14,13]});
-Object.assign(HOTN,{wc:'拉屎，点一下记上',sink:'洗头，点一下记上',scale:'体重',litter:'撒尿，点一下记上',can:'开罐罐，点一下记上',wand:'逗猫棒',pot:'点菜',env:'悄悄话',book:'翻开的书'});
-const TAG_={wc:'拉屎',sink:'洗头',scale:'体重',litter:'撒尿',can:'罐罐',wand:'逗猫棒',pot:'点菜',env:'悄悄话',bed:'抢被子',fridge:'冰箱',tub:'泡个澡',table:'五子棋',sofa:'瘫一会儿',shelf:'抽一本'};
+Object.assign(HOTN,{wc:'马桶',sink:'洗手台',scale:'体重',litter:'猫砂盆',can:'罐罐',wand:'逗猫棒',pot:'点菜',env:'悄悄话',book:'翻开的书'});
+const TAG_={wc:'马桶',sink:'洗手台',scale:'体重',litter:'猫砂盆',can:'罐罐',wand:'逗猫棒',pot:'点菜',env:'悄悄话',bed:'抢被子',fridge:'冰箱',tub:'浴缸',table:'五子棋',sofa:'瘫一会儿',shelf:'抽一本'};
 const SV=(b,s)=>`<svg viewBox="${b}" aria-hidden="true">${s}</svg>`;
 const PROP={
 scale:SV('0 0 120 52','<defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdfbf7"/><stop offset="1" stop-color="#d5cfc6"/></linearGradient></defs><ellipse cx="60" cy="45" rx="56" ry="6" fill="#1d130e55"/><path d="M22 8h76c3 0 5 1 6 4l10 24c1 4-1 6-5 6H11c-4 0-6-2-5-6l10-24c1-3 3-4 6-4z" fill="url(#sg)"/><path d="M6 36c-1 4 1 6 5 6h98c4 0 6-2 5-6v5c0 4-2 6-5 6H11c-3 0-5-2-5-6z" fill="#a89f94"/><rect x="46" y="12" width="28" height="9" rx="2.500" fill="#35443f"/><text x="60" y="19.200" font-size="7" text-anchor="middle" fill="#bff0d8" font-family="monospace">0.0</text>'),
@@ -26,12 +26,15 @@ const stg=()=>document.querySelector('#room .stage');
 // 冲水：马桶里转几圈，纸也跟着下去
 const flush_=()=>{const s=stg();if(!s||calm())return;const e=document.createElement('span');e.className='flush';e.innerHTML='<i></i><i></i><b>🧻</b>';s.append(e);const[a,b]=e.querySelectorAll('i');a.animate([{transform:'scale(.2) rotate(0)',opacity:0},{transform:'scale(1) rotate(500deg)',opacity:1,offset:.3},{transform:'scale(.9) rotate(1300deg)',opacity:.9,offset:.75},{transform:'scale(.05) rotate(1800deg)',opacity:0}],{duration:1900,fill:'both'});b.animate([{transform:'scale(.1) rotate(180deg)',opacity:0},{transform:'scale(.7) rotate(900deg)',opacity:.9,offset:.4},{transform:'scale(.02) rotate(1900deg)',opacity:0}],{duration:1900,fill:'both'});e.querySelector('b').animate([{transform:'translate(-50%,-260%) rotate(-20deg)',opacity:0},{transform:'translate(-50%,-90%) rotate(10deg)',opacity:1,offset:.25},{transform:'translate(-50%,-50%) rotate(300deg) scale(.8)',opacity:1,offset:.6},{transform:'translate(-50%,-40%) rotate(760deg) scale(0)',opacity:0}],{duration:1900,fill:'both'}).finished.finally(()=>e.remove())};
 const catLog=k=>act('记下啦',()=>S.catlog.unshift({id:uid(),d:today(),t:clock(),kind:k,by:me,note:''}));
+// 猫的房间里直接看得到今天记了什么，点一下就能改、能删
+const catToday=()=>{const L=logs(today()).slice().reverse();return L.length?`<section class="box k3"><h2>今天</h2><p>${L.map(x=>rec('catlog',x,[x.t,x.kind].filter(Boolean).join(' '))).join('')}</p></section>`:''};
+{const f=P.catroom;P.catroom=()=>{const s=f(),t=tipHtml('catroom');return t&&s.endsWith(t)?s.slice(0,-t.length)+catToday()+t:s+catToday()}}
 const hot0=A.hot;A.hot=b=>{const v=b.dataset.v;
-if(v==='wc'){A.poo();flush_();const e=document.querySelector('#room .k1');e?.animate?.([{boxShadow:'0 0 0 4px #fff0'},{boxShadow:'0 0 0 4px var(--acc)'},{boxShadow:'0 0 0 4px #fff0'}],{duration:900})}
-else if(v==='sink'){washNow('洗头');puffAt(20,56,['🫧','🫧','🧴','🫧','🫧'])}
+if(v==='wc'){flush_();ask('记一次拉屎',()=>{A.poo();const e=document.querySelector('#room .k1');e?.animate?.([{boxShadow:'0 0 0 4px #fff0'},{boxShadow:'0 0 0 4px var(--acc)'},{boxShadow:'0 0 0 4px #fff0'}],{duration:900})},b)}
+else if(v==='sink'){ask('记一次洗头',()=>washNow('洗头'),b);puffAt(20,56,['🫧','🫧','🧴','🫧','🫧'])}
 else if(v==='scale')enter('kg');
-else if(v==='litter'){catLog('撒尿');digging()}
-else if(v==='can'){catLog('罐罐');canRun()}
+else if(v==='litter'){ask('记一次撒尿',()=>catLog('撒尿'),b);digging()}
+else if(v==='can'){ask('记一次罐罐',()=>catLog('罐罐'),b);canRun()}
 else if(v==='wand')wandOn();
 else if(v==='pot')enter('eat',1);
 else if(v==='env')enter('notes');

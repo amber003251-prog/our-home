@@ -37,15 +37,15 @@ P.perlog=()=>`${ul(byD(S.period).map(x=>li('period',x,'',h(x.v||''),x.e?`<span c
 P.washlog=()=>`${ul(byD(S.wash).slice(0,more).map(x=>li('wash',x,'','',`<span class="tag">${dayS(x.d)}</span>`,nm(x.who)+x.k)))}${older(S.wash.length)}${btn('late','补一次',D_({c:'wash'}),'btn alt wide')}`;
 document.addEventListener('submit',e=>{if(e.target.id!=='papf')return;e.preventDefault();e.stopImmediatePropagation();const n=Math.floor(+$('papn').value);if(!(n>=0))return;close();act('记下啦',()=>paperTo(n))},true);
 Object.assign(A,{late(b){const p=b.dataset.c==='poo';sheet(b.dataset.c,null,{who:me,d:p?today():plus(today(),-1)})},
-wash(b){washNow(b.dataset.v)},
-paperuse(){let k;const n=paperN()-1;act(n?`还剩 ${n} 包`:'见底了',()=>k=paperTo(n));if(k)toast('快见底了，放进“要买的”了',undo)},
+wash(b){ask('记一次'+b.dataset.v,()=>washNow(b.dataset.v),b)},
+paperuse(b){ask('记拆了一包',()=>{let k;const n=paperN()-1;act(n?`还剩 ${n} 包`:'见底了',()=>k=paperTo(n));if(k)toast('快见底了，放进“要买的”了',undo)},b)},
 paperin(){dlg(`<div class="pad"><h2 id="dt">买了几包纸巾？</h2><div class="opts">${[1,2,3,4,5,6,8,10,12,18,24].map(n=>`<button class="chip" data-a="paperadd" data-v="${n}">${n} 包</button>`).join('')}</div></div>`)},
 paperadd(b){const n=(paperN()||0)+ +b.dataset.v;act2(`现在有 ${n} 包`,()=>paperTo(n))},
 paperset(){dlg(`<form id="papf"><h2 id="dt">现在还有几包？</h2><input id="papn" type="number" inputmode="numeric" min="0" max="999" step="1" required value="${paperN()??''}" aria-label="几包"><button class="btn">记下</button></form>`);$('papn').focus({preventScroll:true})},
 poo(){act('记下啦',()=>S.poo.unshift({id:uid(),done:false,by:me,who:me,d:today(),t:clock(),v:''}))},
 poohow(b){const x=one('poo',b.dataset.id);act('记下啦',()=>x.v=x.v===b.dataset.v?'':b.dataset.v)},
-perstart(){act('记下啦',()=>S.period.unshift({id:uid(),done:false,by:me,d:today(),e:'',v:''}))},
-perend(){const p=perNow();act('记下啦',()=>p.e=today())},
+perstart(b){ask('记今天来了',()=>act('记下啦',()=>S.period.unshift({id:uid(),done:false,by:me,d:today(),e:'',v:''})),b)},
+perend(b){ask('记今天走了',()=>act('记下啦',()=>{const p=perNow();if(p)p.e=today()}),b)},
 perfeel(b){const p=perNow(),v=b.dataset.v,L=(p.v||'').split('、').filter(Boolean);act('记下啦',()=>p.v=(L.includes(v)?L.filter(x=>x!==v):[...L,v]).join('、'))}});
 
 // ---------- 客房：一位亲友一页 ----------
