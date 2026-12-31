@@ -4,14 +4,14 @@
 const DRESS=()=>ls.get('our-home-plain')!==1;
 const TERMS='立春雨水惊蛰春分清明谷雨立夏小满芒种夏至小暑大暑立秋处暑白露秋分寒露霜降立冬小雪大雪冬至小寒大寒';
 const seasonOf=d=>['spring','summer','autumn','winter'][Math.floor(TERMS.indexOf(lunar(d).l.getPrevJieQi(true).getName())/12)];
-// fall 是飘落的东西，deco 是黄历角上的小装饰
+// fall 是飘落的东西，打开时飘一阵就停；雪和雨只跟着当天记的天气走。deco 是黄历角上的小装饰
 const SEASON={
 spring:{fall:['🌸','🌸','🌿']},
 summer:{fall:['glow']},
 autumn:{fall:['🍁','🍂','🍂']},
-winter:{fall:['snow']}};
+winter:{fall:[]}};
 const FESTS={
-xmas:{say:'圣诞快乐',deco:'🎄',fall:['snow']},
+xmas:{say:'圣诞快乐',deco:'🎄'},
 newyear:{say:'新年快乐',deco:'🎉',fire:1},
 eve:{say:'除夕快乐',deco:'🧧',fire:1},
 cny:{say:'新年好',deco:'🧧',fire:1},
@@ -30,18 +30,20 @@ const decoNow=()=>{const f=DRESS()&&FESTS[festOf(dressDay())];return f?`<span cl
 const RAIN={毛毛雨:1,小雨:2,雨:3,中雨:3,大雨:4,暴雨:5,雷阵雨:4,台风:5,雨夹雪:2},SNOWS={雨夹雪:1,小雪:1,雪:2,大雪:3};
 const wxNow=()=>['a','b'].flatMap(w=>felt(today(),w)).filter(x=>x?.wx).sort((a,b)=>(a.t||'')<(b.t||'')?-1:1).at(-1)?.wx||'';
 const wxFall=(w,n)=>{const r=RAIN[w]||0,s=SNOWS[w]||0,o=[];for(let i=0,k=Math.round([0,.35,.6,1,1.7,2.6][r]*n);i<k;i++)o.push(`<i class="rain" style="left:${(i*61.8+7)%104}%;--z:${[0,7,12,16,21,26][r]+(i*5)%6}px;--t:${([0,1.5,1.1,.85,.65,.5][r]+(i%5)*.06).toFixed(2)}s;--w:${w==='台风'?-120:-14}px;animation-delay:-${(i*.37)%2}s"></i>`);
-for(let i=0,k=Math.round([0,.6,1.1,2][s]*n);i<k;i++)o.push(`<i class="snow" style="left:${(i*61.8+11)%102}%;--z:${4+(i*3)%5+s}px;--t:${8-s*1.4+(i*7)%5}s;--w:${(i%2?1:-1)*(10+(i*11)%24)}px;animation-delay:-${(i*1.7)%9}s"></i>`);
+o.push(flakes(Math.round([0,.9,1.6,2.8][s]*n),s));
 return o.join('')+(w==='雷阵雨'?'<b class="bolt"></b>':'')+(w==='雾'||w==='霾'?`<b class="mist ${w==='霾'?'h':''}"></b>`:'')};
-let fxKey='';
-const dress=()=>{const d=dressDay(),on=DRESS(),s=seasonOf(d),f=on&&FESTS[festOf(d)];document.documentElement.dataset.sea=on?s:'';const wx=on&&!calm()&&wxNow(),fall=wx?wxFall(wx,innerWidth<350?16:24):'',key=[on,s,festOf(d),wx].join();if(key!==fxKey){fxKey=key;const L=!on||calm()?[]:f?.fall||SEASON[s].fall,n=innerWidth<350?11:17;
-// 冬天院子里铺着雪，记了雨也照样飘雪，雨和雪一起下
-const mix=fall&&!SNOWS[wx]&&L.includes('snow');$('fx').innerHTML=(fall||'')+(!fall||mix?(L.length?Array.from({length:n},(_,i)=>{const e=L[i%L.length],t=11+(i*7)%9,z=e==='snow'?6+(i*5)%7:e==='glow'?5+i%4:12+(i*5)%8;return`<i class="${e==='snow'||e==='glow'?e:'em'}" style="left:${(i*37+9)%100}%;--z:${z}px;--t:${t}s;--w:${(i%2?1:-1)*(12+(i*11)%26)}px;animation-delay:-${(i*3.7)%t}s">${e==='snow'||e==='glow'?'':e}</i>`}).join(''):''):'');{const w=!!$('fx').querySelector('.snow');$('fx').classList.toggle('undr',w);$('app').classList.toggle('snowy',w)}document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()}};
+let fxKey='',fxT,fxAway=0;
+// 飘一阵就慢慢停；隔了好一会儿再打开，或者刚改了天气，才再飘一阵
+const fxStop=()=>{clearTimeout(fxT);$('fx').classList.remove('bye');fxT=setTimeout(()=>{$('fx').classList.add('bye');$('app').classList.add('sbye');fxT=setTimeout(()=>{$('fx').innerHTML='';$('app').classList.remove('snowy','sbye')},4200)},24000)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)fxAway=Date.now();else if(fxAway&&Date.now()-fxAway>6e5){fxKey='';dress()}});
+const dress=()=>{const d=dressDay(),on=DRESS(),s=seasonOf(d),f=on&&FESTS[festOf(d)];document.documentElement.dataset.sea=on?s:'';const wx=on&&!calm()&&wxNow(),fall=wx?wxFall(wx,innerWidth<350?22:32):'',key=[on,s,festOf(d),wx].join();if(key!==fxKey){fxKey=key;const L=!on||calm()?[]:f?.fall||SEASON[s].fall,n=innerWidth<350?6:9;
+$('fx').innerHTML=fall||(L.length?Array.from({length:n},(_,i)=>{const e=L[i%L.length],t=9+(i*7)%5,z=e==='glow'?4+i%3:10+(i*5)%6;return`<i class="${e==='glow'?e:'em'}" style="left:${(i*37+9)%100}%;--z:${z}px;--t:${t}s;--w:${14+(i*11)%40}px;--d:${(i*2.3%9).toFixed(1)}s">${e==='glow'?'':e}</i>`}).join(''):'');fxStop();{const w=!!$('fx').querySelector('.snow');$('fx').classList.toggle('undr',w);$('app').classList.remove('sbye');$('app').classList.toggle('snowy',w)}document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()}};
 
 // ---------- 节日烟花：自己放几秒就停，点屏幕再放一朵，随时能关。画法在 play.js 的 sky ----------
 let FW=null;
 const fireworks=(say,kind)=>{FW?.end();playing?.end(true);const box=document.createElement('div'),c=document.createElement('canvas'),x=c.getContext('2d'),R=Math.min(3,devicePixelRatio||1),W=innerWidth,H=innerHeight;box.className='fw'+(kind==='love'?' love':'');box.innerHTML=`<p>${h(say)}</p><button type="button">关掉</button>`;box.prepend(c);c.width=W*R;c.height=H*R;x.scale(R,R);document.body.append(box);const s=sky(x,W,H);
-let n=1,t0=performance.now(),last=t0,next=0,big=/新年|春节|过年|除夕/.test(say),until=t0+(calm()?4500:big?17000:10000),fin=0,raf=0,dead=false;const put=(X,Y)=>s.shoot(X,Y,n,kind,big&&n%5===4?1:big&&n%7===5?4:0,n++);
-const step=t=>{if(dead)return;const k=Math.min(3,(t-last)/16.7);last=t;if(t<until-4600&&t>next){put(W*(.2+Math.random()*.6),H*(.16+Math.random()*.3));next=t+(n%4===3?1150:380+Math.random()*420)}else if(big&&!fin&&t>until-4300){fin=1;[[.5,.2,0],[.2,.3,260],[.8,.3,420],[.34,.42,760],[.68,.44,900],[.5,.3,1250]].forEach(([X,Y,d])=>setTimeout(()=>dead||put(W*X,H*Y),d))}s.draw(k);if(t>until&&s.empty)return end();raf=requestAnimationFrame(step)};
+let n=1,t0=performance.now(),last=t0,next=0,big=/新年|春节|过年|除夕/.test(say),until=t0+(calm()?4500:big?17000:10000),fin=0,raf=0,dead=false;const put=(X,Y)=>s.shoot(X,Y,n,kind,0,n++);
+const step=t=>{if(dead)return;const k=Math.min(3,(t-last)/16.7);last=t;if(t<until-4600&&t>next){put(W*(.2+Math.random()*.6),H*(.16+Math.random()*.3));next=t+(n%4===3?1300:620+Math.random()*460)}else if(big&&!fin&&t>until-4300){fin=1;[[.3,.3,0],[.7,.26,320],[.5,.38,700],[.5,.2,1150]].forEach(([X,Y,d])=>setTimeout(()=>dead||put(W*X,H*Y),d))}s.draw(k);if(t>until&&s.empty)return end();raf=requestAnimationFrame(step)};
 const end=()=>{if(dead)return;dead=true;cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',hid);FW=null;box.animate([{opacity:1},{opacity:0}],{duration:DUR()}).finished.finally(()=>{box.remove();setTimeout(arrive,300)})},hid=()=>document.hidden&&end();
 document.addEventListener('visibilitychange',hid);box.addEventListener('click',e=>{if(e.target.tagName==='BUTTON')return end();until=Math.max(until,performance.now()+3200);put(e.clientX,e.clientY)});FW={end};raf=requestAnimationFrame(step)};
 // 今天值不值得放：先看两个人的好日子，再看节日

@@ -65,9 +65,10 @@ const tiredShow=x=>{const done=S.acts.some(y=>y.re===x.id),o=tiredScene(`${h(N[x
 o.e.addEventListener('click',e=>{if(e.target.closest('button')||on)return;on=true;o.e.querySelector('.hint2')?.remove();o.e.querySelector('.quilt').classList.add('on');o.say('盖好了');send('cover',{re:x.id});render();setTimeout(()=>o.end(),3200)})};
 
 // ---------- 烟花：点哪里炸哪里，隔多久点的也一起记下来 ----------
-const fireMake=(at,k0=0)=>{const o=cover_('sky',`<p role="status"></p><div class="row fb"><button class="kdb" data-a="fxk"></button>${btn('fireok',`给${h(N[other()])}`,'','btn')}</div>`),s=sky(o.x,o.W,o.H),P0=[];let t0=0,kd=k0;o.draw=(t,k)=>s.draw(k);
-const kb=o.e.querySelector('.kdb'),face=()=>{const q=KFX[(kd+1)%KFX.length];kb.textContent=q[0];kb.setAttribute('aria-label','换一样')},put=(x,y)=>{const n=performance.now();if(!t0)t0=n;if(P0.length<40)P0.push([+x.toFixed(3),+y.toFixed(3),Math.round(Math.min(n-t0,60000)),kd]);s.shoot(x*o.W,y*o.H,P0.length,'',kd)};
-o.fxk=()=>{kd=(kd+1)%KFX.length;face();put(.3+Math.random()*.4,kd===1||kd===4?.5:.28)};face();put(...at||[.5,.27]);
+const fireMake=(at,k0=0)=>{const o=cover_('sky',`<p role="status"></p><div class="fkd" role="group" aria-label="放什么">${KFX.map((q,i)=>`<button data-a="fxk" data-v="${i}" aria-label="${q[1]}">${q[0]}</button>`).join('')}</div><div class="row fb" hidden>${btn('fireok',`给${h(N[other()])}`,'','btn')}</div>`),s=sky(o.x,o.W,o.H),P0=[];let t0=0,kd=k0;o.draw=(t,k)=>s.draw(k);
+const face=()=>o.e.querySelectorAll('.fkd button').forEach((b,i)=>b.classList.toggle('on',i===kd)),put=(x,y)=>{const n=performance.now();if(!t0)t0=n;if(P0.length<40)P0.push([+x.toFixed(3),+y.toFixed(3),Math.round(Math.min(n-t0,60000)),kd]);o.e.querySelector('.fb').hidden=false;s.shoot(x*o.W,y*o.H,P0.length,'',kd)};
+// 想放哪样就点哪样，不用先放烟花；点屏幕别的地方，就在那儿再放一次
+o.fxk=b=>{kd=+b.dataset.v;face();put(.3+Math.random()*.4,kd===1||kd===4?.5:.28)};face();if(at)put(...at);
 o.e.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();put(e.clientX/o.W,e.clientY/o.H)});
 o.ok=()=>{const r=send('fire',{p:P0});o.end();sentToast('💌',r)}};
 const fireShow=x=>{const P0=(Array.isArray(x.p)?x.p:[]).slice(0,40),kOf=p=>Math.floor(num(p[3],0,KFX.length-1)),o=cover_('sky got',`<p role="status">${h(N[x.by])}${actSay(x)}</p>`),s=sky(o.x,o.W,o.H);let i=0,run=-500,extra=P0.length,idle=0;
@@ -122,7 +123,7 @@ const MAKE={face:()=>faceMake(),hug:hugMake,kiss:kissMake,fire:()=>fireMake(),ti
 Object.assign(A,{
 play(b){const k=b.dataset.v;playing?.end(true);if($('dlg').open){$('dlg').addEventListener('close',()=>MAKE[k](),{once:true});close()}else MAKE[k]()},
 poke(){if($('dlg').open)close();faceMake()},nextact(){const x=waiting()[0];x?showAct(x):faceMake()},
-pkend(){playing?.end()},kissback(){playing?.undo?.()},kissok(){playing?.ok?.()},fireok(){playing?.ok?.()},fxk(){playing?.fxk?.()},
+pkend(){playing?.end()},kissback(){playing?.undo?.()},kissok(){playing?.ok?.()},fireok(){playing?.ok?.()},fxk(b){playing?.fxk?.(b)},
 replay(b){const x=one('acts',b.dataset.id);if(x&&SHOW[x.k])SHOW[x.k]?.(x)},
 patset(b){const{k_:k,v}=b.dataset;PT.tail=$('patt').value;PT[k]=v;if(k==='w'){if(v==='c'&&PT.to==='c')PT.to=other();if(v!=='c'&&PT.to===me)PT.to=other();if(!PT.own)rollTail()}patPaint()},
 patroll(b){rollTail();$('patt').value=PT.tail;if(!calm())b.animate([{transform:'rotate(0)'},{transform:'rotate(360deg) scale(1.2)'},{transform:'rotate(720deg)'}],{duration:450,easing:'ease-out'})},
